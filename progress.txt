@@ -132,3 +132,11 @@
 - Unlock system: dialogue_styles, expressions, forms per level
 - Git commit: (below)
 [2026-06-01 19:56:11] TASK-019: Relationship level system - level calculation and unlocks - COMPLETED - Time: 4.5 mins - Verified: Playwright+MiniMax
+
+[TASK-020] My page - Settings and memory timeline
+- Status: COMPLETED
+- Verified: Playwright+MiniMax - Profile section (avatar 🧧, username "主人", Lv.5), menu items (时间线/面容管理/语音记忆/收藏日记/测试财神), logout button
+- Screenshots: verification/TASK-020/screenshot.png
+- Git commit: 99256e9
+[2026-06-01 20:02:xx] TASK-020: My page - Settings and memory timeline - COMPLETED - Time: 8 mins - Verified: Playwright+MiniMax
+[2026-06-01 20:07:07] TASK-020: My page - Settings and memory timeline - COMPLETED - Time: 10.9 mins - Verified: Playwright+MiniMax
