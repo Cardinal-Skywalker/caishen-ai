@@ -35,22 +35,24 @@ Write the code in `$project_dir\src`
 ```
 1. START DEV SERVER → 启动开发服务器
    - Backend: npm run dev:server (localhost:3000)
-   - Frontend: npm run dev:mp-weixin
+   - Frontend: npm run dev:h5 (H5模式测试)
 
 2. PLAYWRIGHT TEST → 用Playwright访问+截图
    - mcp__playwright__playwright_navigate(url)
    - mcp__playwright__playwright_screenshot(name, outputPath)
    - 保存到 verification/$task_id/
 
-3. MINIMAX VISION CHECK → MiniMax MCP图像识别
-   - mcp__fetch__imageFetch(url, {images: true})
-   - 理解图片内容
-   - 与需求比对
+3. MINIMAX VISION CHECK → 必须使用MiniMax图像理解工具
+   - mcp__MiniMax__understand_image(image_source, prompt)
+   - 描述图片中的界面元素、功能、文字
+   - 与任务需求(acceptance)对比
 
 4. VERIFY RESULT → 验收结果:
-   - 对比图片识别结果与原始需求
-   - 如有bug或未实现 → 修复代码 → 重新验证(回到步骤2)
-   - 如通过 → 更新task状态为completed
+   - 将MiniMax返回的描述与acceptance标准逐项对比
+   - 如有缺失或错误 → 修复代码 → 重新验证(回到步骤2)
+   - 如完全匹配 → 更新task状态为completed
+
+⚠️ 必须使用 mcp__MiniMax__understand_image 工具进行验证!
 ```
 
 ### Step 4: Update Progress

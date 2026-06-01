@@ -246,7 +246,18 @@ while ($iteration -lt $MaxIterations) {
     Write-Host ""
     Write-Banner "ITERATION $iteration" -Level "LOOP"
     Write-Log "Task: [$($task.id)] $($task.description)" -Level "TASK"
-    
+
+    # ============================================================
+    # BACKUP PROTECTION - Save task_list.json before execution
+    # ============================================================
+    $backupDir = Join-Path $ProjectRoot ".autonomous-agent\backups"
+    if (!(Test-Path $backupDir)) {
+        New-Item -ItemType Directory -Path $backupDir -Force | Out-Null
+    }
+    $backupFile = Join-Path $backupDir "task_list_backup_$($task.id)_before.json"
+    Copy-Item -Path $TASK_FILE -Destination $backupFile -Force
+    Write-Log "Backup saved: $backupFile" -Level "LOOP"
+
     # Build prompt - Load BOTH CLAUDE.md (workflow guide) AND task.md (specific task)
     # CLAUDE.md provides the overall workflow and guidelines
     $claudeFile = Join-Path $AGENT_DIR "prompts\CLAUDE.md"
@@ -319,11 +330,35 @@ $progressContent
     $output | Set-Content -Path $outputFile -Encoding UTF8
     
     # ============================================================
-    # Check Result
+    # Check Result - Validate task_list.json integrity
     # ============================================================
+
+    # Validate JSON integrity
+    $isValidJSON = $true
+    try {
+        $updatedData = Get-Content -Path $TASK_FILE -Raw -Encoding UTF8 | ConvertFrom-Json
+        if (!$updatedData.tasks -or $updatedData.tasks.Count -lt 20) {
+            $isValidJSON = $false
+            Write-Log "ERROR: task_list.json appears corrupted or incomplete!" -Level "ERROR"
+        }
+    }
+    catch {
+        $isValidJSON = $false
+        Write-Log "ERROR: task_list.json JSON parse error!" -Level "ERROR"
+    }
+
+    if (!$isValidJSON) {
+        Write-Log "Restoring from backup..." -Level "WARNING"
+        $latestBackup = Get-ChildItem -Path $backupDir -Filter "task_list_backup_*_before.json" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+        if ($latestBackup) {
+            Copy-Item -Path $latestBackup.FullName -Destination $TASK_FILE -Force
+            Write-Log "Restored from: $($latestBackup.Name)" -Level "SUCCESS"
+        }
+    }
+
     $stats = Get-TaskStats
-    $currentTask = $stats.Completed  # Saved completed count before
-    
+    $currentTask = $stats.Completed
+
     # Check if task completed by reading file
     $updatedData = Get-Content -Path $TASK_FILE -Raw -Encoding UTF8 | ConvertFrom-Json
     $taskNow = $updatedData.tasks | Where-Object { $_.id -eq $task.id }

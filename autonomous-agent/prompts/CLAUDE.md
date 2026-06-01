@@ -103,33 +103,49 @@ npm run dev:server  # Start Node.js server
 
 ```
 1. START DEV SERVER → 确保开发服务器运行
-   - Frontend: npm run dev:mp-weixin 
+   - Frontend: npm run dev:h5 (for H5 testing)
    - Backend: npm run dev:server
 
 2. PLAYWRIGHT TEST → 用Playwright访问并截图
    - 使用 mcp__playwright 进行浏览器自动化
-   - 访问页面 URL
+   - 访问页面 URL (如 http://localhost:8080)
    - 截图保存到 verification/TASK-ID/screenshot.png
+   - 截图必须包含完整的页面内容
 
-3. MINIMAX VISION CHECK → 调用MiniMax MCP识别截图
-   - 使用 mcp__fetch__imageFetch 获取图片
-   - 描述图片内容
-   - 比对需求是否满足
+3. MINIMAX VISION CHECK → 调用MiniMax MCP理解截图
+   - 使用 mcp__MiniMax__understand_image 工具
+   - 描述图片中的界面元素、功能、文字信息
+   - 获取详细的图像理解结果
 
-4. VERIFY & FIX → 如果不匹配则修复后重新验证
-   - If Bug Found: 修复代码 → 重复步骤2-3
-   - If Pass: 标记任务完成
+4. VERIFY & FIX → 比对验证
+   a) 将MiniMax返回的图像描述与任务需求(acceptance criteria)对比
+   b) 检查是否有缺失的功能、错误的布局、缺失的元素
+   c) 如果发现问题: 修复代码 → 重复步骤2-3 (重新截图验证)
+   d) 如果全部匹配: 任务验证通过 → 更新status为completed
+
+5. FINAL CHECK → 确认任务完成
+   - 截图存在且清晰
+   - MiniMax识别结果与需求匹配
+   - task_list.json仅更新status字段
 ```
 
-**重要工具:**
-```bash
-# MiniMax MCP - 图像识别验证
-mcp__fetch__imageFetch(url, {images: true})
+**重要工具 - 必须使用以下MCP工具:**
 
-# Playwright - 浏览器截屏
+```bash
+# Playwright - 浏览器自动化截图
 mcp__playwright__playwright_navigate(url)
 mcp__playwright__playwright_screenshot(name, outputPath)
+
+# MiniMax MCP - 图像理解 (必须使用此工具!)
+mcp__MiniMax__understand_image(image_source, prompt)
+# 示例:
+# mcp__MiniMax__understand_image("path/to/screenshot.png", "描述图中界面元素")
 ```
+
+**⚠️ 关键要求:**
+- 必须使用 `mcp__MiniMax__understand_image` 而不是 `mcp__fetch__imageFetch`
+- 如果MiniMax识别结果与需求不匹配，必须修复后重新验证
+- 验证循环直到MiniMax结果完全符合acceptance criteria为止
 
 #### Verification Checklist
 

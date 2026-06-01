@@ -37,7 +37,8 @@
       "Bash(powershell -NoProfile -Command \".\\\\run-agent.ps1 -Status 2>&1 | Select-Object -Last 12\")",
       "Bash(powershell -NoProfile -Command \"Get-Content 'C:\\\\AI_Project\\\\caigod\\\\task_list.json' -Raw -Encoding UTF8 | ConvertFrom-Json | ConvertTo-Json -Depth 10\")",
       "Bash(powershell -NoProfile -Command \"Get-Content 'C:\\\\AI_Project\\\\caigod\\\\.autonomous-agent\\\\prompt_TASK-005.txt' -Head 30 -Encoding UTF8\")",
-      "mcp__MiniMax__understand_image"
+      "mcp__MiniMax__understand_image",
+      "Bash(npm view *)"
     ]
   }
 }
