@@ -84,3 +84,9 @@
 - Verified: Full-page screenshot + MiniMax vision check confirms all sections
 - Git commit: a7d2302
 [2026-06-01 19:19:57] TASK-015: Growth page - Task list and daily tasks - COMPLETED - Time: 6 mins - Verified: Playwright+MiniMax
+
+[TASK-016] Growth page - Coin shop / Store
+- Status: COMPLETED
+- Verified: Playwright+MiniMax - Shop page loads with coin balance (380), 5 category tabs, product grid with purchase button, buying deducts coins
+- Screenshots: verification/TASK-016/screenshot.png
+- Git commit: 0167362
