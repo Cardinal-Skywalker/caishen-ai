@@ -50,3 +50,4 @@
 - Verified: Playwright+MiniMax - 5 filter tabs (全部/日常/旅行/互动/里程碑), calendar toggle, diary cards with date/title/summary/category tags, read status badges
 - Screenshots: verification/TASK-011/screenshot.png (main), screenshot-calendar.png (calendar view), screenshot-filter.png (filter active)
 [2026-06-01 18:41:xx] TASK-011: Diary page - diary list with filters - COMPLETED - Time: 8 mins - Verified: Playwright+MiniMax
+[2026-06-01 18:42:46] TASK-011: Diary page - diary list with filters - COMPLETED - Time: 7.9 mins - Verified: Playwright+MiniMax
