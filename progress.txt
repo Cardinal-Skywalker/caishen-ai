@@ -158,3 +158,12 @@
 - Polling: 30s interval fetches hardware status
 - Git commit: (below)
 [2026-06-01 20:38:51] TASK-022: Hardware communication - status sync (mock) - COMPLETED - Time: 2 mins - Verified: Playwright+MiniMax
+
+[TASK-023] Feed/Sleep/Gift basic actions
+- Status: COMPLETED
+- Verified: Playwright+MiniMax - More menu shows feed/sleep/gift/diary, feed increases energy+mood, gift opens shop
+- API: /api/actions/feed (+20 energy/+5 mood), /api/actions/sleep (8h rest), /api/actions/wake (50% energy)
+- Cooldowns: Feed 4h (paid), Sleep 16h
+- Screenshots: verification/TASK-023/screenshot.png (home), more-menu.png, feed-result.png, shop.png
+- Git commit: 56a4be9
+[2026-06-01 20:48:xx] TASK-023: Feed/Sleep/Gift basic actions - COMPLETED - Verified: Playwright+MiniMax
