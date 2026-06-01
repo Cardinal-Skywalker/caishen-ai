@@ -149,3 +149,11 @@
 - Screenshots: verification/TASK-021/screenshot.png
 - Task: TASK-021
 [2026-06-01 20:29:48] TASK-021: Touch interaction - tap fortune avatar different zones - COMPLETED - Time: 22.7 mins - Verified: Playwright+MiniMax
+
+[TASK-022] Hardware communication - status sync (mock)
+- Status: COMPLETED
+- Verified: Playwright+MiniMax - Green "在线" badge when connected, gray "离线" + offline overlay when disconnected
+- Screenshots: verification/TASK-022/TASK-022-final.png (online), TASK-022-offline.png (offline)
+- API: /api/hardware/status returns connected:true/false, heartbeat, device info
+- Polling: 30s interval fetches hardware status
+- Git commit: (below)

@@ -1,6 +1,12 @@
 <!-- 财神AI玩偶 - 首页 -->
 <template>
   <div class="page-container">
+    <!-- 连接状态 Badge -->
+    <div class="connection-badge" :class="{ online: isConnected, offline: !isConnected }">
+      <span class="connection-dot"></span>
+      <span class="connection-text">{{ isConnected ? '在线' : '离线' }}</span>
+    </div>
+
     <!-- 财神形象区 - 带点击分区 -->
     <div class="fortune-avatar" @click="handleAvatarTap">
       <div class="avatar-wrapper" :class="avatarAnimation">
@@ -113,6 +119,15 @@
       <span class="luck-label">今日运势</span>
       <span class="luck-value" :style="{ color: todaysLuckColor }">{{ todaysLuck }}</span>
     </div>
+
+    <!-- 离线遮罩 -->
+    <div v-if="!isConnected" class="offline-overlay">
+      <div class="offline-content">
+        <span class="offline-icon">📡</span>
+        <span class="offline-text">财神已断开连接</span>
+        <span class="offline-hint">请检查设备网络</span>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -121,6 +136,19 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
+
+// 硬件连接状态
+const isConnected = ref(true)
+const hardwareStatus = ref({
+  deviceId: '',
+  firmware: '',
+  battery: 100,
+  signalStrength: 100
+})
+
+// 心跳轮询定时器
+let heartbeatTimer = null
+const HEARTBEAT_INTERVAL = 30000 // 30秒轮询一次
 
 // 基本状态
 const fortuneName = ref('赵公明')
@@ -261,9 +289,53 @@ const updateMood = (delta) => {
   mood.value = Math.max(0, Math.min(100, mood.value + delta))
 }
 
-onMounted(() => {
+onMounted(async () => {
   console.log('Home page mounted')
+
+  // 初始化获取硬件状态
+  await fetchHardwareStatus()
+
+  // 启动心跳轮询
+  startHeartbeatPolling()
 })
+
+// 获取硬件状态
+const fetchHardwareStatus = async () => {
+  try {
+    const res = await fetch('/api/hardware/status')
+    const data = await res.json()
+
+    isConnected.value = data.connected
+    hardwareStatus.value = {
+      deviceId: data.deviceId || '',
+      firmware: data.firmware || '',
+      battery: data.battery || 100,
+      signalStrength: data.signalStrength || 100
+    }
+
+    console.log('[Hardware] Status:', data)
+  } catch (err) {
+    console.error('[Hardware] Fetch error:', err)
+    isConnected.value = false
+  }
+}
+
+// 启动心跳轮询
+const startHeartbeatPolling = () => {
+  if (heartbeatTimer) clearInterval(heartbeatTimer)
+
+  heartbeatTimer = setInterval(() => {
+    fetchHardwareStatus()
+  }, HEARTBEAT_INTERVAL)
+}
+
+// 停止心跳轮询
+const stopHeartbeatPolling = () => {
+  if (heartbeatTimer) {
+    clearInterval(heartbeatTimer)
+    heartbeatTimer = null
+  }
+}
 
 const openChat = () => {
   router.push('/chat')
@@ -665,5 +737,80 @@ const stopRecording = () => {
 .luck-value {
   font-size: 18px;
   font-weight: bold;
+}
+
+/* 连接状态 Badge */
+.connection-badge {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 15px;
+  font-size: 12px;
+  z-index: 100;
+}
+
+.connection-badge.online {
+  background: rgba(76, 175, 80, 0.9);
+  color: white;
+}
+
+.connection-badge.offline {
+  background: rgba(158, 158, 158, 0.9);
+  color: white;
+}
+
+.connection-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #FFF;
+}
+
+.connection-badge.offline .connection-dot {
+  background: #CCC;
+}
+
+/* 离线遮罩 */
+.offline-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.offline-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  padding: 40px;
+  background: rgba(30, 30, 30, 0.95);
+  border-radius: 20px;
+  color: white;
+}
+
+.offline-icon {
+  font-size: 50px;
+  opacity: 0.8;
+}
+
+.offline-text {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.offline-hint {
+  font-size: 14px;
+  color: #AAA;
 }
 </style>
