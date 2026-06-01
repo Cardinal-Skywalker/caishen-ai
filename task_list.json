@@ -387,7 +387,7 @@
     {
       "id": "TASK-023",
       "description": "Feed/Sleep/Gift basic actions",
-      "status": "pending",
+      "status": "completed",
       "priority": 23,
       "details": {
         "description": "Implement basic actions via 'More' menu: Feed (+20 energy, +5 mood, free 3x/day), Sleep (enter sleep mode, 8h to full energy), Wake (early wake, 50% energy), Gift (open shop to select gift). Cooldowns: Feed 4h, Sleep 16h",
