@@ -1,0 +1,23 @@
+{
+  "name": "caigod-miniprogram",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev:mp-weixin": "uni -p mp-weixin",
+    "build:mp-weixin": "uni build -p mp-weixin"
+  },
+  "dependencies": {
+    "@dcloudio/uni-app": "^3.0.0-alpha-xxxxxx",
+    "@dcloudio/uni-components": "^3.0.0-alpha-xxxxxx",
+    "@dcloudio/uni-mp-weixin": "^3.0.0-alpha-xxxxxx",
+    "vue": "^3.4.0"
+  },
+  "devDependencies": {
+    "@dcloudio/types": "^3.4.0",
+    "@dcloudio/uni-cli-shared": "^3.0.0-alpha-xxxxxx",
+    "@dcloudio/uni-stack-trace": "^3.0.0-alpha-xxxxxx",
+    "unocss": "^0.58.0",
+    "unplugin-auto-import": "^0.17.0",
+    "unplugin-vue-components": "^0.26.0"
+  }
+}

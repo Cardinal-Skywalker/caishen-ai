@@ -1,0 +1,35 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mysql -u root -p123456 -e \"CREATE DATABASE IF NOT EXISTS caigod_app CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\")",
+      "mcp__filesystem__write_file",
+      "mcp__filesystem__create_directory",
+      "Bash(mysql -u root -p123456 caigod_app)",
+      "Bash(mysql -u root -p123456 -e \"USE caigod_app; SHOW TABLES;\")",
+      "Bash(npm install *)",
+      "Bash(timeout 10 node server.js)",
+      "Bash(node server.js)",
+      "Bash(curl -s http://localhost:3000/api/health)",
+      "Bash(pkill -f \"node server.js\")",
+      "Bash(npx --yes degit drongjr/uni-app-template#master .)",
+      "mcp__playwright__playwright_navigate",
+      "Bash(explorer \"C:\\\\AI_Project\\\\caigod\\\\src\\\\frontend\\\\test-page.html\")",
+      "mcp__filesystem__read_file",
+      "Bash(node test-server.js)",
+      "Bash(python -m http.server 8080)",
+      "Bash(curl -s http://localhost:8080/test-page.html)",
+      "mcp__browser-tools__takeScreenshot",
+      "Read(//c/AI_Project/live2d-pet/**)",
+      "Bash(npx playwright *)",
+      "Bash(ls -la /c/Users/zzy/AppData/Local/ms-playwright/ 2>/dev/null || echo \"Playwright not installed yet\")",
+      "Read(//c/Users/zzy/AppData/Local/ms-playwright//**)",
+      "Bash(node screenshot.js)",
+      "mcp__filesystem__read_media_file",
+      "mcp__fetch__imageFetch",
+      "Bash(powershell -NoProfile -Command \"Get-Command .\\\\run-agent.ps1 -Syntax\")",
+      "Bash(powershell -NoProfile -Command '& { try { . .\\\\run-agent.ps1 -Status 2>&1 | Select -First 5 } catch { $_.Exception.Message } }')",
+      "Bash(powershell -NoProfile -Command \"if \\(!\\(Test-Path 'C:\\\\AI_Project\\\\caigod\\\\.autonomous-agent'\\)\\) { New-Item -ItemType Directory -Path 'C:\\\\AI_Project\\\\caigod\\\\.autonomous-agent' -Force | Out-Null }; Get-ChildItem 'C:\\\\AI_Project\\\\caigod\\\\' -Directory\")",
+      "Bash(powershell -NoProfile -Command \".\\\\run-agent.ps1 -Status\")"
+    ]
+  }
+}

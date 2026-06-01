@@ -1,0 +1,205 @@
+-- 财神AI玩偶数据库 Schema
+-- Version: 1.0
+
+USE caigod_app;
+
+-- ----------------------------
+-- 1. 用户表
+-- ----------------------------
+CREATE TABLE IF NOT EXISTS users (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    nickname VARCHAR(50),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ----------------------------
+-- 2. 财神实体表 (fortunes)
+-- ----------------------------
+CREATE TABLE IF NOT EXISTS fortunes (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    fortune_name VARCHAR(50) DEFAULT 'Zhao Gongming',
+    fortune_title VARCHAR(50) DEFAULT 'Zheng Caishen',
+    mood_value INT DEFAULT 60,
+    energy_value INT DEFAULT 100,
+    intimacy_value INT DEFAULT 0,
+    coin_balance INT DEFAULT 100,
+    relationship_level INT DEFAULT 1,
+    is_online TINYINT DEFAULT 0,
+    online_device_id VARCHAR(100),
+    last_interaction_at DATETIME,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ----------------------------
+-- 3. 性格表 (characters)
+-- ----------------------------
+CREATE TABLE IF NOT EXISTS characters (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    fortune_id INT NOT NULL,
+    seriousness DECIMAL(3,1) DEFAULT 80.0,
+    affinity DECIMAL(3,1) DEFAULT 20.0,
+    fortune_rating DECIMAL(3,1) DEFAULT 50.0,
+    catchphrase VARCHAR(100),
+    last_updated DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (fortune_id) REFERENCES fortunes(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ----------------------------
+-- 4. 消息表 (messages)
+-- ----------------------------
+CREATE TABLE IF NOT EXISTS messages (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    fortune_id INT NOT NULL,
+    sender_type ENUM('user', 'fortune', 'system') NOT NULL,
+    content TEXT NOT NULL,
+    message_type ENUM('text', 'voice', 'image', 'system') DEFAULT 'text',
+    is_read TINYINT DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (fortune_id) REFERENCES fortunes(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ----------------------------
+-- 5. 日记表 (diaries)
+-- ----------------------------
+CREATE TABLE IF NOT EXISTS diaries (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    fortune_id INT NOT NULL,
+    title VARCHAR(100) NOT NULL,
+    content TEXT NOT NULL,
+    diary_type ENUM('daily', 'travel', 'interaction', 'milestone', 'mood', 'special') DEFAULT 'daily',
+    image_urls JSON,
+    is_read TINYINT DEFAULT 0,
+    like_count INT DEFAULT 0,
+    comment_count INT DEFAULT 0,
+    is_collected TINYINT DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (fortune_id) REFERENCES fortunes(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ----------------------------
+-- 6. 互动记录表 (interactions)
+-- ----------------------------
+CREATE TABLE IF NOT EXISTS interactions (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    fortune_id INT NOT NULL,
+    interaction_type VARCHAR(50) NOT NULL,
+    mood_change INT DEFAULT 0,
+    energy_change INT DEFAULT 0,
+    intimacy_change INT DEFAULT 0,
+    coin_change INT DEFAULT 0,
+    details JSON,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (fortune_id) REFERENCES fortunes(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ----------------------------
+-- 7. 任务表 (user_tasks)
+-- ----------------------------
+CREATE TABLE IF NOT EXISTS user_tasks (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    fortune_id INT NOT NULL,
+    task_type ENUM('daily', 'weekly', 'achievement', 'random') NOT NULL,
+    title VARCHAR(100) NOT NULL,
+    description TEXT,
+    reward_coins INT DEFAULT 0,
+    progress_current INT DEFAULT 0,
+    progress_target INT DEFAULT 1,
+    is_completed TINYINT DEFAULT 0,
+    expires_at DATETIME,
+    completed_at DATETIME,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (fortune_id) REFERENCES fortunes(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ----------------------------
+-- 8. 商店物品表 (shop_items)
+-- ----------------------------
+CREATE TABLE IF NOT EXISTS shop_items (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL,
+    description TEXT,
+    category ENUM('food', 'item', 'costume', 'background', 'fortune') NOT NULL,
+    price INT DEFAULT 0,
+    effect_mood INT DEFAULT 0,
+    effect_energy INT DEFAULT 0,
+    is_limited TINYINT DEFAULT 0,
+    inventory_count INT DEFAULT -1,
+    icon_url VARCHAR(255),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ----------------------------
+-- 9. 用户背包表 (inventory)
+-- ----------------------------
+CREATE TABLE IF NOT EXISTS inventory (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    fortune_id INT NOT NULL,
+    item_id INT NOT NULL,
+    quantity INT DEFAULT 1,
+    acquired_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (fortune_id) REFERENCES fortunes(id) ON DELETE CASCADE,
+    FOREIGN KEY (item_id) REFERENCES shop_items(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ----------------------------
+-- 10. 记忆表 (memories)
+-- ----------------------------
+CREATE TABLE IF NOT EXISTS memories (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    fortune_id INT NOT NULL,
+    memory_type ENUM('conversation', 'milestone', 'preference', 'face', 'voice') NOT NULL,
+    title VARCHAR(100),
+    content TEXT,
+    entity_data JSON,
+    is_recalled TINYINT DEFAULT 0,
+    recalled_at DATETIME,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (fortune_id) REFERENCES fortunes(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ----------------------------
+-- 11. 评论表 (diary_comments)
+-- ----------------------------
+CREATE TABLE IF NOT EXISTS diary_comments (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    diary_id INT NOT NULL,
+    user_id INT NOT NULL,
+    content TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (diary_id) REFERENCES diaries(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ----------------------------
+-- 创建索引
+-- ----------------------------
+CREATE INDEX idx_fortunes_user ON fortunes(user_id);
+CREATE INDEX idx_messages_fortune ON messages(fortune_id);
+CREATE INDEX idx_messages_created ON messages(created_at);
+CREATE INDEX idx_diaries_fortune ON diaries(fortune_id);
+CREATE INDEX idx_diaries_type ON diaries(diary_type);
+CREATE INDEX idx_interactions_fortune ON interactions(fortune_id);
+CREATE INDEX idx_user_tasks_fortune ON user_tasks(fortune_id);
+CREATE INDEX idx_user_tasks_type ON user_tasks(task_type);
+CREATE INDEX idx_memories_fortune ON memories(fortune_id);
+
+-- ----------------------------
+-- 插入初始商店数据
+-- ----------------------------
+INSERT INTO shop_items (name, description, category, price, effect_mood, effect_energy) VALUES
+('Basic Offering', 'Basic offering, increases mood slightly', 'food', 10, 5, 0),
+('Delicate Snacks', 'Delicious treats, increases mood', 'food', 30, 15, 0),
+('Peach of Immortality', 'Peaches greatly increase mood', 'food', 80, 30, 0),
+('Joy Fruit', 'Item that makes Caishen happy', 'item', 100, 30, 0),
+('Soul Restoring Pill', 'Pill that restores mood', 'item', 200, 50, 0),
+('Treasure Bowl', 'Basic decoration', 'costume', 200, 0, 0),
+('Gold Ingot', 'Medium decoration', 'costume', 500, 0, 0),
+('Wealth Attracting Ornament', 'High-end decoration', 'costume', 1000, 0, 0),
+('Heaven Court Background', 'Heaven court scene', 'background', 500, 0, 0),
+('Dragon Palace Background', 'East Sea Dragon Palace scene', 'background', 800, 0, 0);

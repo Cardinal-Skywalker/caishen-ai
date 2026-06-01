@@ -1,0 +1,5 @@
+# Progress Log
+# Auto-generated for WeChat Mini-program Project
+
+# Created: 2026-06-01
+# Tech Stack: uni-app + Vue3 + UnoCSS | Node.js Backend | MySQL

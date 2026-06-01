@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "autonomous-agent"
+version = "0.1.0"
+description = "Autonomous agent framework for WeChat mini-program development"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+autonomous-agent = "scripts.run:main"
+
+[project.urls]
+Homepage = "https://github.com/example/autonomous-agent"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["autonomous_agent*"]
