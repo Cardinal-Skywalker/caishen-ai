@@ -444,3 +444,7 @@
 
 [17:03:10] [TASK] Invoking Claude Code (new instance)...
 
+[17:12:02] [SUCCESS] Claude Code finished (exit: 0, time: 8.9 min)
+
+[17:12:02] [WARNING] Changes detected - auto-committing
+
