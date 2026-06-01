@@ -1,40 +1,135 @@
 <template>
-  <view class="my-page">
-    <view class="header">
-      <text class="title">我的</text>
-    </view>
-    <view class="content">
-      <text class="placeholder">个人中心开发中...</text>
-    </view>
-  </view>
+  <div class="page-container">
+    <div class="page-header">
+      <h2>我的</h2>
+    </div>
+    <div class="profile-section">
+      <div class="avatar">🧧</div>
+      <div class="username">主人</div>
+      <div class="level-badge">Lv.{{ level }}</div>
+    </div>
+    <div class="menu-list">
+      <div class="menu-item">
+        <span>时间线</span>
+        <span class="arrow">›</span>
+      </div>
+      <div class="menu-item">
+        <span>面容管理</span>
+        <span class="arrow">›</span>
+      </div>
+      <div class="menu-item">
+        <span>语音记忆</span>
+        <span class="arrow">›</span>
+      </div>
+      <div class="menu-item">
+        <span>收藏日记</span>
+        <span class="arrow">›</span>
+      </div>
+      <div class="menu-item">
+        <span>测试财神</span>
+        <span class="arrow">›</span>
+      </div>
+    </div>
+    <div class="settings">
+      <button class="logout-btn">退出登录</button>
+    </div>
+  </div>
 </template>
 
-<script setup lang="ts">
+<script setup>
+import { ref } from 'vue'
+
+const level = ref(5)
 </script>
 
 <style scoped>
-.my-page {
-  min-height: 100vh;
-  background-color: #FFF8DC;
+.page-container {
+  min-height: 500px;
   padding: 20px;
 }
-.header {
+
+.page-header h2 {
   text-align: center;
-  margin-bottom: 40px;
+  color: #8B4513;
+  font-size: 20px;
+  margin-bottom: 20px;
 }
-.title {
-  font-size: 24px;
+
+.profile-section {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FFD700, #FFA500);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 15px;
+  font-size: 40px;
+}
+
+.username {
+  font-size: 18px;
+  color: #333;
   font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.level-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  background: linear-gradient(135deg, #FFD700, #FFA500);
+  color: #FFF;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+.menu-list {
+  background: #FFF;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.menu-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  border-bottom: 1px solid #f5f5f5;
+  cursor: pointer;
+}
+
+.menu-item:last-child {
+  border-bottom: none;
+}
+
+.menu-item span:first-child {
+  font-size: 14px;
   color: #333;
 }
-.content {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 300px;
+
+.arrow {
+  color: #999;
+  font-size: 18px;
 }
-.placeholder {
+
+.settings {
+  padding: 0 20px;
+}
+
+.logout-btn {
+  width: 100%;
+  padding: 12px;
+  background: #f5f5f5;
+  border: none;
+  border-radius: 8px;
   color: #666;
-  font-size: 16px;
+  font-size: 14px;
+  cursor: pointer;
 }
 </style>
