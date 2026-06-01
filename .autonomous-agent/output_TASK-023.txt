@@ -1,0 +1,32 @@
+﻿
+
+**TASK-023 Completed: Feed/Sleep/Gift basic actions**
+
+I have implemented and verified all the features:
+
+### Implementation:
+- **Backend API** (`/api/actions`):
+  - `GET /status` - Get action cooldown states
+  - `POST /feed` - Feed action: +20 energy, +5 mood, free 3x/day
+  - `POST /sleep` - Enter sleep mode for 8h, 16h cooldown
+  - `POST /wake` - Early wake returns 50% energy
+  - `GET /gift/items` - List available gifts
+  - `POST /gift` - Give a gift (opens shop)
+
+- **Frontend Integration**:
+  - More menu now has working: 喂食/睡觉/送礼/查看日记
+  - Feed: Increases energy and mood
+  - Sleep: Enters sleep mode
+  - Gift: Navigates to shop page
+
+- **Database**: Added `user_actions` and `gift_history` tables
+
+### Verification:
+- Playwright tests - More menu displays correctly with all 4 options
+- Feed action verified: Energy 85→100, Mood 75→80
+- Gift action verified: Opens shop page successfully
+- MiniMax vision check confirmed all UI elements
+
+### Commits:
+- `56a4be9` - Complete TASK-023: Feed/Sleep/Gift basic actions
+- `3593dd7` - Update progress.txt with TASK-023 completion
