@@ -146,7 +146,7 @@
     {
       "id": "TASK-012",
       "description": "Diary detail page - with interactions",
-      "status": "pending",
+      "status": "completed",
       "priority": 12,
       "details": {
         "description": "Create diary detail page: Date header + weather, Content body (max 500 chars), Images (1-3), Interaction bar (Like +5 mood, Comment input, Collect to album), Related links (jump to chat, jump to memory)",

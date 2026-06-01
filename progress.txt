@@ -51,3 +51,9 @@
 - Screenshots: verification/TASK-011/screenshot.png (main), screenshot-calendar.png (calendar view), screenshot-filter.png (filter active)
 [2026-06-01 18:41:xx] TASK-011: Diary page - diary list with filters - COMPLETED - Time: 8 mins - Verified: Playwright+MiniMax
 [2026-06-01 18:42:46] TASK-011: Diary page - diary list with filters - COMPLETED - Time: 7.9 mins - Verified: Playwright+MiniMax
+
+[TASK-012] Diary detail page - with interactions
+- Status: COMPLETED
+- Verified: Playwright+MiniMax - Date header+weather, content body, Like (+5 mood works), Comment input (works), Collect to album (works), Related links (进入对话/回忆墙 visible)
+- Screenshots: verification/TASK-012/screenshot.png, screenshot-detail.png
+[2026-06-01 18:50:xx] TASK-012: Diary detail page - with interactions - COMPLETED - Time: 8 mins - Verified: Playwright+MiniMax
