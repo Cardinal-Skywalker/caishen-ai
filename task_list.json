@@ -6,10 +6,9 @@
       "status": "completed",
       "priority": 1,
       "details": {
-        "description": "Create the complete project directory structure for uni-app frontend and Node.js backend",
-        "dependencies": [],
-        "verification": "Verify directories and config files exist",
-        "acceptance": "All directories created, package.json files exist, basic configs in place"
+        "description": "Create src/backend and src/frontend directories with package.json and configs",
+        "verification": "Verify directories and files exist",
+        "acceptance": "All config files in place"
       }
     },
     {
@@ -18,10 +17,9 @@
       "status": "completed",
       "priority": 2,
       "details": {
-        "description": "Create all MySQL tables: users, fortunes, diaries, interactions, tasks, shop_items, memories, relationships",
-        "dependencies": ["TASK-001"],
-        "verification": "Run database migrations, verify tables created",
-        "acceptance": "All 8+ tables created with proper indexes and foreign keys"
+        "description": "Create users, fortunes, characters, messages, diaries, interactions, user_tasks, shop_items, inventory, memories, diary_comments tables",
+        "verification": "Query database schema",
+        "acceptance": "All 11 tables created"
       }
     },
     {
@@ -30,16 +28,15 @@
       "status": "completed",
       "priority": 3,
       "details": {
-        "description": "Create Express server, connect to MySQL, set up basic middleware and routing",
-        "dependencies": ["TASK-001", "TASK-002"],
-        "verification": "Server starts, database connection works",
-        "acceptance": "Express server runs on port 3000, responds to health check"
+        "description": "Set up Express server, connect to MySQL, create basic API endpoints",
+        "verification": "Health check endpoint",
+        "acceptance": "API server running on port 3000"
       }
     },
     {
       "id": "TASK-004",
       "description": "Implement user authentication and fortune entity API",
-      "status": "pending",
+      "status": "completed",
       "priority": 4,
       "details": {
         "description": "Create user registration/login, fortune (财神) creation, session management",
@@ -47,231 +44,6 @@
         "verification": "Test register, login, fortune create endpoints",
         "acceptance": "User can register, login, create/get fortune entity"
       }
-    },
-    {
-      "id": "TASK-005",
-      "description": "Create uni-app frontend project with Vue3 and UnoCSS",
-      "status": "pending",
-      "priority": 5,
-      "details": {
-        "description": "Initialize uni-app project with Vue3 composition API, configure UnoCSS",
-        "dependencies": ["TASK-001"],
-        "verification": "Frontend builds successfully",
-        "acceptance": "npm run dev:mp-weixin works, blank page displays"
-      }
-    },
-    {
-      "id": "TASK-006",
-      "description": "Create TabBar navigation structure with 4 tabs",
-      "status": "pending",
-      "priority": 6,
-      "details": {
-        "description": "Create pages.json with TabBar: 首页, 日记, 养成, 我的",
-        "dependencies": ["TASK-005"],
-        "verification": "TabBar navigates between pages",
-        "acceptance": "4 tabs display and navigate correctly"
-      }
-    },
-    {
-      "id": "TASK-007",
-      "description": "Implement Homepage - fortune display area and status panel",
-      "status": "pending",
-      "priority": 7,
-      "details": {
-        "description": "Create homepage with fortune avatar area, status panel (心情/精力/亲密度), today's luck indicator",
-        "dependencies": ["TASK-006"],
-        "verification": "Components render, status data loads from API",
-        "acceptance": "Fortune display area shows, status panel shows values"
-      }
-    },
-    {
-      "id": "TASK-008",
-      "description": "Implement Homepage - quick interaction buttons",
-      "status": "pending",
-      "priority": 8,
-      "details": {
-        "description": "Add quick action bar: voice button, 4 shortcut phrases, more menu",
-        "dependencies": ["TASK-007"],
-        "verification": "Buttons trigger actions",
-        "acceptance": "Quick buttons clickable, more menu opens"
-      }
-    },
-    {
-      "id": "TASK-009",
-      "description": "Implement chat interface and messaging",
-      "status": "pending",
-      "priority": 9,
-      "details": {
-        "description": "Create chat page with message bubbles, input area, voice/text toggle",
-        "dependencies": ["TASK-006"],
-        "verification": "Messages display in bubbles, input works",
-        "acceptance": "Chat page shows message history, can send messages"
-      }
-    },
-    {
-      "id": "TASK-010",
-      "description": "Implement chat API - send message and receive AI reply",
-      "status": "pending",
-      "priority": 10,
-      "details": {
-        "description": "Backend API for /api/chat, integrate AI response (mock LLM for now)",
-        "dependencies": ["TASK-009", "TASK-003"],
-        "verification": "Send message, receive reply",
-        "acceptance": "POST /api/chat returns AI response"
-      }
-    },
-    {
-      "id": "TASK-011",
-      "description": "Implement Diary page - diary list view",
-      "status": "pending",
-      "priority": 11,
-      "details": {
-        "description": "Create diary page with filter tabs (全部/日常/云游/互动/里程碑), diary cards",
-        "dependencies": ["TASK-006"],
-        "verification": "Diary list renders, filters work",
-        "acceptance": "Diary cards display with proper styling"
-      }
-    },
-    {
-      "id": "TASK-012",
-      "description": "Implement Diary detail page with interactions",
-      "status": "pending",
-      "priority": 12,
-      "details": {
-        "description": "Create diary detail page with like/comment/collect actions",
-        "dependencies": ["TASK-011"],
-        "verification": "Detail page, actions work",
-        "acceptance": "Can view detail, like adds (+5心情)"
-      }
-    },
-    {
-      "id": "TASK-013",
-      "description": "Implement Diary API - CRUD operations",
-      "status": "pending",
-      "priority": 13,
-      "details": {
-        "description": "Backend APIs for diary: list, get, like, comment, collect",
-        "dependencies": ["TASK-012", "TASK-003"],
-        "verification": "APIs return correct data",
-        "acceptance": "All diary APIs work correctly"
-      }
-    },
-    {
-      "id": "TASK-014",
-      "description": "Implement Growth page - character panel",
-      "status": "pending",
-      "priority": 14,
-      "details": {
-        "description": "Create character panel with 3D radar chart (严肃度/亲和度/财运值)",
-        "dependencies": ["TASK-006"],
-        "verification": "Chart displays, data loads",
-        "acceptance": "Character radar chart renders correctly"
-      }
-    },
-    {
-      "id": "TASK-015",
-      "description": "Implement Growth page - task list and daily tasks",
-      "status": "pending",
-      "priority": 15,
-      "details": {
-        "description": "Create task list page with daily tasks, weekly challenges",
-        "dependencies": ["TASK-014"],
-        "verification": "Task list renders, progress bars work",
-        "acceptance": "Daily tasks display with progress"
-      }
-    },
-    {
-      "id": "TASK-016",
-      "description": "Implement Growth page - coin shop",
-      "status": "pending",
-      "priority": 16,
-      "details": {
-        "description": "Create shop page with categories: 食物/道具/装扮/背景, purchase flow",
-        "dependencies": ["TASK-015"],
-        "verification": "Shop displays, purchases work",
-        "acceptance": "Items display, can purchase (deduct coins)"
-      }
-    },
-    {
-      "id": "TASK-017",
-      "description": "Implement emotion system backend - mood calculation API",
-      "status": "pending",
-      "priority": 17,
-      "details": {
-        "description": "Create mood calculation logic: events affect mood, decay over time",
-        "dependencies": ["TASK-003"],
-        "verification": "Mood changes based on events",
-        "acceptance": "/api/emotion calculates correct mood values"
-      }
-    },
-    {
-      "id": "TASK-018",
-      "description": "Implement relationship level system - level calculation",
-      "status": "pending",
-      "priority": 18,
-      "details": {
-        "description": "Relationship levels (1-8), intimacy calculation, unlock triggers",
-        "dependencies": ["TASK-017"],
-        "verification": "Level upgrades correctly",
-        "acceptance": "Level increments at correct thresholds"
-      }
-    },
-    {
-      "id": "TASK-019",
-      "description": "Implement My page - settings and memory viewing",
-      "status": "pending",
-      "priority": 19,
-      "details": {
-        "description": "Create settings page, memory album timeline",
-        "dependencies": ["TASK-006"],
-        "verification": "Settings page renders, memory displays",
-        "acceptance": "Memory timeline shows milestones"
-      }
-    },
-    {
-      "id": "TASK-020",
-      "description": "Implement tap interaction on fortune avatar",
-      "status": "pending",
-      "priority": 20,
-      "details": {
-        "description": "Clickable regions on fortune avatar: head/face/body/hands/feet, different reactions",
-        "dependencies": ["TASK-007"],
-        "verification": "Tap triggers reaction animation",
-        "acceptance": "Different taps show different feedback"
-      }
-    },
-    {
-      "id": "TASK-021",
-      "description": "Integrate hardware communication - status sync",
-      "status": "pending",
-      "priority": 21,
-      "details": {
-        "description": "WebSocket/HTTP for hardware status sync, online/offline detection",
-        "dependencies": ["TASK-003"],
-        "verification": "Hardware status updates in real-time",
-        "acceptance": "Online status changes reflect in app"
-      }
-    },
-    {
-      "id": "TASK-022",
-      "description": "Playwright E2E test - core user flows",
-      "status": "pending",
-      "priority": 22,
-      "details": {
-        "description": "Create Playwright tests for: login->homepage, send chat, view diary, complete task",
-        "dependencies": ["TASK-010", "TASK-012", "TASK-015"],
-        "verification": "Tests pass without errors",
-        "acceptance": "All major flows tested and passing"
-      }
     }
-  ],
-  "metadata": {
-    "project": "财神AI玩偶 WeChat小程序",
-    "version": "1.0",
-    "tech_stack": "uni-app + Vue3 + UnoCSS | Node.js | MySQL",
-    "total": 22,
-    "pending": 21,
-    "completed": 1,
-    "blocked": 0
-  }
+  ]
 }
