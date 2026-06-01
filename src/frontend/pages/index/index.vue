@@ -1,12 +1,38 @@
 <!-- 财神AI玩偶 - 首页 -->
 <template>
   <div class="page-container">
-    <!-- 财神形象区 -->
-    <div class="fortune-avatar">
-      <div class="avatar-circle">
-        <span class="avatar-emoji">🧧</span>
+    <!-- 财神形象区 - 带点击分区 -->
+    <div class="fortune-avatar" @click="handleAvatarTap">
+      <div class="avatar-wrapper" :class="avatarAnimation">
+        <div class="avatar-circle">
+          <!-- 点击分区覆盖层 -->
+          <div class="tap-zones">
+            <div class="zone zone-head" @click.stop="tapZone('head')" @longpress.stop="longPressZone('head')">
+              <span class="zone-label">头</span>
+            </div>
+            <div class="zone zone-face" @click.stop="tapZone('face')" @longpress.stop="longPressZone('face')">
+              <span class="zone-label">脸</span>
+            </div>
+            <div class="zone zone-belly" @click.stop="tapZone('belly')">
+              <span class="zone-label">肚子</span>
+            </div>
+            <div class="zone zone-hands" @click.stop="tapZone('hands')">
+              <span class="zone-label">手</span>
+            </div>
+            <div class="zone zone-feet" @click.stop="tapZone('feet')">
+              <span class="zone-label">脚</span>
+            </div>
+          </div>
+          <span class="avatar-emoji">🧧</span>
+        </div>
       </div>
       <div class="fortune-name">{{ fortuneName }}{{ fortuneTitle ? '·' + fortuneTitle : '' }}</div>
+
+      <!-- 触摸反馈 -->
+      <div v-if="touchFeedback.show" class="touch-feedback-inline">
+        <span>{{ touchFeedback.emoji }}</span>
+        <span class="feedback-text">{{ touchFeedback.text }}</span>
+      </div>
     </div>
 
     <!-- 状态面板 -->
@@ -91,11 +117,12 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
 
+// 基本状态
 const fortuneName = ref('赵公明')
 const fortuneTitle = ref('正财神')
 const mood = ref(75)
@@ -106,6 +133,133 @@ const todaysLuck = ref('大吉')
 const todaysLuckColor = ref('#FFD700')
 const showMoreMenu = ref(false)
 const isRecording = ref(false)
+
+// Avatar动画状态
+const avatarAnimation = ref('')
+
+// 触摸反馈
+const touchFeedback = ref({
+  show: false,
+  emoji: '',
+  text: ''
+})
+
+// 长按定时器
+let longPressTimer = null
+let feedbackTimer = null
+
+// 不同亲密度级别的反应差异
+const currentLevel = computed(() => {
+  if (intimacy.value < 100) return 'stranger'
+  if (intimacy.value < 300) return 'acquaintance'
+  if (intimacy.value < 600) return 'friend'
+  if (intimacy.value < 1000) return 'confidant'
+  return 'partner'
+})
+
+// 各区域的反应配置
+const zoneReactions = {
+  head: {
+    tap: { emoji: '😊', text: '开心~被人摸头了', moodChange: 5 },
+    longPress: { emoji: '😄', text: '太好玩了~', moodChange: 10 },
+    shy: { emoji: '😳', text: '人家好害羞~', moodChange: 5 }
+  },
+  face: {
+    tap: { emoji: '😊', text: '脸红了~', moodChange: 8 },
+    longPress: { emoji: '🤭', text: '不要捏我脸~', moodChange: 5 },
+    blush: { emoji: '😊', text: '脸红心跳~', moodChange: 8 }
+  },
+  belly: {
+    tap: { emoji: '😂', text: '哈哈好痒~', moodChange: 5 },
+    laugh: { emoji: '🤣', text: '笑到肚子疼', moodChange: 5 }
+  },
+  hands: {
+    tap: { emoji: '💪', text: '看我的力量！', moodChange: 3 },
+    showOff: { emoji: '😎', text: '厉害吧~', moodChange: 3 }
+  },
+  feet: {
+    tap: { emoji: '🦘', text: '跳一个~', moodChange: 5 },
+    jump: { emoji: '🐰', text: '蹦蹦跳跳~', moodChange: 5 }
+  }
+}
+
+// 处理Avatar点击（空白区域）
+const handleAvatarTap = (e) => {
+  // 如果点击的是分区，不处理
+  if (e.target.closest('.tap-zones')) return
+  console.log('Avatar tapped')
+}
+
+// 点击分区处理
+const tapZone = (zone) => {
+  console.log('Tap zone:', zone)
+
+  const reaction = zoneReactions[zone]
+  if (!reaction) return
+
+  // 根据亲和度调整反应
+  let text = reaction.tap.text
+  let moodDelta = reaction.tap.moodChange
+
+  // 低亲和度时反应更拘谨
+  if (currentLevel.value === 'stranger') {
+    text = '...' + text.substring(3)
+    moodDelta = Math.floor(moodDelta * 0.5)
+  }
+
+  // 显示反馈
+  showTouchFeedback(reaction.tap.emoji, text)
+
+  // 更新心情值
+  updateMood(moodDelta)
+}
+
+// 长按分区处理
+const longPressZone = (zone) => {
+  console.log('Long press zone:', zone)
+
+  const reaction = zoneReactions[zone]
+  if (!reaction?.longPress) return
+
+  let text = reaction.longPress.text
+  let moodDelta = reaction.longPress.moodChange
+
+  if (currentLevel.value === 'stranger') {
+    text = '...' + text.substring(3)
+    moodDelta = Math.floor(moodDelta * 0.5)
+  }
+
+  showTouchFeedback(reaction.longPress.emoji, text)
+  updateMood(moodDelta)
+}
+
+// 显示触摸反馈
+const showTouchFeedback = (emoji, text) => {
+  console.log('[FEEDBACK] Showing:', emoji, text)
+
+  // 清除之前的定时器
+  if (feedbackTimer) clearTimeout(feedbackTimer)
+
+  touchFeedback.value = {
+    show: true,
+    emoji,
+    text
+  }
+
+  // 设置反馈动画
+  avatarAnimation.value = 'bounce'
+
+  // 显示更长时间以便查看 (延长到5秒)
+  feedbackTimer = setTimeout(() => {
+    touchFeedback.value.show = false
+    avatarAnimation.value = ''
+  }, 5000)
+}
+
+// 更新心情值
+const updateMood = (delta) => {
+  mood.value = Math.max(0, Math.min(100, mood.value + delta))
+}
 
 onMounted(() => {
   console.log('Home page mounted')
@@ -149,6 +303,41 @@ const stopRecording = () => {
 .fortune-avatar {
   text-align: center;
   padding: 30px 0;
+  position: relative;
+}
+
+.avatar-wrapper {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.avatar-wrapper.bounce {
+  animation: bounce 0.5s ease infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-10px) scale(1.05); }
+}
+
+.avatar-wrapper.shake {
+  animation: shake 0.5s ease;
+}
+
+@keyframes shake {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-5deg); }
+  75% { transform: rotate(5deg); }
+}
+
+.avatar-wrapper.shrink {
+  animation: shrink 0.3s ease;
+}
+
+@keyframes shrink {
+  0% { transform: scale(1); }
+  50% { transform: scale(0.9); }
+  100% { transform: scale(1); }
 }
 
 .avatar-circle {
@@ -161,10 +350,78 @@ const stopRecording = () => {
   justify-content: center;
   margin: 0 auto;
   box-shadow: 0 4px 12px rgba(255, 165, 0, 0.4);
+  position: relative;
 }
 
 .avatar-emoji {
   font-size: 60px;
+}
+
+/* 点击分区覆盖层 */
+.tap-zones {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr 1fr;
+}
+
+.zone {
+  border: 1px dashed transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.zone:hover, .zone:active {
+  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.zone-label {
+  font-size: 10px;
+  color: white;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.zone:hover .zone-label,
+.zone:active .zone-label {
+  opacity: 1;
+}
+
+/* 分区位置 */
+.zone-head {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.zone-face {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.zone-belly {
+  grid-column: 2;
+  grid-row: 3;
+}
+
+.zone-hands {
+  grid-column: 1 / 3;
+  grid-row: 3;
+  min-width: 80px;
+}
+
+.zone-feet {
+  grid-column: 3;
+  grid-row: 3;
 }
 
 .fortune-name {
@@ -172,6 +429,34 @@ const stopRecording = () => {
   color: #8B4513;
   font-weight: bold;
   margin-top: 10px;
+}
+
+/* 触摸反馈 - 内联显示在名字下方 */
+.touch-feedback-inline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 16px;
+  background: rgba(255, 215, 0, 0.3);
+  border-radius: 20px;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  0% { opacity: 0; transform: translateY(-5px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.touch-feedback-inline span:first-child {
+  font-size: 20px;
+}
+
+.feedback-text {
+  font-size: 14px;
+  color: #8B4513;
+  font-weight: bold;
 }
 
 .status-panel {
