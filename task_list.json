@@ -185,7 +185,7 @@
     {
       "id": "TASK-015",
       "description": "Growth page - Task list and daily tasks",
-      "status": "pending",
+      "status": "completed",
       "priority": 15,
       "details": {
         "description": "Create task list page: Daily tasks (3 items with progress bar), Weekly challenges (2 items), Achievement wall, Task history (30 days). Rewards: Daily talk 5min=50 coins, Feed=30 coins, View diary=20 coins",

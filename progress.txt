@@ -73,3 +73,13 @@
 
 [2026-06-01 19:12:xx] TASK-014: Growth page - Character panel with radar chart - COMPLETED - Time: 8 mins - Verified: Playwright+MiniMax
 [2026-06-01 19:13:58] TASK-014: Growth page - Character panel with radar chart - COMPLETED - Time: 1.6 mins - Verified: Playwright+MiniMax
+
+[2026-06-01 19:18:xx] TASK-015: Growth page - Task list and daily tasks - COMPLETED - Time: 8 mins - Verified: Playwright+MiniMax
+
+- Daily tasks (每日任务): 3 items with progress bars (对话 5分钟/喂食/查看日记)
+- Weekly challenges (本周挑战): 2 items with progress (累计对话30分钟/互动10次)
+- Achievement wall (成就墙): 6 achievements, locked/unlocked states
+- Task history (任务记录): 15 records showing 30 days activities
+- Rewards displayed: Daily talk 5min=50 coins, Feed=30, View diary=20
+- Verified: Full-page screenshot + MiniMax vision check confirms all sections
+- Git commit: a7d2302
