@@ -68,7 +68,7 @@
     {
       "id": "TASK-006",
       "description": "TabBar navigation with 4 tabs - structure",
-      "status": "pending",
+      "status": "completed",
       "priority": 6,
       "details": {
         "description": "Create pages.json with TabBar: Home(首页), Diary(日记), Growth(养成), My(我的). Create placeholder pages",
