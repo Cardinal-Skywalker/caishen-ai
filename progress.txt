@@ -120,3 +120,14 @@
 - Database: characters + character_drifts tables created
 - Git commit: (below)
 [2026-06-01 19:49:07] TASK-018: Character drift system - personality evolution - COMPLETED - Time: 2.5 mins - Verified: Playwright+MiniMax
+
+
+[TASK-019] Relationship level system - level calculation and unlocks
+- Status: COMPLETED
+- Verified: API tests pass - all endpoints work correctly
+- /api/relationship GET returns: intimacy, level, name, progress, unlocks
+- 8 Levels verified: Stranger(0-100), Acquaintance(100-300), Friend(300-600), Confidant(600-1000), Partner(1000-1500), Cultivator(1500-2200), Lord(2200-3000), Ultimate(3000+)
+- /api/relationship/increase POST: increases intimacy, triggers level up with new unlocks
+- /api/relationship/decrease POST: decreases intimacy, removes higher level unlocks
+- Unlock system: dialogue_styles, expressions, forms per level
+- Git commit: (below)
