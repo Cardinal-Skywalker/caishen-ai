@@ -214,6 +214,131 @@ router.post('/:id/collect', authenticate, async (req, res) => {
   }
 });
 
+// Create new diary
+router.post('/', authenticate, async (req, res) => {
+  try {
+    const { title, content, diary_type = 'daily', image_urls } = req.body;
+    const db = global.db;
+
+    if (!title || !content) {
+      return res.status(400).json({ error: 'Title and content required' });
+    }
+
+    const [fortunes] = await db.execute(
+      'SELECT id FROM fortunes WHERE user_id = ?',
+      [req.userId]
+    );
+
+    if (fortunes.length === 0) {
+      return res.status(404).json({ error: 'Fortune not found' });
+    }
+
+    const [result] = await db.execute(
+      `INSERT INTO diaries (fortune_id, title, content, diary_type, image_urls) VALUES (?, ?, ?, ?, ?)`,
+      [fortunes[0].id, title, content, diary_type, image_urls ? JSON.stringify(image_urls) : null]
+    );
+
+    res.json({ message: 'Diary created', id: result.insertId });
+  } catch (err) {
+    console.error('Create diary error:', err);
+    res.status(500).json({ error: 'Failed to create diary' });
+  }
+});
+
+// Update diary
+router.put('/:id', authenticate, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { title, content, diary_type, image_urls } = req.body;
+    const db = global.db;
+
+    const [fortunes] = await db.execute(
+      'SELECT id FROM fortunes WHERE user_id = ?',
+      [req.userId]
+    );
+
+    if (fortunes.length === 0) {
+      return res.status(404).json({ error: 'Fortune not found' });
+    }
+
+    // Check ownership
+    const [diaries] = await db.execute(
+      'SELECT id FROM diaries WHERE id = ? AND fortune_id = ?',
+      [id, fortunes[0].id]
+    );
+
+    if (diaries.length === 0) {
+      return res.status(404).json({ error: 'Diary not found' });
+    }
+
+    const updates = [];
+    const params = [];
+
+    if (title) {
+      updates.push('title = ?');
+      params.push(title);
+    }
+    if (content) {
+      updates.push('content = ?');
+      params.push(content);
+    }
+    if (diary_type) {
+      updates.push('diary_type = ?');
+      params.push(diary_type);
+    }
+    if (image_urls) {
+      updates.push('image_urls = ?');
+      params.push(JSON.stringify(image_urls));
+    }
+
+    if (updates.length === 0) {
+      return res.status(400).json({ error: 'No fields to update' });
+    }
+
+    params.push(id);
+    await db.execute(
+      `UPDATE diaries SET ${updates.join(', ')} WHERE id = ?`,
+      params
+    );
+
+    res.json({ message: 'Diary updated' });
+  } catch (err) {
+    console.error('Update diary error:', err);
+    res.status(500).json({ error: 'Failed to update diary' });
+  }
+});
+
+// Delete diary
+router.delete('/:id', authenticate, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const db = global.db;
+
+    const [fortunes] = await db.execute(
+      'SELECT id FROM fortunes WHERE user_id = ?',
+      [req.userId]
+    );
+
+    if (fortunes.length === 0) {
+      return res.status(404).json({ error: 'Fortune not found' });
+    }
+
+    const [result] = await db.execute(
+      'DELETE FROM diaries WHERE id = ? AND fortune_id = ?',
+      [id, fortunes[0].id]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: 'Diary not found' });
+    }
+
+    res.json({ message: 'Diary deleted' });
+  } catch (err) {
+    console.error('Delete diary error:', err);
+    res.status(500).json({ error: 'Failed to delete diary' });
+  }
+});
+
 // Generate sample diaries (for demo)
 router.post('/generate-sample', authenticate, async (req, res) => {
   try {
