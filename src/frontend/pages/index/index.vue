@@ -295,6 +295,9 @@ onMounted(async () => {
   // 初始化获取硬件状态
   await fetchHardwareStatus()
 
+  // 获取动作状态
+  await loadActionStatus()
+
   // 启动心跳轮询
   startHeartbeatPolling()
 })
@@ -337,6 +340,98 @@ const stopHeartbeatPolling = () => {
   }
 }
 
+const API_BASE = '/api'
+
+// 动作相关状态
+const actionStatus = ref({
+  feed_count: 0,
+  max_free_feeds: 3,
+  last_feed_available: true,
+  remaining_feed_cooldown_hours: 0,
+  sleep_active: false,
+  remaining_sleep_hours: 0
+})
+
+// 加载动作状态
+const loadActionStatus = async () => {
+  try {
+    const res = await fetch(`${API_BASE}/actions/status?user_id=1`)
+    const data = await res.json()
+    actionStatus.value = data
+  } catch (err) {
+    console.error('Load action status error:', err)
+  }
+}
+
+// 喂食
+const feed = async () => {
+  try {
+    const res = await fetch(`${API_BASE}/actions/feed`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ user_id: 1 })
+    })
+    const data = await res.json()
+
+    if (data.success) {
+      // 更新本地状态
+      energy.value = Math.min(100, energy.value + data.energy_gained)
+      mood.value = Math.min(100, mood.value + data.mood_gained)
+
+      // 显示反馈
+      showTouchFeedback('😊', data.message)
+
+      // 刷新动作状态
+      await loadActionStatus()
+    } else if (data.cooldown) {
+      showTouchFeedback('⏰', data.error)
+    } else {
+      showTouchFeedback('😢', data.error || '喂食失败')
+    }
+  } catch (err) {
+    console.error('Feed error:', err)
+    showTouchFeedback('😢', '喂食出错啦')
+  }
+}
+
+// 睡觉
+const sleep = async () => {
+  try {
+    const res = await fetch(`${API_BASE}/actions/sleep`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ user_id: 1 })
+    })
+    const data = await res.json()
+
+    if (data.success) {
+      // 进入睡眠模式
+      actionStatus.value.sleep_active = true
+
+      // 显示反馈
+      showTouchFeedback('😴', data.message)
+
+      // 刷新动作状态
+      await loadActionStatus()
+    } else if (data.sleep_active) {
+      showTouchFeedback('💤', data.error)
+    } else if (data.cooldown) {
+      showTouchFeedback('⏰', data.error)
+    } else {
+      showTouchFeedback('😢', data.error || '睡觉失败')
+    }
+  } catch (err) {
+    console.error('Sleep error:', err)
+    showTouchFeedback('😢', '睡觉出错啦')
+  }
+}
+
+// 送礼 - 跳转到商店
+const gift = () => {
+  router.push('/shop')
+  showMoreMenu.value = false
+}
+
 const openChat = () => {
   router.push('/chat')
 }
@@ -346,8 +441,24 @@ const showMore = () => {
   console.log('Show more menu:', showMoreMenu.value)
 }
 
-const handleMenuAction = (action) => {
+const handleMenuAction = async (action) => {
   console.log('Menu action:', action)
+
+  switch (action) {
+    case 'feed':
+      await feed()
+      break
+    case 'sleep':
+      await sleep()
+      break
+    case 'gift':
+      gift()
+      break
+    case 'diary':
+      router.push('/diary')
+      break
+  }
+
   showMoreMenu.value = false
 }
 

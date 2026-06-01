@@ -47,6 +47,7 @@ const emotionRoutes = require('./routes/emotion');
 const characterRoutes = require('./routes/character');
 const relationshipRoutes = require('./routes/relationship');
 const hardwareRoutes = require('./routes/hardware');
+const actionRoutes = require('./routes/actions');
 
 // Use Routes
 app.use('/api/auth', authRoutes);
@@ -59,6 +60,7 @@ app.use('/api/emotion', emotionRoutes);
 app.use('/api/character', characterRoutes);
 app.use('/api/relationship', relationshipRoutes);
 app.use('/api/hardware', hardwareRoutes);
+app.use('/api/actions', actionRoutes);
 
 // Error Handling
 app.use((err, req, res, next) => {
