@@ -369,7 +369,7 @@
     {
       "id": "TASK-022",
       "description": "Hardware communication - status sync (mock)",
-      "status": "pending",
+      "status": "completed",
       "priority": 22,
       "details": {
         "description": "Mock hardware communication: Online/offline status, WebSocket simulation for realtime sync, Status polling every 30s when offline. Display connection badge in header. Hardware disconnect shows 'Offline' overlay",
