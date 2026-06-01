@@ -404,7 +404,7 @@
     {
       "id": "TASK-024",
       "description": "Diary auto-generation system (mock)",
-      "status": "pending",
+      "status": "completed",
       "priority": 24,
       "details": {
         "description": "Mock diary generation: Daily (1-3/day), Travel (after travel event), Interaction (after important chat), Mood (after mood swing), Milestone (on level up), Holiday (on festival). Random topic assignment, 500-char max content. /api/diary/generate endpoint",
