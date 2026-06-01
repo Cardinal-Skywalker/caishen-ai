@@ -335,7 +335,7 @@
     {
       "id": "TASK-020",
       "description": "My page - Settings and memory timeline",
-      "status": "pending",
+      "status": "completed",
       "priority": 20,
       "details": {
         "description": "Create My page: Timeline view (milestones: first meet, first chat, level up), Face memory management (enter/manage faces), Voice memory manage, Collected diaries, 'Test Fortune' button for memory quiz",
