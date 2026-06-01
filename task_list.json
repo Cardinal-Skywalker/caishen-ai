@@ -1,49 +1,19 @@
 {
-  "tasks": [
-    {
-      "id": "TASK-001",
-      "description": "Initialize project structure - create directory structure and configs",
-      "status": "completed",
-      "priority": 1,
-      "details": {
-        "description": "Create src/backend and src/frontend directories with package.json and configs",
-        "verification": "Verify directories and files exist",
-        "acceptance": "All config files in place"
-      }
-    },
-    {
-      "id": "TASK-002",
-      "description": "Set up MySQL database schema - create tables for all data entities",
-      "status": "completed",
-      "priority": 2,
-      "details": {
-        "description": "Create users, fortunes, characters, messages, diaries, interactions, user_tasks, shop_items, inventory, memories, diary_comments tables",
-        "verification": "Query database schema",
-        "acceptance": "All 11 tables created"
-      }
-    },
-    {
-      "id": "TASK-003",
-      "description": "Set up Node.js backend with Express and database connection",
-      "status": "completed",
-      "priority": 3,
-      "details": {
-        "description": "Set up Express server, connect to MySQL, create basic API endpoints",
-        "verification": "Health check endpoint",
-        "acceptance": "API server running on port 3000"
-      }
-    },
-    {
-      "id": "TASK-004",
-      "description": "Implement user authentication and fortune entity API",
-      "status": "completed",
-      "priority": 4,
-      "details": {
-        "description": "Create user registration/login, fortune (财神) creation, session management",
-        "dependencies": ["TASK-003"],
-        "verification": "Test register, login, fortune create endpoints",
-        "acceptance": "User can register, login, create/get fortune entity"
-      }
-    }
-  ]
+  "id": "TASK-005",
+  "description": "uni-app frontend project with Vue3 and UnoCSS",
+  "status": "completed",
+  "priority": 5,
+  "details": {
+    "description": "Initialize uni-app with Vue3 Composition API, UnoCSS configuration, basic page structure",
+    "dependencies": [
+      "TASK-001"
+    ],
+    "verification": "npm run dev:h5 runs successfully",
+    "acceptance": "Blank page displays in browser",
+    "skills": [
+      "uni-app",
+      "Vue3",
+      "UnoCSS"
+    ]
+  }
 }
