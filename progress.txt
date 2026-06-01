@@ -157,3 +157,4 @@
 - API: /api/hardware/status returns connected:true/false, heartbeat, device info
 - Polling: 30s interval fetches hardware status
 - Git commit: (below)
+[2026-06-01 20:38:51] TASK-022: Hardware communication - status sync (mock) - COMPLETED - Time: 2 mins - Verified: Playwright+MiniMax
