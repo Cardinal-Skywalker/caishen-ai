@@ -60,10 +60,18 @@
       <text class="coin-icon">💰</text>
       <text class="coin-amount">{{ coins }}</text>
     </view>
+
+    <!-- 今日运势 -->
+    <view class="luck-display">
+      <text class="luck-label">今日运势</text>
+      <text class="luck-value" :style="{color: todaysLuckColor}">{{ todaysLuck }}</text>
+    </view>
   </view>
 </template>
 
 <script>
+const API_BASE = 'http://localhost:3000/api'
+
 export default {
   data() {
     return {
@@ -74,15 +82,71 @@ export default {
       intimacy: 320,
       coins: 150,
       relationshipLevel: 3,
-      isOnline: false
+      isOnline: false,
+      todaysLuck: '大吉',
+      todaysLuckColor: '#FFD700',
+      isLoading: false
     }
   },
   onLoad() {
     this.checkStatus()
   },
   methods: {
-    checkStatus() {
-      console.log('Checking fortune status...')
+    async checkStatus() {
+      this.isLoading = true
+      try {
+        // Get stored token
+        const token = uni.getStorageSync('auth_token') || 'demo-token'
+
+        const res = await uni.request({
+          url: `${API_BASE}/fortune/status`,
+          method: 'GET',
+          header: {
+            'Authorization': `Bearer ${token}`
+          }
+        })
+
+        if (res.data && res.data.fortune) {
+          const f = res.data.fortune
+          this.mood = f.mood_value || 75
+          this.energy = f.energy_value || 85
+          this.intimacy = f.intimacy_value || 0
+          this.coins = f.coin_balance || 0
+
+          // Today's luck based on mood
+          if (this.mood >= 90) {
+            this.todaysLuck = '大吉'
+            this.todaysLuckColor = '#FFD700'
+          } else if (this.mood >= 70) {
+            this.todaysLuck = '吉'
+            this.todaysLuckColor = '#90EE90'
+          } else if (this.mood >= 50) {
+            this.todaysLuck = '中平'
+            this.todaysLuckColor = '#87CEEB'
+          } else {
+            this.todaysLuck = '小凶'
+            this.todaysLuckColor = '#FFA07A'
+          }
+
+          this.isOnline = true
+        }
+      } catch (e) {
+        console.log('Using demo data:', e.message)
+        // Fallback to demo values
+        this.setDemoValues()
+      } finally {
+        this.isLoading = false
+      }
+    },
+
+    setDemoValues() {
+      this.mood = 75
+      this.energy = 85
+      this.intimacy = 320
+      this.coins = 150
+      this.todaysLuck = '大吉'
+      this.todaysLuckColor = '#FFD700'
+      this.isOnline = false
     },
     openChat() {
       uni.navigateTo({
@@ -268,5 +332,27 @@ export default {
   font-size: 40rpx;
   font-weight: bold;
   color: #8B4513;
+}
+
+.luck-display {
+  text-align: center;
+  margin-top: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  background: rgba(255, 215, 0, 0.1);
+  padding: 20rpx 40rpx;
+  border-radius: 16rpx;
+}
+
+.luck-label {
+  font-size: 28rpx;
+  color: #8B4513;
+}
+
+.luck-value {
+  font-size: 36rpx;
+  font-weight: bold;
 }
 </style>

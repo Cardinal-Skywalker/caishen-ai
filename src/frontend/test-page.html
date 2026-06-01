@@ -6,14 +6,14 @@
   <title>财神AI玩偶 - 首页</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background: linear-gradient(180deg, #FFF8DC 0%, #FFE4B5 100%);
       min-height: 100vh;
       padding: 20px;
     }
-    
+
     .phone {
       max-width: 400px;
       margin: 0 auto;
@@ -22,36 +22,35 @@
       overflow: hidden;
       box-shadow: 0 10px 40px rgba(0,0,0,0.2);
     }
-    
+
     .header {
       text-align: center;
       padding: 30px 20px 20px;
       background: linear-gradient(135deg, #FFD700, #FFA500);
     }
-    
+
     .title {
       font-size: 24px;
       font-weight: bold;
       color: #8B4513;
     }
-    
+
     .subtitle {
       font-size: 14px;
       color: #8B4513;
       opacity: 0.8;
       margin-top: 5px;
     }
-    
+
     .content {
       padding: 20px;
     }
-    
-    /* 财神形象区 */
+
     .fortune-avatar {
       text-align: center;
       padding: 30px 0;
     }
-    
+
     .avatar-circle {
       width: 120px;
       height: 120px;
@@ -63,19 +62,18 @@
       margin: 0 auto;
       box-shadow: 0 4px 12px rgba(255, 165, 0, 0.4);
     }
-    
+
     .avatar-emoji {
       font-size: 60px;
     }
-    
+
     .fortune-name {
       font-size: 18px;
       color: #8B4513;
       font-weight: bold;
       margin-top: 10px;
     }
-    
-    /* 状态面板 */
+
     .status-panel {
       background: rgba(255, 255, 255, 0.95);
       border-radius: 12px;
@@ -83,26 +81,26 @@
       margin: 20px 0;
       box-shadow: 0 2px 8px rgba(0,0,0,0.1);
     }
-    
+
     .panel-title {
       font-size: 14px;
       color: #8B4513;
       font-weight: bold;
       margin-bottom: 15px;
     }
-    
+
     .status-item {
       display: flex;
       align-items: center;
       margin: 12px 0;
     }
-    
+
     .status-label {
       width: 60px;
       font-size: 14px;
       color: #666;
     }
-    
+
     .progress-bar {
       flex: 1;
       height: 10px;
@@ -110,36 +108,35 @@
       border-radius: 5px;
       overflow: hidden;
     }
-    
+
     .progress-fill {
       height: 100%;
       background: linear-gradient(90deg, #FFD700, #FFA500);
       border-radius: 5px;
       transition: width 0.3s ease;
     }
-    
+
     .progress-fill.energy {
       background: linear-gradient(90deg, #87CEEB, #4682B4);
     }
-    
+
     .progress-fill.intimacy {
       background: linear-gradient(90deg, #FF69B4, #FF1493);
     }
-    
+
     .status-value {
       width: 40px;
       text-align: right;
       font-size: 14px;
       color: #333;
     }
-    
-    /* 快捷操作 */
+
     .quick-actions {
       display: flex;
       gap: 10px;
       margin: 20px 0;
     }
-    
+
     .action-btn {
       flex: 1;
       height: 40px;
@@ -149,13 +146,13 @@
       color: #8B4513;
       font-size: 14px;
     }
-    
+
     .action-btn.primary {
       background: linear-gradient(135deg, #FFD700, #FFA500);
       color: #FFF;
       border: none;
     }
-    
+
     .quick-phrases {
       display: flex;
       flex-wrap: wrap;
@@ -163,7 +160,7 @@
       justify-content: center;
       margin: 15px 0;
     }
-    
+
     .phrase-btn {
       padding: 8px 15px;
       background: rgba(255, 215, 0, 0.2);
@@ -172,8 +169,7 @@
       color: #8B4513;
       border: none;
     }
-    
-    /* 金币显示 */
+
     .coin-display {
       text-align: center;
       margin-top: 20px;
@@ -182,43 +178,64 @@
       justify-content: center;
       gap: 5px;
     }
-    
+
     .coin-icon {
       font-size: 20px;
     }
-    
+
     .coin-amount {
       font-size: 20px;
       font-weight: bold;
       color: #8B4513;
     }
-    
-    /* Tab Bar */
+
+    .luck-display {
+      text-align: center;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(255, 215, 0, 0.1);
+      padding: 10px 20px;
+      border-radius: 8px;
+    }
+
+    .luck-label {
+      font-size: 12px;
+      color: #8B4513;
+    }
+
+    .luck-value {
+      font-size: 18px;
+      font-weight: bold;
+      color: #FFD700;
+    }
+
     .tab-bar {
       display: flex;
       border-top: 1px solid #EEE;
       padding: 10px 0;
       margin-top: 20px;
     }
-    
+
     .tab-item {
       flex: 1;
       text-align: center;
       font-size: 12px;
       color: #999;
     }
-    
+
     .tab-item.active {
       color: #FFD700;
     }
-    
+
     .tab-icon {
       font-size: 20px;
       display: block;
       margin-bottom: 2px;
     }
-    
-    /* Logo */
+
     .logo-area {
       text-align: center;
       padding: 20px;
@@ -232,7 +249,7 @@
     <div class="header">
       <div class="title">财神AI玩偶</div>
     </div>
-    
+
     <div class="content">
       <!-- 财神形象区 -->
       <div class="fortune-avatar">
@@ -241,11 +258,11 @@
         </div>
         <div class="fortune-name">赵公明·正财神</div>
       </div>
-      
+
       <!-- 状态面板 -->
       <div class="status-panel">
         <div class="panel-title">今日状态</div>
-        
+
         <div class="status-item">
           <span class="status-label">心情</span>
           <div class="progress-bar">
@@ -253,7 +270,7 @@
           </div>
           <span class="status-value">75</span>
         </div>
-        
+
         <div class="status-item">
           <span class="status-label">精力</span>
           <div class="progress-bar">
@@ -261,7 +278,7 @@
           </div>
           <span class="status-value">85</span>
         </div>
-        
+
         <div class="status-item">
           <span class="status-label">亲密度</span>
           <div class="progress-bar">
@@ -270,26 +287,32 @@
           <span class="status-value">320</span>
         </div>
       </div>
-      
+
       <!-- 快捷操作 -->
       <div class="quick-actions">
         <button class="action-btn primary">对话</button>
         <button class="action-btn">更多</button>
       </div>
-      
+
       <div class="quick-phrases">
         <button class="phrase-btn">早安</button>
         <button class="phrase-btn">辛苦了</button>
         <button class="phrase-btn">财运如何？</button>
         <button class="phrase-btn">我好想你</button>
       </div>
-      
+
       <!-- 金币 -->
       <div class="coin-display">
         <span class="coin-icon">💰</span>
         <span class="coin-amount">150</span>
       </div>
-      
+
+      <!-- 今日运势 -->
+      <div class="luck-display">
+        <span class="luck-label">今日运势</span>
+        <span class="luck-value">大吉</span>
+      </div>
+
       <!-- Tab Bar -->
       <div class="tab-bar">
         <div class="tab-item active">
@@ -309,9 +332,9 @@
           我的
         </div>
       </div>
-      
+
       <div class="logo-area">
-        测试页面 v1.0 | 财神AI玩偶
+        测试页面 v1.1 | 财神AI玩偶
       </div>
     </div>
   </div>
