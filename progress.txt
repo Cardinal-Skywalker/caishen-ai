@@ -208,3 +208,16 @@
 
 [2026-06-02 05:32:xx] TASK-026: Fortune evolution system - form changes - COMPLETED - Time: 15 mins - Verified: Playwright+MiniMax
 [2026-06-02 05:32:14] TASK-026: Fortune evolution system - form changes - COMPLETED - Time: 11.8 mins - Verified: Playwright+MiniMax
+
+[TASK-027] Playwright E2E test suite - core user flows
+- Status: COMPLETED
+- Verified: Playwright+MiniMax - All 6 core flows tested:
+  * Homepage (登录->首页): Fortune avatar, status panel, coin display, tabs
+  * Chat (发送消息): Message bubbles, input area, fortune name "赵公明" Lv.5
+  * Diary (日记->详情): Filters, calendar, diary cards
+  * Growth (成长/任务): Character stats, relationship progress 520/600
+  * Shop (商店购买): Products with buy buttons, coin balance 380
+  * Navigation (导航): All 4 tabs work
+- Screenshots: verification/TASK-027/test-*.png (6 screenshots)
+- Git commit: 2136bca
+[2026-06-02 05:xx:xx] TASK-027: Playwright E2E test suite - core user flows - COMPLETED - Time: 15 mins - Verified: Playwright
