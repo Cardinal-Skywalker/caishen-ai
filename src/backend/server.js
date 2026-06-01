@@ -43,6 +43,7 @@ const chatRoutes = require('./routes/chat');
 const diaryRoutes = require('./routes/diary');
 const shopRoutes = require('./routes/shop');
 const taskRoutes = require('./routes/task');
+const emotionRoutes = require('./routes/emotion');
 
 // Use Routes
 app.use('/api/auth', authRoutes);
@@ -51,6 +52,7 @@ app.use('/api/chat', chatRoutes);
 app.use('/api/diary', diaryRoutes);
 app.use('/api/shop', shopRoutes);
 app.use('/api/tasks', taskRoutes);
+app.use('/api/emotion', emotionRoutes);
 
 // Error Handling
 app.use((err, req, res, next) => {
