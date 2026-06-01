@@ -20,6 +20,11 @@ const routes = [
     path: '/my',
     name: 'my',
     component: () => import('../../pages/my/my.vue')
+  },
+  {
+    path: '/chat',
+    name: 'chat',
+    component: () => import('../../pages/chat/chat.vue')
   }
 ]
 

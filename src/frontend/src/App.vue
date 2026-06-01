@@ -1,6 +1,6 @@
 <template>
   <div class="phone">
-    <div class="header">
+    <div class="header" v-if="!isChatPage">
       <div class="title">财神AI玩偶</div>
     </div>
 
@@ -12,8 +12,8 @@
       </router-view>
     </div>
 
-    <!-- Tab Bar -->
-    <div class="tab-bar">
+    <!-- Tab Bar - Hide on chat page -->
+    <div class="tab-bar" v-if="!isChatPage">
       <div
         class="tab-item"
         :class="{ active: currentRoute === '/' }"
@@ -58,6 +58,7 @@ const router = useRouter()
 const route = useRoute()
 
 const currentRoute = computed(() => route.path)
+const isChatPage = computed(() => route.path === '/chat')
 
 const goTo = (path) => {
   router.push(path)

@@ -92,6 +92,9 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
 
 const fortuneName = ref('赵公明')
 const fortuneTitle = ref('正财神')
@@ -109,7 +112,7 @@ onMounted(() => {
 })
 
 const openChat = () => {
-  console.log('Open chat')
+  router.push('/chat')
 }
 
 const showMore = () => {
