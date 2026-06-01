@@ -458,7 +458,7 @@
     {
       "id": "TASK-027",
       "description": "Playwright E2E test suite - core user flows",
-      "status": "pending",
+      "status": "completed",
       "priority": 27,
       "details": {
         "description": "Create Playwright tests: Login -> Homepage flow, Send chat message flow, View diary -> Detail flow, Complete daily task flow, Purchase shop item flow. Test all critical paths work",
