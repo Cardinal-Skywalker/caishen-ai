@@ -1,0 +1,41 @@
+﻿
+
+**TASK-025: Memory reference in conversation - COMPLETED**
+
+## Summary
+
+Successfully implemented memory reference functionality for the 财神AI玩偶:
+
+### Implementation
+
+1. **Created `/api/memory/*` endpoints** (`src/backend/routes/memory.js`):
+   - `GET /api/memory/list` - List stored memories
+   - `POST /api/memory/store` - Store new memories
+   - `POST /api/memory/recall` - Recall memories based on keywords
+   - `POST /api/memory/reset` - Reset recall status (for testing)
+
+2. **Keyword extraction categories**:
+   - People: 妈妈, 爸爸, 朋友, 老师, 同学, 同事, 老板, 老婆, 老公, 孩子, 宝宝
+   - Places: 家, 学校, 公司, 北京, 上海, 广州, 深圳, 东京, 旅游, 旅行, 海边, 山
+   - Events: 生日, 考试, 面试, 结婚, 搬家, 毕业, 新年, 春节, 中秋
+   - Activities: 吃饭, 看电影, 逛街, 打球, 游泳, 跑步, 唱歌, 跳舞
+   - Finance: 股票, 投资, 赚钱, 工资, 奖金, 理财, 基金, 买房
+
+3. **Recall algorithm**:
+   - Base chance: 10%
+   - Increases 5% per relationship level
+   - Caps at 50%
+   - Marks memories as recalled to avoid duplication
+
+4. **Integration** into chat responses (`routes/chat.js`):
+   - Automatic memory reference ~40% chance when relationship_level >= 3
+
+### Verification
+
+API tests confirm:
+- `/api/memory/recall` returns with matching keywords
+- `/api/memory/list` returns all stored memories with recall status
+- Integration into chat works when conditions met
+
+### Git Commit
+`7625b5e` - Update progress.txt with TASK-025 completion
