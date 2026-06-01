@@ -91,7 +91,7 @@ function Invoke-GitCommit {
 # Task Functions
 # ============================================================
 function Get-NextTask {
-    $data = Get-Content -Path $TASK_FILE -Raw | ConvertFrom-Json
+    $data = Get-Content -Path $TASK_FILE -Raw -Encoding UTF8 | ConvertFrom-Json
     $pending = @($data.tasks | Where-Object { $_.status -eq "pending" } | Sort-Object priority)
     if ($pending.Count -eq 0) {
         return $null

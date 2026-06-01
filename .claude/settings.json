@@ -29,7 +29,10 @@
       "Bash(powershell -NoProfile -Command \"Get-Command .\\\\run-agent.ps1 -Syntax\")",
       "Bash(powershell -NoProfile -Command '& { try { . .\\\\run-agent.ps1 -Status 2>&1 | Select -First 5 } catch { $_.Exception.Message } }')",
       "Bash(powershell -NoProfile -Command \"if \\(!\\(Test-Path 'C:\\\\AI_Project\\\\caigod\\\\.autonomous-agent'\\)\\) { New-Item -ItemType Directory -Path 'C:\\\\AI_Project\\\\caigod\\\\.autonomous-agent' -Force | Out-Null }; Get-ChildItem 'C:\\\\AI_Project\\\\caigod\\\\' -Directory\")",
-      "Bash(powershell -NoProfile -Command \".\\\\run-agent.ps1 -Status\")"
+      "Bash(powershell -NoProfile -Command \".\\\\run-agent.ps1 -Status\")",
+      "Bash(powershell -NoProfile -Command \".\\\\run-agent.ps1 -Status 2>&1 | Select-Object -Last 20\")",
+      "Bash(powershell -NoProfile -Command \".\\\\run-agent.ps1 -Single 2>&1 | Select-Object -First 30\")",
+      "Bash(powershell -NoProfile -Command \".\\\\run-agent.ps1 -Status 2>&1 | Select-Object -Last 15\")"
     ]
   }
 }
