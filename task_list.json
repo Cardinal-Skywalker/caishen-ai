@@ -159,7 +159,7 @@
     {
       "id": "TASK-013",
       "description": "Diary API - CRUD operations",
-      "status": "pending",
+      "status": "completed",
       "priority": 13,
       "details": {
         "description": "Backend diary APIs: GET /api/diary (list with filters), GET /api/diary/:id, POST /api/diary/:id/like, POST /api/diary/:id/comment, POST /api/diary/:id/collect",
