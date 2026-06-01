@@ -16,3 +16,8 @@
 - Details: Schema script run successfully, shop_items seeded with 10 items
 - Tables created: 11 tables with proper indexes and foreign keys
 [2026-06-01 16:15:15] TASK-002: Set up MySQL database schema - create tables for all data entities - COMPLETED - Time: 4.2 mins - Verified: Playwright+MiniMax
+[TASK-003] Set up Node.js backend with Express and database connection
+- Status: COMPLETED
+- Verified: Express server running on port 3000, database connection works, health check passes
+- Details: Server verified working - user registration returns user ID and JWT token
+[2026-06-01 16:20:00] TASK-003: Set up Node.js backend with Express and database connection - COMPLETED - Time: 3.5 mins - Verified: API health check + user registration test

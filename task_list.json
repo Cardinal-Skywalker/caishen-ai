@@ -27,7 +27,7 @@
     {
       "id": "TASK-003",
       "description": "Set up Node.js backend with Express and database connection",
-      "status": "pending",
+      "status": "completed",
       "priority": 3,
       "details": {
         "description": "Create Express server, connect to MySQL, set up basic middleware and routing",
