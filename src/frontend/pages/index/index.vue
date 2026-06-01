@@ -44,11 +44,36 @@
       <button class="action-btn" @click="showMore">更多</button>
     </div>
 
+    <!-- 按住说话按钮 -->
+    <div class="voice-button-area">
+      <button
+        class="voice-btn"
+        @touchstart.prevent="startRecording"
+        @touchend.prevent="stopRecording"
+        @mousedown.prevent="startRecording"
+        @mouseup.prevent="stopRecording"
+        @mouseleave.prevent="stopRecording"
+      >
+        <span class="voice-icon">🎤</span>
+        <span class="voice-text">按住说话</span>
+      </button>
+    </div>
+
     <div class="quick-phrases">
       <button class="phrase-btn" @click="sendPhrase('早安')">早安</button>
       <button class="phrase-btn" @click="sendPhrase('辛苦了')">辛苦了</button>
       <button class="phrase-btn" @click="sendPhrase('今天财运如何？')">财运如何？</button>
       <button class="phrase-btn" @click="sendPhrase('我好想你')">我好想你</button>
+    </div>
+
+    <!-- 更多菜单弹窗 -->
+    <div v-if="showMoreMenu" class="more-menu-overlay" @click="showMoreMenu = false">
+      <div class="more-menu" @click.stop>
+        <button class="menu-item" @click="handleMenuAction('feed')">🍚 喂食</button>
+        <button class="menu-item" @click="handleMenuAction('sleep')">😴 睡觉</button>
+        <button class="menu-item" @click="handleMenuAction('gift')">🎁 送礼</button>
+        <button class="menu-item" @click="handleMenuAction('diary')">📔 查看日记</button>
+      </div>
     </div>
 
     <!-- 金币显示 -->
@@ -76,6 +101,8 @@ const intimacy = ref(320)
 const coins = ref(150)
 const todaysLuck = ref('大吉')
 const todaysLuckColor = ref('#FFD700')
+const showMoreMenu = ref(false)
+const isRecording = ref(false)
 
 onMounted(() => {
   console.log('Home page mounted')
@@ -86,11 +113,27 @@ const openChat = () => {
 }
 
 const showMore = () => {
-  console.log('Show more menu')
+  showMoreMenu.value = !showMoreMenu.value
+  console.log('Show more menu:', showMoreMenu.value)
+}
+
+const handleMenuAction = (action) => {
+  console.log('Menu action:', action)
+  showMoreMenu.value = false
 }
 
 const sendPhrase = (text) => {
   console.log('Sending phrase:', text)
+}
+
+const startRecording = () => {
+  isRecording.value = true
+  console.log('Start recording')
+}
+
+const stopRecording = () => {
+  isRecording.value = false
+  console.log('Stop recording')
 }
 </script>
 
@@ -208,6 +251,36 @@ const sendPhrase = (text) => {
   border: none;
 }
 
+.voice-button-area {
+  display: flex;
+  justify-content: center;
+  margin: 15px 0;
+}
+
+.voice-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 30px;
+  background: linear-gradient(135deg, #FFD700, #FFA500);
+  border-radius: 30px;
+  border: none;
+  color: #FFF;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(255, 165, 0, 0.4);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.voice-btn:active {
+  transform: scale(0.95);
+  box-shadow: 0 2px 6px rgba(255, 165, 0, 0.3);
+}
+
+.voice-icon {
+  font-size: 18px;
+}
+
 .quick-phrases {
   display: flex;
   flex-wrap: wrap;
@@ -224,6 +297,45 @@ const sendPhrase = (text) => {
   color: #8B4513;
   border: none;
   cursor: pointer;
+}
+
+/* 更多菜单弹窗 */
+.more-menu-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.more-menu {
+  background: #FFF;
+  border-radius: 16px;
+  padding: 20px;
+  width: 80%;
+  max-width: 300px;
+}
+
+.menu-item {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  background: none;
+  border: none;
+  font-size: 16px;
+  color: #333;
+  text-align: left;
+  cursor: pointer;
+  border-bottom: 1px solid #EEE;
+}
+
+.menu-item:last-child {
+  border-bottom: none;
 }
 
 .coin-display {

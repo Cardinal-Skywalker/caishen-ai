@@ -94,7 +94,7 @@
     {
       "id": "TASK-008",
       "description": "Homepage - Quick interaction buttons bar",
-      "status": "pending",
+      "status": "completed",
       "priority": 8,
       "details": {
         "description": "Add quick action bar: Voice button (hold to record), 4 shortcut phrases ('早安','辛苦了','财运如何','我想你'), More menu expands to Feed/Sleep/Gift/Diary options",

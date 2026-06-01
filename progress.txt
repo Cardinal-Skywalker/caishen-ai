@@ -22,3 +22,9 @@
 - Screenshots: verification/TASK-007/screenshot.png
 [2026-06-01 18:00:xx] TASK-007: Homepage - Fortune display area and status panel - COMPLETED - Verified: Playwright+HTML verification
 [2026-06-01 18:03:53] TASK-007: Homepage - Fortune display area and status panel - COMPLETED - Time: 2.8 mins - Verified: Playwright+MiniMax
+
+[TASK-008] Homepage - Quick interaction buttons bar
+- Status: COMPLETED
+- Verified: Playwright clicks work on all buttons, MiniMax recognized: voice button (按住说话), 4 quick phrases (早安/辛苦了/财运如何/我好想你), More menu (喂食/睡觉/送礼/查看日记)
+- Screenshots: verification/TASK-008/screenshot.png (main + more menu)
+[2026-06-01 18:16:xx] TASK-008: Homepage - Quick interaction buttons bar - COMPLETED - Verified: Playwright+MiniMax
