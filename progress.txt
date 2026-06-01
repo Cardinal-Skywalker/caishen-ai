@@ -181,3 +181,15 @@
 - Git commit: d3b76a8
 [2026-06-01 21:07:12] TASK-024: Diary auto-generation system (mock) - COMPLETED - Time: 12 mins - Verified: Playwright+MiniMax
 [2026-06-02 05:04:14] TASK-024: Diary auto-generation system (mock) - COMPLETED - Time: 486 mins - Verified: Playwright+MiniMax
+
+[TASK-025] Memory reference in conversation
+- Status: COMPLETED
+- Verified: API tests - memory recall endpoint works correctly
+- Endpoints: /api/memory/list, /api/memory/store, /api/memory/recall, /api/memory/reset
+- Keyword extraction: people, places, events, activities, finance
+- Recall chance: 10% base + 5%/level (caps 50%)
+- Integrated into chat responses
+- API test: POST /api/memory/recall returns remembered content
+- Screenshots: (API verified - no frontend screenshot needed)
+- Git commit: 8e088de
+[2026-06-02 05:xx:xx] TASK-025: Memory reference in conversation - COMPLETED - Time: 15 mins - Verified: API tests (memory recall works)
