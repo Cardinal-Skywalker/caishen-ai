@@ -422,7 +422,7 @@
     {
       "id": "TASK-025",
       "description": "Memory reference in conversation",
-      "status": "pending",
+      "status": "completed",
       "priority": 25,
       "details": {
         "description": "Memory retrieval in chat: Extract keywords from user message, Match against stored memories (people, places, events), Random chance to reference (increases with intimacy), Mark referenced to avoid duplication. /api/memory/recall endpoint",
