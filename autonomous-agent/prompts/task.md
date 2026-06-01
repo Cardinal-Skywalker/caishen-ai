@@ -76,6 +76,12 @@ git commit -m "Complete $task_id: $task_description"
 ```
 
 ### Step 6: Update task_list.json
+
+⚠️ **CRITICAL: ONLY modify the "status" field!**
+
+❌ **FORBIDDEN:** Add/delete tasks, modify descriptions, dependencies, skills, or any other fields
+✅ **ALLOWED:** Change status from "pending" to "completed" (or "blocked" if truly blocked)
+
 Only update status AFTER verification passes:
 - ✅ Playwright截图成功
 - ✅ MiniMax识别通过

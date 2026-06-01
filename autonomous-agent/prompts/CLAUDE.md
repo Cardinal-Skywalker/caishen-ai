@@ -155,7 +155,19 @@ For EVERY task, verify:
 
 ### STEP 6: UPDATE task_list.json
 
-**YOU CAN ONLY MODIFY THE "status" FIELD**
+**🚨 CRITICAL RULE: YOU CAN ONLY MODIFY THE "status" FIELD**
+
+❌ **ABSOLUTELY FORBIDDEN:**
+- Do NOT add new tasks
+- Do NOT delete any tasks
+- Do NOT modify any field other than "status"
+- Do NOT change descriptions, dependencies, skills, or any other properties
+
+✅ **ONLY ALLOWED:**
+- Change `"status": "pending"` to `"status": "completed"`
+- Or change to `"status": "blocked"` if truly blocked
+
+---
 
 After verification passes:
 
@@ -172,6 +184,8 @@ Or manually edit the JSON:
 // TO THIS:
 "status": "completed"
 ```
+
+**VIOLATION: Any modification outside "status" field will BREAK the task tracking system!**
 
 ### STEP 7: GIT COMMIT (MANDATORY - DO THIS EVERY TIME)
 
