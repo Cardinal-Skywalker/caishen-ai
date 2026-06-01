@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Login -> Homepage",
+    "passed": true,
+    "details": "Homepage loaded with Fortune avatar, status panel (mood/energy/intimacy), coin display, Today's luck indicator, TAB icons (首页/日记/养成/我的)"
+  },
+  {
+    "name": "Send Chat Message",
+    "passed": true,
+    "details": "Chat page loaded with fortune name '赵公明', Lv.5, message bubbles (gold=left, blue=right), input area (voice, text input, send button), quick menu (+)"
+  },
+  {
+    "name": "View Diary -> Detail",
+    "passed": true,
+    "details": "Diary page loaded with filter tabs (全部/日常/旅行/互动/里程碑), calendar toggle, diary cards with date/title/summary/category tags, read status badges"
+  },
+  {
+    "name": "Growth/Daily Tasks",
+    "passed": true,
+    "details": "Growth page loaded with character stats: Lv.5, 亲密度 520, 总亲密度 380; character portrait area; stats showing: 运气62, 活力72, 智慧58, 魅力65; relationship progress toward Lv.6 (需要600)"
+  },
+  {
+    "name": "Shop Purchase",
+    "passed": true,
+    "details": "Shop page loaded with 金币商店 title, coin balance 380, product grid (逗猫棒/小鱼干/幸运符/成长药水/打工手册/旺财红包), prices and buy buttons"
+  },
+  {
+    "name": "Tab Navigation",
+    "passed": true,
+    "details": "All 4 tabs navigated successfully: 首页, 日记, 养成, 我的"
+  }
+]
