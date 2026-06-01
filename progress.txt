@@ -131,3 +131,4 @@
 - /api/relationship/decrease POST: decreases intimacy, removes higher level unlocks
 - Unlock system: dialogue_styles, expressions, forms per level
 - Git commit: (below)
+[2026-06-01 19:56:11] TASK-019: Relationship level system - level calculation and unlocks - COMPLETED - Time: 4.5 mins - Verified: Playwright+MiniMax
