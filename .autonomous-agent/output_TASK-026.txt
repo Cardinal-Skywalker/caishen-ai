@@ -1,3 +1,19 @@
 ﻿
 
-That's also from an earlier background task. TASK-026 is already done. All tasks completed and committed.
+**TASK-026 Complete!** 
+
+Summary:
+- **Form Evolution System** implemented with 5 levels:
+  - Apprentice (0 intimacy): Basic appearance
+  - Journeyer (100): Travel attire  
+  - Lord (600): Cape + weapon
+  - Master (1500): Golden aura
+  - Ultimate (3000): Customization
+  
+- **Backend API**: `/api/form` GET returns current form, `/api/form/evolve` unlocks next level (costs coins+tasks), `/api/form/customize` for Ultimate level colors, `/api/form/expressions` lists available expressions
+
+- **Frontend**: Form level badge showing level name (e.g., "学徒"), aura effect (L4+), cape effect (L3+), weapon effect (L3+), gradient colors
+
+- **Verification**: Playwright screenshot + MiniMax vision check passed
+
+Git commit: `05c53cc`
