@@ -1,7 +1,12 @@
 <template>
   <div class="page-container">
     <div class="page-header">
+      <div class="header-left"></div>
       <h2>养成</h2>
+      <div class="header-right" @click="goToShop">
+        <span class="shop-icon">🛒</span>
+        <span class="shop-text">商店</span>
+      </div>
     </div>
 
     <!-- Character Panel -->
@@ -140,6 +145,11 @@
 <script setup>
 import { ref, computed } from 'vue'
 
+// Navigate to shop
+const goToShop = () => {
+  window.location.hash = '#/shop'
+}
+
 // Radar chart data - 6 dimensions
 const radarData = ref([85, 70, 90, 65, 75, 80])
 
@@ -229,11 +239,40 @@ const taskHistory = ref(
   padding: 20px;
 }
 
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px;
+}
+
+.header-left {
+  width: 50px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  padding: 8px 12px;
+  background: linear-gradient(135deg, #FFD700, #FFA500);
+  border-radius: 20px;
+}
+
+.shop-icon {
+  font-size: 18px;
+}
+
+.shop-text {
+  font-size: 14px;
+  color: #333;
+}
+
 .page-header h2 {
   text-align: center;
   color: #8B4513;
   font-size: 20px;
-  margin-bottom: 20px;
 }
 
 .character-panel {

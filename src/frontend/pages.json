@@ -35,6 +35,13 @@
         "navigationBarTitleText": "日记详情",
         "navigationBarBackgroundColor": "#FFD700"
       }
+    },
+    {
+      "path": "pages/shop/shop",
+      "style": {
+        "navigationBarTitleText": "金币商店",
+        "navigationBarBackgroundColor": "#FFD700"
+      }
     }
   ],
   "globalStyle": {
