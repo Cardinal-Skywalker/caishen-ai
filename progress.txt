@@ -119,3 +119,4 @@
 - /api/character/history GET returns drift history
 - Database: characters + character_drifts tables created
 - Git commit: (below)
+[2026-06-01 19:49:07] TASK-018: Character drift system - personality evolution - COMPLETED - Time: 2.5 mins - Verified: Playwright+MiniMax
