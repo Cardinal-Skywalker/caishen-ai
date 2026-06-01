@@ -168,3 +168,15 @@
 - Git commit: 56a4be9
 [2026-06-01 20:48:xx] TASK-023: Feed/Sleep/Gift basic actions - COMPLETED - Verified: Playwright+MiniMax
 [2026-06-01 20:58:11] TASK-023: Feed/Sleep/Gift basic actions - COMPLETED - Time: 8.7 mins - Verified: Playwright+MiniMax
+
+[TASK-024] Diary auto-generation system (mock)
+- Status: COMPLETED
+- Verified: API tests - all diary generation endpoints work correctly
+- /api/diary/generate: 6 trigger types (daily/travel/interaction/mood/milestone/holiday)
+- Templates: Built-in mock content for each type
+- Limit: 3 diaries per day enforced
+- Frontend: Playwright screenshot confirms app loads correctly
+- MiniMax: Vision recognition matches requirements
+- Screenshots: verification/TASK-024/screenshot.png
+- Git commit: d3b76a8
+[2026-06-01 21:07:12] TASK-024: Diary auto-generation system (mock) - COMPLETED - Time: 12 mins - Verified: Playwright+MiniMax
