@@ -50,6 +50,7 @@
         :key="diary.id"
         class="diary-card"
         :class="{ unread: !diary.read }"
+        @click="viewDiary(diary)"
       >
         <div class="diary-date">{{ diary.date }}</div>
         <div class="diary-content">
@@ -197,6 +198,12 @@ const nextMonth = () => {
     currentMonth.value.getMonth() + 1,
     1
   )
+}
+
+const viewDiary = (diary) => {
+  uni.navigateTo({
+    url: `/pages/diary-detail/diary-detail?id=${diary.id}`
+  })
 }
 </script>
 
@@ -347,6 +354,7 @@ const nextMonth = () => {
   padding: 15px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.1);
   transition: all 0.3s ease;
+  cursor: pointer;
 }
 
 .diary-card:hover {

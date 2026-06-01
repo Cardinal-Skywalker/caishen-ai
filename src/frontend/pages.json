@@ -14,6 +14,27 @@
         "navigationBarTitleText": "对话",
         "navigationBarBackgroundColor": "#FFD700"
       }
+    },
+    {
+      "path": "pages/growth/growth",
+      "style": {
+        "navigationBarTitleText": "养成",
+        "navigationBarBackgroundColor": "#FFD700"
+      }
+    },
+    {
+      "path": "pages/my/my",
+      "style": {
+        "navigationBarTitleText": "我的",
+        "navigationBarBackgroundColor": "#FFD700"
+      }
+    },
+    {
+      "path": "pages/diary-detail/diary-detail",
+      "style": {
+        "navigationBarTitleText": "日记详情",
+        "navigationBarBackgroundColor": "#FFD700"
+      }
     }
   ],
   "globalStyle": {
