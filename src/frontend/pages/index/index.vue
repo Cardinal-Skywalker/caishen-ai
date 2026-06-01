@@ -9,8 +9,18 @@
 
     <!-- 财神形象区 - 带点击分区 -->
     <div class="fortune-avatar" @click="handleAvatarTap">
+      <!-- 表单进化效果包裹层 -->
+      <div class="form-evolution" :class="'form-level-' + formLevel">
+        <!-- Ultimate 光芒效果 -->
+        <div v-if="formLevel >= 4" class="aura-effect" :class="auraClass"></div>
+        <!-- Lord/Master 披风 -->
+        <div v-if="formLevel >= 3" class="cape-effect"></div>
+        <!-- Master/Ultimate 武器 -->
+        <div v-if="formLevel >= 3" class="weapon-effect">⚔️</div>
+      </div>
+
       <div class="avatar-wrapper" :class="avatarAnimation">
-        <div class="avatar-circle">
+        <div class="avatar-circle" :style="avatarStyle">
           <!-- 点击分区覆盖层 -->
           <div class="tap-zones">
             <div class="zone zone-head" @click.stop="tapZone('head')" @longpress.stop="longPressZone('head')">
@@ -29,10 +39,16 @@
               <span class="zone-label">脚</span>
             </div>
           </div>
-          <span class="avatar-emoji">🧧</span>
+          <span class="avatar-emoji" :style="formEmojiStyle">{{ formEmoji }}</span>
         </div>
       </div>
       <div class="fortune-name">{{ fortuneName }}{{ fortuneTitle ? '·' + fortuneTitle : '' }}</div>
+
+      <!-- 形态等级显示 -->
+      <div class="form-level-badge">
+        <span class="form-badge-icon">✨</span>
+        <span class="form-badge-text">{{ formName }}</span>
+      </div>
 
       <!-- 触摸反馈 -->
       <div v-if="touchFeedback.show" class="touch-feedback-inline">
@@ -134,6 +150,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import api from '../../src/api'
 
 const router = useRouter()
 
@@ -161,6 +178,57 @@ const todaysLuck = ref('大吉')
 const todaysLuckColor = ref('#FFD700')
 const showMoreMenu = ref(false)
 const isRecording = ref(false)
+
+// 形态进化状态
+const formLevel = ref(1)
+const formName = ref('学徒')
+const formDetails = ref({
+  skin_color: '#FFD700',
+  has_cape: false,
+  has_weapon: false,
+  has_aura: false,
+  customizable_colors: false
+})
+
+// 基于形态等级的颜色和样式
+const avatarStyle = computed(() => {
+  const colors = {
+    1: { background: 'linear-gradient(135deg, #FFD700 0%, #FFC125 100%)' },
+    2: { background: 'linear-gradient(135deg, #FFC125 0%, #FFA500 100%)' },
+    3: { background: 'linear-gradient(135deg, #FFA500 0%, #FF8C00 100%)' },
+    4: { background: 'linear-gradient(135deg, #FF8C00 0%, #FF4500 100%)' },
+    5: { background: 'linear-gradient(135deg, #FF4500 0%, #DC143C 100%)' }
+  }
+  return colors[formLevel.value] || colors[1]
+})
+
+const formEmoji = computed(() => {
+  const emojis = {
+    1: '🧧',
+    2: '🏃',
+    3: '👑',
+    4: '🔱',
+    5: '⚜️'
+  }
+  return emojis[formLevel.value] || '🧧'
+})
+
+const formEmojiStyle = computed(() => {
+  const sizes = {
+    1: {},
+    2: {},
+    3: { transform: 'scale(1.1)' },
+    4: { transform: 'scale(1.2)', filter: 'drop-shadow(0 0 10px gold)' },
+    5: { transform: 'scale(1.3)', filter: 'drop-shadow(0 0 15px gold)' }
+  }
+  return sizes[formLevel.value] || {}
+})
+
+const auraClass = computed(() => {
+  if (formLevel.value === 4) return 'aura-gold'
+  if (formLevel.value === 5) return 'aura-rainbow'
+  return ''
+})
 
 // Avatar动画状态
 const avatarAnimation = ref('')
@@ -298,6 +366,9 @@ onMounted(async () => {
   // 获取动作状态
   await loadActionStatus()
 
+  // 获取形态进化信息
+  await loadFormInfo()
+
   // 启动心跳轮询
   startHeartbeatPolling()
 })
@@ -360,6 +431,20 @@ const loadActionStatus = async () => {
     actionStatus.value = data
   } catch (err) {
     console.error('Load action status error:', err)
+  }
+}
+
+// 加载形态进化信息
+const loadFormInfo = async () => {
+  try {
+    const data = await api.getForm()
+    if (data.current_form_level) {
+      formLevel.value = data.current_form_level
+      formName.value = data.current_form_name
+      formDetails.value = data.form_details
+    }
+  } catch (err) {
+    console.error('Load form info error:', err)
   }
 }
 
@@ -923,5 +1008,129 @@ const stopRecording = () => {
 .offline-hint {
   font-size: 14px;
   color: #AAA;
+}
+
+/* ===== 形态进化样式 ===== */
+
+/* 形态进化包裹层 */
+.form-evolution {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 150px;
+  height: 150px;
+  pointer-events: none;
+}
+
+/* 光芒效果 */
+.aura-effect {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  animation: pulse-aura 2s ease-in-out infinite;
+}
+
+.aura-effect.aura-gold {
+  background: radial-gradient(circle, rgba(255, 215, 0, 0.6) 0%, rgba(255, 165, 0, 0.3) 50%, transparent 70%);
+  box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+}
+
+.aura-effect.aura-rainbow {
+  background: conic-gradient(from 0deg,
+    rgba(255, 0, 0, 0.4),
+    rgba(255, 165, 0, 0.4),
+    rgba(255, 255, 0, 0.4),
+    rgba(0, 255, 0, 0.4),
+    rgba(0, 0, 255, 0.4),
+    rgba(128, 0, 128, 0.4),
+    rgba(255, 0, 0, 0.4)
+  );
+  animation: rainbow-rotate 3s linear infinite;
+}
+
+@keyframes pulse-aura {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.8; }
+  50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+}
+
+@keyframes rainbow-rotate {
+  0% { transform: translate(-50%, -50%) rotate(0deg); }
+  100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* 披风效果 */
+.cape-effect {
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 40px;
+  background: linear-gradient(to bottom, #8B0000, #DC143C);
+  border-radius: 0 0 50% 50%;
+  box-shadow: 0 5px 15px rgba(220, 20, 60, 0.5);
+  animation: cape-wave 2s ease-in-out infinite;
+}
+
+@keyframes cape-wave {
+  0%, 100% { transform: translateX(-50%) scaleY(1); }
+  50% { transform: translateX(-50%) scaleY(1.1); }
+}
+
+/* 武器效果 */
+.weapon-effect {
+  position: absolute;
+  right: -20px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 28px;
+  animation: weapon-float 2s ease-in-out infinite;
+}
+
+@keyframes weapon-float {
+  0%, 100% { transform: translateY(-50%) rotate(-5deg); }
+  50% { transform: translateY(-50%) rotate(5deg); }
+}
+
+/* 形态等级徽章 */
+.form-level-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 4px 12px;
+  background: linear-gradient(135deg, #FFD700, #FFA500);
+  border-radius: 15px;
+  font-size: 12px;
+  color: white;
+  box-shadow: 0 2px 8px rgba(255, 165, 0, 0.4);
+}
+
+.form-badge-icon {
+  font-size: 14px;
+}
+
+.form-badge-text {
+  font-weight: bold;
+}
+
+/* 各等级的额外样式 */
+.form-level-3 .avatar-circle {
+  border: 3px solid #8B0000;
+}
+
+.form-level-4 .avatar-circle {
+  border: 3px solid gold;
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+}
+
+.form-level-5 .avatar-circle {
+  border: 3px solid #FF4500;
+  box-shadow: 0 0 30px rgba(255, 69, 0, 0.8);
 }
 </style>

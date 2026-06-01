@@ -191,6 +191,12 @@ CREATE TABLE IF NOT EXISTS character_drifts (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ----------------------------
+-- 13. Form Evolution 列 (添加到fortunes表)
+-- ----------------------------
+ALTER TABLE fortunes ADD COLUMN tasks_completed INT DEFAULT 0 AFTER relationship_level;
+ALTER TABLE fortunes ADD COLUMN form_config JSON AFTER tasks_completed;
+
+-- ----------------------------
 -- 创建索引
 -- ----------------------------
 CREATE INDEX idx_fortunes_user ON fortunes(user_id);

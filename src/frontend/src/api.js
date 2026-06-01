@@ -44,6 +44,55 @@ export const api = {
     return data
   },
 
+  // Get form evolution info
+  async getForm() {
+    const res = await fetch(`${API_BASE}/form`, {
+      headers: {
+        'Authorization': `Bearer ${getToken() || 'demo'}`
+      }
+    })
+    const data = await res.json()
+    return data
+  },
+
+  // Evolve form
+  async evolveForm() {
+    const res = await fetch(`${API_BASE}/form/evolve`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${getToken() || 'demo'}`
+      }
+    })
+    const data = await res.json()
+    return data
+  },
+
+  // Customize form (Ultimate only)
+  async customizeForm(skinColor, auraColor) {
+    const res = await fetch(`${API_BASE}/form/customize`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${getToken() || 'demo'}`
+      },
+      body: JSON.stringify({ skin_color: skinColor, aura_color: auraColor })
+    })
+    const data = await res.json()
+    return data
+  },
+
+  // Get available expressions
+  async getExpressions() {
+    const res = await fetch(`${API_BASE}/form/expressions`, {
+      headers: {
+        'Authorization': `Bearer ${getToken() || 'demo'}`
+      }
+    })
+    const data = await res.json()
+    return data
+  },
+
   // Health check
   async healthCheck() {
     const res = await fetch(`${API_BASE}/health`)
