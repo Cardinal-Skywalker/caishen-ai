@@ -177,6 +177,20 @@ CREATE TABLE IF NOT EXISTS diary_comments (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ----------------------------
+-- 12. 性格 Drift 记录表 (character_drifts)
+-- ----------------------------
+CREATE TABLE IF NOT EXISTS character_drifts (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    fortune_id INT NOT NULL,
+    drift_type VARCHAR(50) NOT NULL,
+    seriousness_change DECIMAL(4,2) DEFAULT 0.00,
+    affinity_change DECIMAL(4,2) DEFAULT 0.00,
+    fortune_rating_change DECIMAL(4,2) DEFAULT 0.00,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (fortune_id) REFERENCES fortunes(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ----------------------------
 -- 创建索引
 -- ----------------------------
 CREATE INDEX idx_fortunes_user ON fortunes(user_id);
@@ -188,6 +202,9 @@ CREATE INDEX idx_interactions_fortune ON interactions(fortune_id);
 CREATE INDEX idx_user_tasks_fortune ON user_tasks(fortune_id);
 CREATE INDEX idx_user_tasks_type ON user_tasks(task_type);
 CREATE INDEX idx_memories_fortune ON memories(fortune_id);
+CREATE INDEX idx_characters_fortune ON characters(fortune_id);
+CREATE INDEX idx_character_drifts_fortune ON character_drifts(fortune_id);
+CREATE INDEX idx_character_drifts_created ON character_drifts(created_at);
 
 -- ----------------------------
 -- 插入初始商店数据
