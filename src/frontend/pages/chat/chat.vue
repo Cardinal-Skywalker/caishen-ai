@@ -97,21 +97,41 @@
 
 <script setup>
 import { ref, onMounted, nextTick } from 'vue'
+import api from '../../src/api.js'
 
 // 财神信息
 const fortuneName = ref('赵公明')
 const fortuneLevel = ref(5)
 
 // 消息列表
-const fortuneMessages = ref([
-  { text: '你好！我是财神赵公明，今天需要我帮你招财吗？' },
-  { text: '根据今天的运势，你可能会有意外的收获哦！' }
-])
+const fortuneMessages = ref([])
+const userMessages = ref([])
 
-const userMessages = ref([
-  { text: '早上好呀！' },
-  { text: '太好了，我要走财运了！' }
-])
+// 加载历史消息
+const loadHistory = async () => {
+  try {
+    const data = await api.getHistory()
+    if (data.messages && data.messages.length > 0) {
+      data.messages.forEach(msg => {
+        if (msg.sender_type === 'fortune') {
+          fortuneMessages.value.push({ text: msg.content })
+        } else if (msg.sender_type === 'user') {
+          userMessages.value.push({ text: msg.content })
+        }
+      })
+    }
+  } catch (err) {
+    // Fallback to default messages on error
+    fortuneMessages.value = [
+      { text: '你好！我是财神赵公明，今天需要我帮你招财吗？' },
+      { text: '根据今天的运势，你可能会有意外的收获哦！' }
+    ]
+    userMessages.value = [
+      { text: '早上好呀！' },
+      { text: '太好了，我要走财运了！' }
+    ]
+  }
+}
 
 // 输入相关
 const inputMode = ref('text') // 'text' or 'voice'
@@ -145,7 +165,7 @@ const toggleQuickMenu = () => {
 }
 
 // 发送消息
-const sendMessage = () => {
+const sendMessage = async () => {
   if (!inputText.value.trim()) return
 
   // 添加用户消息
@@ -154,8 +174,14 @@ const sendMessage = () => {
   const sentText = inputText.value
   inputText.value = ''
 
-  // 模拟自动回复
-  setTimeout(() => {
+  try {
+    // Call backend API
+    const data = await api.sendMessage(sentText)
+    if (data.message) {
+      fortuneMessages.value.push({ text: data.message })
+    }
+  } catch (err) {
+    // Fallback on error
     const replies = [
       '哈哈，我很乐意帮助你！',
       '好的，我收到了！',
@@ -165,24 +191,28 @@ const sendMessage = () => {
     ]
     const reply = replies[Math.floor(Math.random() * replies.length)]
     fortuneMessages.value.push({ text: reply })
-
-    // 滚动到底部
-    nextTick(() => {
-      scrollToBottom()
-    })
-  }, 500)
+  }
 
   console.log('Send message:', sentText)
   scrollToBottom()
+  nextTick(() => {
+    scrollToBottom()
+  })
 }
 
 // 发送快捷短语
-const sendQuickPhrase = (phrase) => {
+const sendQuickPhrase = async (phrase) => {
   userMessages.value.push({ text: phrase })
   showQuickMenu.value = false
 
-  // 模拟自动回复
-  setTimeout(() => {
+  try {
+    // Call backend API
+    const data = await api.sendMessage(phrase)
+    if (data.message) {
+      fortuneMessages.value.push({ text: data.message })
+    }
+  } catch (err) {
+    // Fallback on error
     const replies = [
       '哈哈，我很乐意帮助你！',
       '好的，我收到了！',
@@ -192,14 +222,13 @@ const sendQuickPhrase = (phrase) => {
     ]
     const reply = replies[Math.floor(Math.random() * replies.length)]
     fortuneMessages.value.push({ text: reply })
-
-    nextTick(() => {
-      scrollToBottom()
-    })
-  }, 500)
+  }
 
   console.log('Send quick phrase:', phrase)
   scrollToBottom()
+  nextTick(() => {
+    scrollToBottom()
+  })
 }
 
 // 开始录音
@@ -209,22 +238,28 @@ const startRecording = () => {
 }
 
 // 停止录音
-const stopRecording = () => {
+const stopRecording = async () => {
   isRecording.value = false
   // 模拟语音转文字并发送
   const mockVoiceTexts = ['今天天气真好呢', '我想和你聊聊天']
   const randomText = mockVoiceTexts[Math.floor(Math.random() * mockVoiceTexts.length)]
   userMessages.value.push({ text: randomText })
 
-  setTimeout(() => {
+  try {
+    const data = await api.sendMessage(randomText)
+    if (data.message) {
+      fortuneMessages.value.push({ text: data.message })
+    } else {
+      fortuneMessages.value.push({ text: '我听到啦！继续保持～' })
+    }
+  } catch (err) {
     fortuneMessages.value.push({ text: '我听到啦！继续保持～' })
-    nextTick(() => {
-      scrollToBottom()
-    })
-  }, 300)
+  }
 
   console.log('Stop recording, send:', randomText)
-  scrollToBottom()
+  nextTick(() => {
+    scrollToBottom()
+  })
 }
 
 // 滚动到底部
@@ -234,9 +269,12 @@ const scrollToBottom = () => {
   }
 }
 
-onMounted(() => {
+onMounted(async () => {
   console.log('Chat page mounted')
-  scrollToBottom()
+  await loadHistory()
+  nextTick(() => {
+    scrollToBottom()
+  })
 })
 </script>
 
