@@ -301,7 +301,7 @@
     {
       "id": "TASK-018",
       "description": "Character drift system - personality evolution",
-      "status": "pending",
+      "status": "completed",
       "priority": 18,
       "details": {
         "description": "Create personality drift logic: Seriousness/Affinity/Fortune values. Changes on user behavior (respectful +0.5/-0.2, casual -0.5/+0.3, financial咨询 +0-/+0.5, emotional倾诉 -0.3/+0.5). Long-term accumulation. /api/character endpoint returns current personality",

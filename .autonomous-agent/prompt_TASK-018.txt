@@ -440,6 +440,19 @@ Begin now with Step 1.
 - Git commit: (below)
 [2026-06-01 19:39:16] TASK-017: Emotion system backend - mood calculation API - COMPLETED - Time: 6 mins - Verified: Playwright+MiniMax
 
+[TASK-018] Character drift system - personality evolution
+- Status: COMPLETED
+- Verified: API tests - all character endpoints work correctly
+- /api/character GET returns current personality with seriousness/affinity/fortune_rating
+- /api/character/interact POST records interaction-based personality drifts:
+  - respectful: +0.5 seriousness, +0.2 affinity
+  - casual: -0.5 seriousness, +0.3 affinity
+  - financial_consult: +0.5 fortune_rating
+  - emotional_vent: -0.3 fortune_rating, +0.5 affinity
+- /api/character/history GET returns drift history
+- Database: characters + character_drifts tables created
+- Git commit: (below)
+
 
 ## REMINDER
 - Review progress.txt to understand what's already done
