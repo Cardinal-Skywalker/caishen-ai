@@ -1,0 +1,29 @@
+﻿
+
+## TASK-022 Completed ✓
+
+**Hardware communication - status sync (mock)**
+
+### Implementation Summary:
+
+1. **Backend API** (`/api/hardware/*`):
+   - `GET /api/hardware/status` - Returns connection status, heartbeat, device info
+   - `POST /api/hardware/connect` - Simulates hardware connection
+   - `POST /api/hardware/disconnect` - Simulates disconnection
+   - `POST /api/hardware/command` - Send commands to hardware
+
+2. **Frontend**:
+   - Connection status badge (green "在线" when connected, gray "离线" when offline)
+   - Offline overlay popup showing "财神已断开连接 / 请检查设备网络"
+   - 30-second polling for status updates
+
+3. **Verification** (Playwright + MiniMax):
+   - ✓ Online: Green "在线" badge visible
+   - ✓ Offline: Gray "离线" badge + dark overlay with message
+   - ✓ Status sync works correctly
+
+**Git Commit:** `223d4e7`
+
+Screenshots saved in `verification/TASK-022/`:
+- `screenshot-online.png` - Shows green "在线" badge
+- `screenshot-offline.png` - Shows gray "离线" badge + offline overlay
