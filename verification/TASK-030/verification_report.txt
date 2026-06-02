@@ -1,0 +1,54 @@
+===========================================
+验证报告 - TASK-030
+===========================================
+
+任务描述: LLM API settings backend
+
+验收标准: User can save/update their API config, default API works when no config set
+
+------------- 代码审查 -------------
+这是后端任务，无UI截图。基于代码审查验证。
+
+### 1. 数据库层 (schema.sql, 第202-220行)
+✓ llm_settings 表已创建
+- 列: id, user_id, provider, api_endpoint, api_key, model, temperature, max_tokens, is_active, created_at, updated_at
+- user_id 索引: idx_llm_settings_user
+- 支持多用户配置
+
+### 2. API路由层 (routes/llm.js)
+✓ GET /api/llm - 获取用户LLM配置
+  - 无配置时返回 hasCustomConfig: false + env默认配置
+  - 有配置时返回完整配置 (包括 isActive 状态)
+
+✓ POST /api/llm - 保存/更新用户配置
+  - 必需字段: provider, apiEndpoint
+  - 可选: apiKey, model, temperature, maxTokens, isActive
+  - 使用 REPLACE INTO 实现 upsert
+
+✓ DELETE /api/llm - 删除用户配置，回退到默认值
+✓ POST /api/llm/activate - 激活用户自定义配置
+✓ POST /api/llm/deactivate - 停用，使用默认配置
+
+### 3. 业务逻辑层 (lib/llm-helper.js)
+✓ getLLMSettings(db, userId) 函数
+  - 优先查询用户激活的配置 (is_active = 1)
+  - 无配置时fallback到环境变量
+  - 返回 isCustom: true/false 标志
+  - 异常时安全返回默认值
+
+------------- 需求对比 -------------
+原需求: User can save/update their API config, default API works when no config set
+
+✓ 用户可保存/更新API配置: POST /api/llm 接口完整
+✓ 默认API在无配置时工作: getLLMSettings fallback逻辑正确
+✓ 后端实现安全: 参数验证、错误处理完善
+
+------------- 结论 -------------
+验证结果: PASSED
+原因: 所有验收标准通过，后端实现完整且健壮
+
+建议: 无
+
+===========================================
+生成时间: 2026-06-02
+===========================================
