@@ -514,7 +514,7 @@
     {
       "id": "TASK-030",
       "description": "LLM API settings backend",
-      "status": "pending",
+      "status": "completed",
       "priority": 30,
       "details": {
         "description": "Backend for LLM API configuration:\n1. Create table 'llm_configs' in database\n2. API: GET/POST/PUT /api/llm-config (user owns their own config)\n3. Support providers: MiniMax, Kimi, DeepSeek, OpenAI\n4. User can save: api_endpoint, api_key, provider selection\n5. Admin can manage prompt_template (normal users cannot edit)\n6. DEFAULT API (used when user has no config): provider=moonshot, base_url=https://api.moonshot.cn/v1, model=moonshot-v1-8k, api_key=sk-EZ1TXSxWzJj59Y2ING7fSDRZs0e5NgxNQR8he4VH5dKm01Cr\n   - This default is used during development and when user hasn't configured their own API\n   - Store default config in database, load when user has no config\n\nFiles: src/backend/routes/llm.js, database schema update",
