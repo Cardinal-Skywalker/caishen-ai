@@ -18,24 +18,26 @@
     <!-- 消息区域 -->
     <div class="messages-area" ref="messagesArea">
       <div class="messages-list">
-        <!-- 财神消息 (左侧) -->
-        <div v-for="(msg, index) in fortuneMessages" :key="'f-' + index" class="message-item fortune-message">
-          <div class="avatar-wrapper">
-            <div class="fortune-avatar-small">🧧</div>
-          </div>
-          <div class="message-bubble fortune-bubble">
-            {{ msg.text }}
-          </div>
-        </div>
-
-        <!-- 用户消息 (右侧蓝色气泡) -->
-        <div v-for="(msg, index) in userMessages" :key="'u-' + index" class="message-item user-message">
-          <div class="message-bubble user-bubble">
-            {{ msg.text }}
-          </div>
-          <div class="avatar-wrapper">
-            <div class="user-avatar-small">👤</div>
-          </div>
+        <!-- 遍历合并后的消息列表，按时间戳排序 -->
+        <div v-for="msg in messages" :key="msg.id" class="message-item" :class="msg.sender === 'fortune' ? 'fortune-message' : 'user-message'">
+          <!-- 财神消息显示在左侧 -->
+          <template v-if="msg.sender === 'fortune'">
+            <div class="avatar-wrapper">
+              <div class="fortune-avatar-small">🧧</div>
+            </div>
+            <div class="message-bubble fortune-bubble">
+              {{ msg.text }}
+            </div>
+          </template>
+          <!-- 用户消息显示在右侧 -->
+          <template v-else>
+            <div class="message-bubble user-bubble">
+              {{ msg.text }}
+            </div>
+            <div class="avatar-wrapper">
+              <div class="user-avatar-small">👤</div>
+            </div>
+          </template>
         </div>
       </div>
     </div>
@@ -96,16 +98,15 @@
 </template>
 
 <script setup>
-import { ref, onMounted, nextTick } from 'vue'
+import { ref, onMounted, nextTick, computed } from 'vue'
 import api from '../../src/api.js'
 
 // 财神信息
 const fortuneName = ref('赵公明')
 const fortuneLevel = ref(5)
 
-// 消息列表
-const fortuneMessages = ref([])
-const userMessages = ref([])
+// 消息列表 - 合并为单一列表，按时间戳排序
+const messages = ref([])
 
 // 加载历史消息
 const loadHistory = async () => {
@@ -113,24 +114,25 @@ const loadHistory = async () => {
     const data = await api.getHistory()
     if (data.messages && data.messages.length > 0) {
       data.messages.forEach(msg => {
-        if (msg.sender_type === 'fortune') {
-          fortuneMessages.value.push({ text: msg.content })
-        } else if (msg.sender_type === 'user') {
-          userMessages.value.push({ text: msg.content })
-        }
+        messages.value.push({
+          id: msg.id || Date.now() + Math.random(),
+          sender: msg.sender_type,
+          text: msg.content,
+          timestamp: msg.created_at || new Date().toISOString()
+        })
       })
     }
   } catch (err) {
     // Fallback to default messages on error
-    fortuneMessages.value = [
-      { text: '你好！我是财神赵公明，今天需要我帮你招财吗？' },
-      { text: '根据今天的运势，你可能会有意外的收获哦！' }
-    ]
-    userMessages.value = [
-      { text: '早上好呀！' },
-      { text: '太好了，我要走财运了！' }
+    messages.value = [
+      { id: 1, sender: 'fortune', text: '你好！我是财神赵公明，今天需要我帮你招财吗？', timestamp: '2024-01-01T10:00:00Z' },
+      { id: 2, sender: 'user', text: '早上好呀！', timestamp: '2024-01-01T10:00:01Z' },
+      { id: 3, sender: 'fortune', text: '根据今天的运势，你可能会有意外的收获哦！', timestamp: '2024-01-01T10:00:02Z' },
+      { id: 4, sender: 'user', text: '太好了，我要走财运了！', timestamp: '2024-01-01T10:00:03Z' }
     ]
   }
+  // 按时间戳排序，最新的在底部
+  messages.value.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp))
 }
 
 // 输入相关
@@ -142,14 +144,32 @@ const showQuickMenu = ref(false)
 // DOM 引用
 const messagesArea = ref(null)
 
-// 跳转到首页
+// BUG FIX 1: 跳转到首页 - 使用switchTab回到首页
 const goBack = () => {
-  console.log('Go back')
+  // 使用 uni.switchTab 回到首页（TabBar第一个页面）
+  uni.switchTab({
+    url: '/pages/index/index',
+    fail: (err) => {
+      console.log('Switch tab failed:', err)
+      // 如果失败，尝试普通导航
+      uni.navigateTo({
+        url: '/pages/index/index'
+      })
+    }
+  })
 }
 
-// 打开设置
+// BUG FIX 2: 打开设置 - 显示模态框
 const openSettings = () => {
-  console.log('Open settings')
+  uni.showModal({
+    title: '设置',
+    content: '暂无更多设置项，敬请期待！',
+    showCancel: false,
+    confirmText: '知道了',
+    success: (res) => {
+      console.log('Settings modal closed')
+    }
+  })
 }
 
 // 切换输入模式
@@ -168,8 +188,14 @@ const toggleQuickMenu = () => {
 const sendMessage = async () => {
   if (!inputText.value.trim()) return
 
-  // 添加用户消息
-  userMessages.value.push({ text: inputText.value })
+  // BUG FIX 3: 添加用户消息到合并列表
+  const userMsg = {
+    id: Date.now(),
+    sender: 'user',
+    text: inputText.value,
+    timestamp: new Date().toISOString()
+  }
+  messages.value.push(userMsg)
 
   const sentText = inputText.value
   inputText.value = ''
@@ -178,7 +204,12 @@ const sendMessage = async () => {
     // Call backend API
     const data = await api.sendMessage(sentText)
     if (data.message) {
-      fortuneMessages.value.push({ text: data.message })
+      messages.value.push({
+        id: Date.now() + 1,
+        sender: 'fortune',
+        text: data.message,
+        timestamp: new Date().toISOString()
+      })
     }
   } catch (err) {
     // Fallback on error
@@ -190,7 +221,12 @@ const sendMessage = async () => {
       '保持乐观的心态，好运就会降临！'
     ]
     const reply = replies[Math.floor(Math.random() * replies.length)]
-    fortuneMessages.value.push({ text: reply })
+    messages.value.push({
+      id: Date.now() + 1,
+      sender: 'fortune',
+      text: reply,
+      timestamp: new Date().toISOString()
+    })
   }
 
   console.log('Send message:', sentText)
@@ -202,14 +238,25 @@ const sendMessage = async () => {
 
 // 发送快捷短语
 const sendQuickPhrase = async (phrase) => {
-  userMessages.value.push({ text: phrase })
+  // BUG FIX 3: 添加到合并列表
+  messages.value.push({
+    id: Date.now(),
+    sender: 'user',
+    text: phrase,
+    timestamp: new Date().toISOString()
+  })
   showQuickMenu.value = false
 
   try {
     // Call backend API
     const data = await api.sendMessage(phrase)
     if (data.message) {
-      fortuneMessages.value.push({ text: data.message })
+      messages.value.push({
+        id: Date.now() + 1,
+        sender: 'fortune',
+        text: data.message,
+        timestamp: new Date().toISOString()
+      })
     }
   } catch (err) {
     // Fallback on error
@@ -221,7 +268,12 @@ const sendQuickPhrase = async (phrase) => {
       '保持乐观的心态，好运就会降临！'
     ]
     const reply = replies[Math.floor(Math.random() * replies.length)]
-    fortuneMessages.value.push({ text: reply })
+    messages.value.push({
+      id: Date.now() + 1,
+      sender: 'fortune',
+      text: reply,
+      timestamp: new Date().toISOString()
+    })
   }
 
   console.log('Send quick phrase:', phrase)
@@ -243,17 +295,39 @@ const stopRecording = async () => {
   // 模拟语音转文字并发送
   const mockVoiceTexts = ['今天天气真好呢', '我想和你聊聊天']
   const randomText = mockVoiceTexts[Math.floor(Math.random() * mockVoiceTexts.length)]
-  userMessages.value.push({ text: randomText })
+
+  // BUG FIX 3: 添加到合并列表
+  messages.value.push({
+    id: Date.now(),
+    sender: 'user',
+    text: randomText,
+    timestamp: new Date().toISOString()
+  })
 
   try {
     const data = await api.sendMessage(randomText)
     if (data.message) {
-      fortuneMessages.value.push({ text: data.message })
+      messages.value.push({
+        id: Date.now() + 1,
+        sender: 'fortune',
+        text: data.message,
+        timestamp: new Date().toISOString()
+      })
     } else {
-      fortuneMessages.value.push({ text: '我听到啦！继续保持～' })
+      messages.value.push({
+        id: Date.now() + 1,
+        sender: 'fortune',
+        text: '我听到啦！继续保持～',
+        timestamp: new Date().toISOString()
+      })
     }
   } catch (err) {
-    fortuneMessages.value.push({ text: '我听到啦！继续保持～' })
+    messages.value.push({
+      id: Date.now() + 1,
+      sender: 'fortune',
+      text: '我听到啦！继续保持～',
+      timestamp: new Date().toISOString()
+    })
   }
 
   console.log('Stop recording, send:', randomText)

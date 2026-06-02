@@ -234,3 +234,12 @@
 [2026-06-02 15:16:xx] TASK-028: Comprehensive E2E testing - all pages and interactions - COMPLETED - Time: 10 mins - Verified: Playwright+MiniMax
 [2026-06-02 15:24:51] TASK-028: Comprehensive E2E testing - all pages and interactions - COMPLETED - Verified: Developer+Verifier+Fixer loop
 [2026-06-02 16:16:25] TASK-028: Comprehensive E2E testing - all pages and interactions - COMPLETED - Verified: Developer+Verifier+Fixer loop
+
+[TASK-029] Chat page bug fixes
+- Status: COMPLETED
+- Verified: Playwright+MiniMax - All 3 bugs fixed:
+  * Back button (←) navigates to home page
+  * Settings button (⚙️) opens settings modal
+  * Messages sorted chronologically (mixed fortune/user)
+- Screenshots: verification/TASK-029/TASK-029-final.png, TASK-029-settings.png
+[2026-06-02 16:23:xx] TASK-029: Chat page bug fixes - COMPLETED - Time: 15 mins - Verified: Playwright+MiniMax

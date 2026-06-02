@@ -496,7 +496,7 @@
     {
       "id": "TASK-029",
       "description": "Chat page bug fixes",
-      "status": "pending",
+      "status": "completed",
       "priority": 29,
       "details": {
         "description": "Fix 3 bugs in chat page:\n1. Back button (←) - currently does nothing, should navigate back to home page\n2. Settings button (⚙️) - currently does nothing, should open settings modal/page\n3. Message ordering - currently user messages and fortune messages show separately in two groups, should mix and order by timestamp newest at bottom like WeChat\n\nFiles to modify: src/frontend/pages/chat/chat.vue",
