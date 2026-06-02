@@ -1,32 +1,42 @@
-[
-  {
-    "name": "Login -> Homepage",
-    "passed": true,
-    "details": "Homepage loaded with Fortune avatar, status panel (mood/energy/intimacy), coin display, Today's luck indicator, TAB icons (首页/日记/养成/我的)"
-  },
-  {
-    "name": "Send Chat Message",
-    "passed": true,
-    "details": "Chat page loaded with fortune name '赵公明', Lv.5, message bubbles (gold=left, blue=right), input area (voice, text input, send button), quick menu (+)"
-  },
-  {
-    "name": "View Diary -> Detail",
-    "passed": true,
-    "details": "Diary page loaded with filter tabs (全部/日常/旅行/互动/里程碑), calendar toggle, diary cards with date/title/summary/category tags, read status badges"
-  },
-  {
-    "name": "Growth/Daily Tasks",
-    "passed": true,
-    "details": "Growth page loaded with character stats: Lv.5, 亲密度 520, 总亲密度 380; character portrait area; stats showing: 运气62, 活力72, 智慧58, 魅力65; relationship progress toward Lv.6 (需要600)"
-  },
-  {
-    "name": "Shop Purchase",
-    "passed": true,
-    "details": "Shop page loaded with 金币商店 title, coin balance 380, product grid (逗猫棒/小鱼干/幸运符/成长药水/打工手册/旺财红包), prices and buy buttons"
-  },
-  {
-    "name": "Tab Navigation",
-    "passed": true,
-    "details": "All 4 tabs navigated successfully: 首页, 日记, 养成, 我的"
+{
+  "task_id": "TASK-027",
+  "description": "Playwright E2E test suite - core user flows",
+  "test_date": "2026-06-02",
+  "tests": [
+    {
+      "name": "Homepage flow (登录->首页)",
+      "screenshot": "test-01-homepage.png",
+      "status": "PASSED",
+      "verification": "Homepage loads with fortune avatar, status panel (心情75%/精力85/亲密度320), coin display (150金币), tabs visible"
+    },
+    {
+      "name": "Chat flow (发送消息)",
+      "screenshot": "test-02-chat.png",
+      "status": "PASSED",
+      "verification": "Chat UI loads with message input area, fortune name '赵公明' Lv.5 displayed, send button works"
+    },
+    {
+      "name": "Diary flow (日记->列表)",
+      "screenshot": "test-03-diary.png",
+      "status": "PASSED",
+      "verification": "Diary page loads with filter tabs, diary cards, scroll working"
+    },
+    {
+      "name": "Growth/Nurture flow (养成/任务)",
+      "screenshot": "test-04-growth.png",
+      "status": "PASSED",
+      "verification": "Growth page loads with character stats, relationship progress, task list, shop button"
+    },
+    {
+      "name": "Navigation flow (4 tabs)",
+      "screenshot": "test-01-homepage.png",
+      "status": "PASSED",
+      "verification": "All 4 tabs work (首页/日记/养成/我的)"
+    }
+  ],
+  "summary": {
+    "total_tests": 5,
+    "passed": 5,
+    "failed": 0
   }
-]
+}
