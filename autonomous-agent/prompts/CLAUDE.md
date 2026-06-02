@@ -99,35 +99,45 @@ npm run dev:server  # Start Node.js server
 
 #### E2E VERIFICATION WORKFLOW (REQUIRED!)
 
-**执行完整的验证流程:**
+**新的严格验证流程 - 开发完成后的验证阶段:**
 
 ```
-1. START DEV SERVER → 确保开发服务器运行
-   - Frontend: npm run dev:h5 (for H5 testing)
-   - Backend: npm run dev:server
+1. DEVELOPER 完成开发 → 开发代码实现功能
 
-2. PLAYWRIGHT TEST → 用Playwright访问并截图
+2. SCREENSHOT → Playwright截图
    - 使用 mcp__playwright 进行浏览器自动化
-   - 访问页面 URL (如 http://localhost:8080)
+   - 访问页面 URL (如 http://localhost:8888)
    - 截图保存到 verification/TASK-ID/screenshot.png
-   - 截图必须包含完整的页面内容
+   - 确保截图完整包含页面内容
 
-3. MINIMAX VISION CHECK → 调用MiniMax MCP理解截图
-   - 使用 mcp__MiniMax__understand_image 工具
-   - 描述图片中的界面元素、功能、文字信息
-   - 获取详细的图像理解结果
+3. VERIFIER CALL → 调用独立验证智能体 (NEW!)
+   - 这是一个全新启动的Claude Code智能体，上下文干净
+   - 读取截图: verification/TASK-ID/screenshot.png
+   - 调用 mcp__MiniMax__understand_image 分析图像
+   - 读取 task_list.json 对应任务的需求
+   - 读取 caigod.md 项目需求文档
+   - 生成验证报告: verification/TASK-ID/verification_report.txt
 
-4. VERIFY & FIX → 比对验证
-   a) 将MiniMax返回的图像描述与任务需求(acceptance criteria)对比
-   b) 检查是否有缺失的功能、错误的布局、缺失的元素
-   c) 如果发现问题: 修复代码 → 重复步骤2-3 (重新截图验证)
-   d) 如果全部匹配: 任务验证通过 → 更新status为completed
+4. VERIFIER 返回结果:
+   - PASSED: 需求已满足 → 继续步骤5
+   - FAILED: 有问题需要修复 → 返回DEVELOPER修复
+   - NEEDS_REVIEW: 需人工复核
 
-5. FINAL CHECK → 确认任务完成
-   - 截图存在且清晰
-   - MiniMax识别结果与需求匹配
-   - task_list.json仅更新status字段
+5. DEVELOPER 结果:
+   - PASSED: 更新 task_list.json status=completed，Git提交
+   - FAILED: 根据验证报告修复 → 重新进入步骤3验证
 ```
+
+**🎯 关键区别: 新流程使用独立的验证智能体**
+
+旧流程(有问题):
+- 开发智能体自己截图 → 自己验证 → 自己判断通过 → 可能误判
+
+新流程(更严格):
+- 开发智能体完成开发
+- 启动独立验证智能体(clean context)
+- 验证智能体读取截图+MiniMax分析+对比需求+生成报告
+- 公正的第三方判断!
 
 **重要工具 - 必须使用以下MCP工具:**
 

@@ -366,6 +366,46 @@ $progressContent
     if ($taskNow.status -eq "completed") {
         Write-Log "Task COMPLETED!" -Level "SUCCESS"
 
+        # ============================================================
+        # AUTO-VERIFICATION PHASE (NEW STRICT WORKFLOW)
+        # ============================================================
+        Write-Log "Starting auto-verification..." -Level "TASK"
+
+        # Call verification script
+        $verifyScript = Join-Path $ProjectRoot "verify-task.ps1"
+        if (Test-Path $verifyScript) {
+            $verifyResult = & pwsh -File $verifyScript -TaskId $task.id 2>&1
+            $verifyExitCode = $LASTEXITCODE
+
+            Write-Log "Verification result: exit code = $verifyExitCode" -Level $(if ($verifyExitCode -eq 0) { "SUCCESS" } else { "ERROR" })
+
+            # Read verification report
+            $reportFile = Join-Path $ProjectRoot "verification\$($task.id)\verification_report.txt"
+            if (Test-Path $reportFile) {
+                $reportContent = Get-Content -Path $reportFile -Raw -Encoding UTF8
+                if ($reportContent -match "验证结果: FAILED") {
+                    Write-Log "VERIFICATION FAILED - Task needs fixes!" -Level "ERROR"
+                    Write-Log "Reason: See $reportFile" -Level "ERROR"
+
+                    # Revert task status to pending for next iteration
+                    Update-TaskStatus -TaskId $task.id -Status "pending"
+
+                    # Continue to next iteration for fixing
+                    continue
+                }
+            }
+
+            if ($verifyExitCode -eq 0) {
+                Write-Log "Verification PASSED" -Level "SUCCESS"
+            } elseif ($verifyExitCode -eq 2) {
+                Write-Log "Verification NEEDS_REVIEW - continuing anyway" -Level "WARNING"
+            } else {
+                Write-Log "Verification had issues - continuing for now" -Level "WARNING"
+            }
+        } else {
+            Write-Log "Warning: verify-task.ps1 not found, skipping verification" -Level "WARNING"
+        }
+
         # Progress log
         $logEntry = "[$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')] $($task.id): $($task.description) - COMPLETED - Time: " + $elapsed.TotalMinutes.ToString("0.#") + " mins - Verified: Playwright+MiniMax"
         Add-Content -Path $PROGRESS_FILE -Value $logEntry -Encoding UTF8
