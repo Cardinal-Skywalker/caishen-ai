@@ -480,11 +480,50 @@
       "status": "pending",
       "priority": 28,
       "details": {
-        "description": "Full E2E test: Navigate to all pages (Home/Diary/Growth/My), click all interactive buttons, test all flows",
+        "description": "Full E2E test: 1) Navigate to all pages via TabBar (Home/Diary/Growth/My) 2) Click every interactive button on each page 3) Test all flows work 4) Capture screenshots of each page/state 5) Verify no JavaScript errors in console",
         "dependencies": ["TASK-001", "TASK-006", "TASK-027"],
-        "verification": "All pages load, all buttons clickable, no errors",
-        "acceptance": "Every page tested - all buttons clicked, all interactions work, multiple screenshots captured",
+        "verification": "All pages load, all buttons clickable, no errors, multiple screenshots",
+        "acceptance": "Every page tested - all buttons clicked, all interactions work, screenshots captured for verification",
         "skills": ["Playwright"]
+      }
+    },
+    {
+      "id": "TASK-029",
+      "description": "Chat page bug fixes",
+      "status": "pending",
+      "priority": 29,
+      "details": {
+        "description": "Fix 3 bugs in chat page:\n1. Back button (←) - currently does nothing, should navigate back to home page\n2. Settings button (⚙️) - currently does nothing, should open settings modal/page\n3. Message ordering - currently user messages and fortune messages show separately in two groups, should mix and order by timestamp newest at bottom like WeChat\n\nFiles to modify: src/frontend/pages/chat/chat.vue",
+        "dependencies": ["TASK-009"],
+        "verification": "Back button navigates to /, Settings opens modal, messages sorted chronologically",
+        "acceptance": "All 3 bugs fixed with verification screenshots",
+        "skills": ["Vue3", "Vue Router"]
+      }
+    },
+    {
+      "id": "TASK-030",
+      "description": "LLM API settings backend",
+      "status": "pending",
+      "priority": 30,
+      "details": {
+        "description": "Backend for LLM API configuration:\n1. Create table 'llm_configs' in database\n2. API: GET/POST/PUT /api/llm-config (user owns their own config)\n3. Support providers: MiniMax, Kimi, DeepSeek, OpenAI\n4. User can save: api_endpoint, api_key, provider selection\n5. Admin can manage prompt_template (normal users cannot edit)\n6. DEFAULT API (used when user has no config): provider=moonshot, base_url=https://api.moonshot.cn/v1, model=moonshot-v1-8k, api_key=sk-EZ1TXSxWzJj59Y2ING7fSDRZs0e5NgxNQR8he4VH5dKm01Cr\n   - This default is used during development and when user hasn't configured their own API\n   - Store default config in database, load when user has no config\n\nFiles: src/backend/routes/llm.js, database schema update",
+        "dependencies": ["TASK-029"],
+        "verification": "API endpoints work, config saved to database, default API used when no user config",
+        "acceptance": "User can save/update their API config, default API works when no config set",
+        "skills": ["Express", "MySQL"]
+      }
+    },
+    {
+      "id": "TASK-031",
+      "description": "Admin management page",
+      "status": "pending",
+      "priority": 31,
+      "details": {
+        "description": "Admin management frontend:\n1. Admin login page - separate login for admin account\n2. Admin dashboard - view/edit LLM prompt_template (only admin can edit)\n3. User settings page - normal users can only view/edit their own api_endpoint, api_key, provider\n4. Protect routes: /admin/* requires admin role, /settings/* requires auth\n\nFiles: src/frontend/pages/admin/, src/frontend/pages/settings/, router guards",
+        "dependencies": ["TASK-030"],
+        "verification": "Admin page loads, users restricted to own settings",
+        "acceptance": "Admin manages prompts, users manage own API only - verified",
+        "skills": ["Vue3", "Express", "JWT"]
       }
     }
   ],
@@ -492,8 +531,8 @@
     "project": "财神AI玩偶 WeChat小程序",
     "version": "1.0",
     "tech_stack": "Vue3 + Vite | Node.js | MySQL",
-    "total": 28,
-    "pending": 1,
+    "total": 31,
+    "pending": 4,
     "completed": 27,
     "blocked": 0
   }

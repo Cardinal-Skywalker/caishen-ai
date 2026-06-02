@@ -38,7 +38,16 @@
       "Bash(powershell -NoProfile -Command \"Get-Content 'C:\\\\AI_Project\\\\caigod\\\\task_list.json' -Raw -Encoding UTF8 | ConvertFrom-Json | ConvertTo-Json -Depth 10\")",
       "Bash(powershell -NoProfile -Command \"Get-Content 'C:\\\\AI_Project\\\\caigod\\\\.autonomous-agent\\\\prompt_TASK-005.txt' -Head 30 -Encoding UTF8\")",
       "mcp__MiniMax__understand_image",
-      "Bash(npm view *)"
+      "Bash(npm view *)",
+      "mcp__playwright__playwright_screenshot",
+      "Bash(node -e \"JSON.parse\\(require\\('fs'\\).readFileSync\\('task_list.json', 'utf8'\\)\\); console.log\\('JSON valid'\\)\")",
+      "Bash(xxd)",
+      "Bash(node -e ' *)",
+      "Bash(python -c \"import json,sys; json.load\\(sys.stdin\\); print\\('OK'\\)\")",
+      "Bash(node -e \"const d=require\\('./task_list.json'\\); console.log\\('Valid! Tasks:',d.tasks.length,'Total:',d.metadata.total\\)\")",
+      "Bash(node -e \"const d=require\\('./task_list.json'\\); console.log\\('Valid! Tasks:',d.tasks.length,'Total:',d.metadata.total,'Pending:',d.metadata.pending\\)\")",
+      "Bash(node -e \"const d=require\\('./task_list.json'\\); console.log\\('Valid! Total:',d.metadata.total,'Pending:',d.metadata.pending\\)\")",
+      "Bash(node -e \"const d=require\\('./task_list.json'\\); console.log\\('Valid! Total:',d.metadata.total\\)\")"
     ]
   }
 }
