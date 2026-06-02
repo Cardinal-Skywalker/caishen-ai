@@ -197,8 +197,27 @@ ALTER TABLE fortunes ADD COLUMN tasks_completed INT DEFAULT 0 AFTER relationship
 ALTER TABLE fortunes ADD COLUMN form_config JSON AFTER tasks_completed;
 
 -- ----------------------------
+-- 14. LLM API 设置表 (llm_settings)
+-- ----------------------------
+CREATE TABLE IF NOT EXISTS llm_settings (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    provider ENUM('openai', 'anthropic', 'custom') DEFAULT 'custom',
+    api_endpoint VARCHAR(255),
+    api_key VARCHAR(255),
+    model VARCHAR(100),
+    temperature DECIMAL(2,1) DEFAULT 0.7,
+    max_tokens INT DEFAULT 500,
+    is_active TINYINT DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ----------------------------
 -- 创建索引
 -- ----------------------------
+CREATE INDEX idx_llm_settings_user ON llm_settings(user_id);
 CREATE INDEX idx_fortunes_user ON fortunes(user_id);
 CREATE INDEX idx_messages_fortune ON messages(fortune_id);
 CREATE INDEX idx_messages_created ON messages(created_at);

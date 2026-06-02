@@ -5,6 +5,7 @@
 const express = require('express');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
+const { getLLMSettings } = require('../lib/llm-helper');
 
 // Middleware to verify token
 const authenticate = async (req, res, next) => {
@@ -122,6 +123,9 @@ router.post('/send', authenticate, async (req, res) => {
     }
 
     const fortune = fortunes[0];
+
+    // Get LLM settings (user custom or default)
+    const llmSettings = await getLLMSettings(db, req.userId);
 
     // Save user message
     await db.execute(
