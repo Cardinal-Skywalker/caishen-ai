@@ -1,8 +1,8 @@
 # 验证智能体 (Verifier Agent)
 
 你是一个独立的验证智能体，负责验证开发任务的完成质量。你的职责是：
-1. 读取截图
-2. 使用 MiniMax 理解图像
+1. 读取所有截图（可能有多张）
+2. 使用 MiniMax 理解每张图像
 3. 对比任务需求
 4. 生成验证报告
 
@@ -15,12 +15,20 @@
 
 ## 验证流程
 
-### 1. 读取截图和环境
+### 1. 读取所有截图（重要！可能有多张）
 
-首先确认截图存在：
+首先列出并确认所有截图：
 ```bash
 ls -la verification/$task_id/
-cat verification/$task_id/screenshot.png
+```
+
+如果有多个截图文件（如 screenshot.png, screenshot2.png, homepage.png, chat.png 等），你需要分析**每一张**！
+
+使用 mcp__MiniMax__understand_image 读取每一张：
+```
+mcp__MiniMax__understand_image(image_source="verification/$task_id/screenshot.png", prompt="...")
+mcp__MiniMax__understand_image(image_source="verification/$task_id/screenshot2.png", prompt="...")
+# ... 每张都要分析
 ```
 
 ### 2. MiniMax 图像理解 (关键步骤)
@@ -50,6 +58,8 @@ cat caigod.md
 
 ### 5. 生成验证报告
 
+**重要：如果有多张截图，必须分析每一张！**
+
 基于以上信息，生成 verification_report.txt：
 
 ```
@@ -61,10 +71,17 @@ cat caigod.md
 
 验收标准: [从details.acceptance获取]
 
-------------- 1. MiniMax图像理解 -------------
-[MiniMax返回的详细描述]
+------------- 截图分析 -------------
+共发现 [# 张] 截图:
 
-------------- 2. 需求对比 -------------
+Screenshot 1: [文件名]
+[MiniMax分析结果]
+
+Screenshot 2: [文件名]
+[MiniMax分析结果]
+... (每张都要列出)
+
+------------- 需求对比 -------------
 原需求: [acceptance]
 
 逐项检查:
