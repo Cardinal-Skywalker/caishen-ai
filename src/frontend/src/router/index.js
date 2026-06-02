@@ -35,6 +35,21 @@ const routes = [
     path: '/shop',
     name: 'shop',
     component: () => import('../../pages/shop/shop.vue')
+  },
+  {
+    path: '/admin_login',
+    name: 'admin-login',
+    component: () => import('../../pages/admin_login/admin-login.vue')
+  },
+  {
+    path: '/admin',
+    name: 'admin',
+    component: () => import('../../pages/admin/admin.vue')
+  },
+  {
+    path: '/settings',
+    name: 'settings',
+    component: () => import('../../pages/settings/settings.vue')
   }
 ]
 

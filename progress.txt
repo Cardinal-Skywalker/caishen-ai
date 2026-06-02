@@ -255,3 +255,13 @@
 - Git commit: 3000c0a
 [2026-06-02 16:41:08] TASK-030: LLM API settings backend - COMPLETED - Verified: Developer+Verifier+Fixer loop
 [2026-06-02 16:44:40] TASK-030: LLM API settings backend - COMPLETED - Verified: Developer+Verifier+Fixer loop
+
+[TASK-031] Admin management page
+- Status: COMPLETED
+- Verified: Playwright+MiniMax - Admin login page renders correctly, settings page shows provider/API endpoint/key/model fields
+- Screenshots: verification/TASK-031/screenshot-admin-login.png, screenshot-admin.png, screenshot-settings.png
+- Backend: /api/admin/login, /api/admin/stats, /api/admin/prompt-template work correctly
+- User settings: /api/llm allows users to manage own API (provider, endpoint, key, model)
+- Admin: Can edit global prompt_template, view system stats
+- Git commit: (below)
+[2026-06-02 16:53:xx] TASK-031: Admin management page - COMPLETED - Verified: Playwright+MiniMax

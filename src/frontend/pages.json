@@ -42,6 +42,27 @@
         "navigationBarTitleText": "金币商店",
         "navigationBarBackgroundColor": "#FFD700"
       }
+    },
+    {
+      "path": "pages/admin_login/admin-login",
+      "style": {
+        "navigationBarTitleText": "管理员登录",
+        "navigationBarBackgroundColor": "#1a1a2e"
+      }
+    },
+    {
+      "path": "pages/admin/admin",
+      "style": {
+        "navigationBarTitleText": "管理后台",
+        "navigationBarBackgroundColor": "#FFD700"
+      }
+    },
+    {
+      "path": "pages/settings/settings",
+      "style": {
+        "navigationBarTitleText": "API设置",
+        "navigationBarBackgroundColor": "#FFD700"
+      }
     }
   ],
   "globalStyle": {

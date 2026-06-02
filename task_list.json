@@ -532,7 +532,7 @@
     {
       "id": "TASK-031",
       "description": "Admin management page",
-      "status": "pending",
+      "status": "completed",
       "priority": 31,
       "details": {
         "description": "Admin management frontend:\n1. Admin login page - separate login for admin account\n2. Admin dashboard - view/edit LLM prompt_template (only admin can edit)\n3. User settings page - normal users can only view/edit their own api_endpoint, api_key, provider\n4. Protect routes: /admin/* requires admin role, /settings/* requires auth\n\nFiles: src/frontend/pages/admin/, src/frontend/pages/settings/, router guards",
