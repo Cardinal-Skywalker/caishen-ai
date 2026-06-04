@@ -1,0 +1,41 @@
+=== VERIFICATION COMPLETE ===
+
+TASK-043: Clean up hardcoded tokens
+
+Changes made:
+1. src/backend/lib/llm-helper.js:
+   - Replaced hardcoded API key with process.env.LLM_API_KEY
+   - Replaced hardcoded API endpoint with process.env.LLM_API_ENDPOINT
+   - Replaced hardcoded model with process.env.LLM_MODEL
+
+2. src/backend/routes/llm.js:
+   - Removed hardcoded backup API key
+   - Uses environment variables
+
+3. Frontend - src/frontend/src/api.js:
+   - Removed DEMO_TOKEN constant
+   - Added requireAuth() that throws if no token
+   - All API methods now require authentication
+
+4. Frontend - pages/inventory/inventory.vue:
+   - Removed DEMO_TOKEN constant
+   - Uses getToken() from @/utils/auth
+   - Checks token before API calls, shows "请先登录" if not logged in
+
+Files modified:
+- src/backend/lib/llm-helper.js
+- src/backend/routes/llm.js
+- src/frontend/src/api.js
+- src/frontend/pages/inventory/inventory.vue
+
+Verification:
+- Backend server runs: OK
+- API responds: OK
+- No DEMO_TOKEN in frontend: OK
+- No hardcoded sk- tokens in backend: OK
+- Uses auth.getToken() instead of hardcoded tokens: OK
+
+Acceptance criteria verified:
+- All API calls use real token from auth util
+- No DEMO_TOKEN found in frontend code
+- Result: PASSED

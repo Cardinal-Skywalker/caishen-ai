@@ -170,13 +170,13 @@ router.post('/test', async (req, res) => {
     const { provider, apiEndpoint, apiKey, model, temperature, maxTokens } = req.body;
 
     // For Moonshot: if base_url provided, append /chat/completions
-    let endpoint = apiEndpoint || 'https://api.moonshot.cn/v1';
+    let endpoint = apiEndpoint || process.env.LLM_API_ENDPOINT || 'https://api.deepseek.com/v1/chat/completions';
     if (!endpoint.includes('/chat/completions')) {
       endpoint = endpoint.endsWith('/v1') ? endpoint + '/chat/completions' : endpoint + '/v1/chat/completions';
     }
 
-    const key = apiKey || process.env.LLM_API_KEY || 'sk-EZ1TXSxWzJj59Y2ING7fSDRZs0e5NgxNQR8he4VH5dKm01Cr';
-    const modelName = model || 'moonshot-v1-8k';
+    const key = apiKey || process.env.LLM_API_KEY || '';
+    const modelName = model || process.env.LLM_MODEL || 'deepseek-chat';
 
     console.log('Testing LLM:', { endpoint, modelName });
 

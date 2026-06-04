@@ -24,14 +24,14 @@ const getLLMSettings = async (db, userId) => {
       };
     }
 
-    // Fall back to default settings (hardcoded for development)
+    // Fall back to default settings from environment variables
     return {
-      provider: 'moonshot',
-      apiEndpoint: 'https://api.moonshot.cn/v1',
-      apiKey: 'sk-0K2KuAfuBIunCjIJhmoxRyJGtX0gLsz0xf3QGHb7nTiIJJpW',
-      model: 'moonshot-v1-8k',
-      temperature: 0.7,
-      maxTokens: 500,
+      provider: process.env.LLM_PROVIDER || 'custom',
+      apiEndpoint: process.env.LLM_API_ENDPOINT || 'https://api.deepseek.com/v1/chat/completions',
+      apiKey: process.env.LLM_API_KEY || '',
+      model: process.env.LLM_MODEL || 'deepseek-chat',
+      temperature: parseFloat(process.env.LLM_TEMPERATURE || '0.7'),
+      maxTokens: parseInt(process.env.LLM_MAX_TOKENS || '500'),
       isCustom: false,
       isDefault: true
     };
@@ -39,12 +39,12 @@ const getLLMSettings = async (db, userId) => {
     console.error('getLLMSettings error:', err);
     // Return defaults on error
     return {
-      provider: 'moonshot',
-      apiEndpoint: 'https://api.moonshot.cn/v1',
-      apiKey: 'sk-0K2KuAfuBIunCjIJhmoxRyJGtX0gLsz0xf3QGHb7nTiIJJpW',
-      model: 'moonshot-v1-8k',
-      temperature: 0.7,
-      maxTokens: 500,
+      provider: process.env.LLM_PROVIDER || 'custom',
+      apiEndpoint: process.env.LLM_API_ENDPOINT || 'https://api.deepseek.com/v1/chat/completions',
+      apiKey: process.env.LLM_API_KEY || '',
+      model: process.env.LLM_MODEL || 'deepseek-chat',
+      temperature: parseFloat(process.env.LLM_TEMPERATURE || '0.7'),
+      maxTokens: parseInt(process.env.LLM_MAX_TOKENS || '500'),
       isCustom: false,
       isDefault: true
     };

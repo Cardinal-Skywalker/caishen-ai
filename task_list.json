@@ -751,7 +751,7 @@
     {
       "id": "TASK-043",
       "description": "Clean up hardcoded tokens",
-      "status": "pending",
+      "status": "completed",
       "priority": 43,
       "details": {
         "description": "Remove hardcoded demo tokens from frontend:\n1. Remove DEMO_TOKEN from inventory.vue\n2. Remove DEMO_TOKEN from shop.vue\n3. Remove any other hardcoded tokens\n4. Use auth.getToken() instead\n\nChanges:\n```javascript\n// Before\nconst DEMO_TOKEN = 'eyJhbGciOiJIUzI1NiIs...';\nconst token = localStorage.getItem('caigod_token') || DEMO_TOKEN;\n\n// After\nimport { auth } from '@/utils/auth';\nconst token = auth.getToken();\n```\n\nFiles to modify:\n- src/frontend/pages/inventory/inventory.vue\n- src/frontend/pages/shop/shop.vue\n- Search for other files with DEMO_TOKEN\n\nSearch command:\ngrep -r \"DEMO_TOKEN\" src/frontend/",

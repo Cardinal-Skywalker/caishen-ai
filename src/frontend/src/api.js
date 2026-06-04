@@ -4,27 +4,30 @@
 
 const API_BASE = 'http://localhost:3000/api'
 
-// Generate a demo token for testing (userId=1)
-// In production, this comes from login
-const DEMO_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc4MDU2MTg4NCwiZXhwIjoxNzgxMTY2Njg0fQ.O61LOxEC-zTt3rUG5ooVhpHa00wCe5p5she7GN2hWME'
-
-// Store token in localStorage for demo, fallback to demo token
+// Get token from localStorage (must be logged in)
+// Returns null if no valid token
 const getToken = () => {
-  const stored = localStorage.getItem('caigod_token')
-  if (stored) return stored
-  // For demo, inject token into localStorage
-  localStorage.setItem('caigod_token', DEMO_TOKEN)
-  return DEMO_TOKEN
+  return localStorage.getItem('caigod_token') || null
+}
+
+// Ensure we have a token before making API calls
+const requireAuth = () => {
+  const token = getToken()
+  if (!token) {
+    throw new Error('NOT_LOGGED_IN')
+  }
+  return token
 }
 
 export const api = {
   // Send message and get AI response with mood simulation
   async sendMessage(content, messageType = 'text') {
+    const token = requireAuth()
     const res = await fetch(`${API_BASE}/chat/send`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${getToken() || 'demo'}`
+        'Authorization': `Bearer ${token}`
       },
       body: JSON.stringify({ content, message_type: messageType })
     })
@@ -34,9 +37,10 @@ export const api = {
 
   // Get message history
   async getHistory(limit = 20, offset = 0) {
+    const token = requireAuth()
     const res = await fetch(`${API_BASE}/chat/history?limit=${limit}&offset=${offset}`, {
       headers: {
-        'Authorization': `Bearer ${getToken() || 'demo'}`
+        'Authorization': `Bearer ${token}`
       }
     })
     const data = await res.json()
@@ -45,9 +49,10 @@ export const api = {
 
   // Get fortune status
   async getStatus() {
+    const token = requireAuth()
     const res = await fetch(`${API_BASE}/fortune/status`, {
       headers: {
-        'Authorization': `Bearer ${getToken() || 'demo'}`
+        'Authorization': `Bearer ${token}`
       }
     })
     const data = await res.json()
@@ -56,9 +61,10 @@ export const api = {
 
   // Get form evolution info
   async getForm() {
+    const token = requireAuth()
     const res = await fetch(`${API_BASE}/form`, {
       headers: {
-        'Authorization': `Bearer ${getToken() || 'demo'}`
+        'Authorization': `Bearer ${token}`
       }
     })
     const data = await res.json()
@@ -67,11 +73,12 @@ export const api = {
 
   // Evolve form
   async evolveForm() {
+    const token = requireAuth()
     const res = await fetch(`${API_BASE}/form/evolve`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${getToken() || 'demo'}`
+        'Authorization': `Bearer ${token}`
       }
     })
     const data = await res.json()
@@ -80,11 +87,12 @@ export const api = {
 
   // Customize form (Ultimate only)
   async customizeForm(skinColor, auraColor) {
+    const token = requireAuth()
     const res = await fetch(`${API_BASE}/form/customize`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${getToken() || 'demo'}`
+        'Authorization': `Bearer ${token}`
       },
       body: JSON.stringify({ skin_color: skinColor, aura_color: auraColor })
     })
@@ -94,9 +102,10 @@ export const api = {
 
   // Get available expressions
   async getExpressions() {
+    const token = requireAuth()
     const res = await fetch(`${API_BASE}/form/expressions`, {
       headers: {
-        'Authorization': `Bearer ${getToken() || 'demo'}`
+        'Authorization': `Bearer ${token}`
       }
     })
     const data = await res.json()
@@ -111,9 +120,10 @@ export const api = {
 
   // Inventory API
   async getInventory() {
+    const token = requireAuth()
     const res = await fetch(`${API_BASE}/inventory`, {
       headers: {
-        'Authorization': `Bearer ${getToken() || 'demo'}`
+        'Authorization': `Bearer ${token}`
       }
     })
     const data = await res.json()
@@ -121,9 +131,10 @@ export const api = {
   },
 
   async getGiftableItems() {
+    const token = requireAuth()
     const res = await fetch(`${API_BASE}/inventory/giftable`, {
       headers: {
-        'Authorization': `Bearer ${getToken() || 'demo'}`
+        'Authorization': `Bearer ${token}`
       }
     })
     const data = await res.json()
@@ -131,11 +142,12 @@ export const api = {
   },
 
   async sendGift(itemId, quantity, message) {
+    const token = requireAuth()
     const res = await fetch(`${API_BASE}/inventory/gift`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${getToken() || 'demo'}`
+        'Authorization': `Bearer ${token}`
       },
       body: JSON.stringify({ itemId, quantity, message })
     })
@@ -144,9 +156,10 @@ export const api = {
   },
 
   async getGiftHistory(limit = 20, offset = 0) {
+    const token = requireAuth()
     const res = await fetch(`${API_BASE}/inventory/gift-history?limit=${limit}&offset=${offset}`, {
       headers: {
-        'Authorization': `Bearer ${getToken() || 'demo'}`
+        'Authorization': `Bearer ${token}`
       }
     })
     const data = await res.json()

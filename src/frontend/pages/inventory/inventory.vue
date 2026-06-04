@@ -74,6 +74,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { getToken } from '@/utils/auth'
 
 const router = useRouter()
 
@@ -105,9 +106,14 @@ const totalItems = computed(() => {
 const loadInventory = async () => {
   loading.value = true
   try {
+    const token = getToken()
+    if (!token) {
+      showResult('error', '❌', '请先登录')
+      return
+    }
     const res = await fetch('/api/inventory', {
       headers: {
-        'Authorization': `Bearer ${localStorage.getItem('caigod_token') || DEMO_TOKEN}`
+        'Authorization': `Bearer ${token}`
       }
     })
     const data = await res.json()
@@ -121,9 +127,6 @@ const loadInventory = async () => {
     loading.value = false
   }
 }
-
-// Demo token constant
-const DEMO_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc4MDU2MTg4NCwiZXhwIjoxNzgxMTY2Njg0fQ.O61LOxEC-zTt3rUG5ooVhpHa00wCe5p5she7GN2hWME'
 
 // 返回
 const goBack = () => {
@@ -162,13 +165,19 @@ const closeModal = () => {
 const confirmGift = async () => {
   if (gifting.value) return
 
+  const token = getToken()
+  if (!token) {
+    showResult('error', '❌', '请先登录')
+    return
+  }
+
   gifting.value = true
   try {
     const res = await fetch('/api/inventory/gift', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${localStorage.getItem('caigod_token') || DEMO_TOKEN}`
+        'Authorization': `Bearer ${token}`
       },
       body: JSON.stringify({
         itemId: selectedItem.value.itemId,
@@ -204,10 +213,6 @@ const showResult = (type, icon, message) => {
 
 // 页面加载
 onMounted(() => {
-  // Set demo token if not exists
-  if (!localStorage.getItem('caigod_token')) {
-    localStorage.setItem('caigod_token', DEMO_TOKEN)
-  }
   loadInventory()
 })
 </script>
