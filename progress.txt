@@ -359,3 +359,14 @@
 - Screenshots: verification/TASK-040/screenshot.png
 - Task: TASK-040
 [2026-06-04 19:52:39] TASK-040: Frontend register page - COMPLETED - Verified: Developer+Verifier+Fixer loop
+
+[TASK-041] App startup - login check
+- Status: COMPLETED
+- Verified: Playwright+MiniMax - Router guard redirects to login when no token, homepage loads when token exists
+- Router guard checks localStorage for token before allowing protected routes
+- Public routes: /login, /register, /admin_login accessible without auth
+- Protected routes: /, /diary, /growth, /my, /chat, etc. require token
+- Screenshots: verification/TASK-041/screenshot.png
+- Git commit: ec791b0
+[2026-06-04 12:06:XX] TASK-041: App startup - login check - COMPLETED - Time: XX mins - Verified: Playwright+MiniMax
+[2026-06-04 20:11:08] TASK-041: App startup - login check - COMPLETED - Verified: Developer+Verifier+Fixer loop

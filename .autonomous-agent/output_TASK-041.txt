@@ -1,0 +1,23 @@
+﻿
+
+## TASK-041 Completed ✓
+
+**App startup - login check**
+
+### What was implemented:
+1. **Router guard** (`src/frontend/src/router/index.js`):
+   - Vue Router navigation guard checks for token in localStorage
+   - Public routes (`/login`, `/register`, `/admin_login`) accessible without auth
+   - Protected routes (`/`, `/diary`, `/growth`, `/my`, `/chat`, etc.) require token
+   - Unauthenticated users redirected to `/login`
+
+### Verification results:
+- **Without token**: Playwright shows login page ✓
+- **With token**: Playwright shows homepage with fortune avatar 🧧, status panel (mood/energy/intimacy) ✓
+
+### Files modified:
+- `src/frontend/src/App.vue` - cleaned up (router handles auth now)
+- `src/frontend/src/router/index.js` - added navigation guard
+
+### Git commit: `ec791b0`
+- Screenshot: `verification/TASK-041/screenshot.png`
