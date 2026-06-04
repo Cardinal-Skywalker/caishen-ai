@@ -370,3 +370,11 @@
 - Git commit: ec791b0
 [2026-06-04 12:06:XX] TASK-041: App startup - login check - COMPLETED - Time: XX mins - Verified: Playwright+MiniMax
 [2026-06-04 20:11:08] TASK-041: App startup - login check - COMPLETED - Verified: Developer+Verifier+Fixer loop
+
+[TASK-042] Router guard - auth protection
+- Status: COMPLETED
+- Verified: Playwright tests - / → /login redirect, /register accessible, /diary → /login redirect
+- Screenshots: verification/TASK-042/TASK-042-final.png
+- Git commit: 959e767
+[TASK-042] Router guard - auth protection - COMPLETED - Verified: Developer+Verifier+Fixer loop
+[2026-06-04 20:19:34] TASK-042: Router guard - auth protection - COMPLETED - Verified: Developer+Verifier+Fixer loop
