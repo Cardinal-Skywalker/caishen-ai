@@ -2,6 +2,11 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 const routes = [
   {
+    path: '/login',
+    name: 'login',
+    component: () => import('../../pages/login/login.vue')
+  },
+  {
     path: '/',
     name: 'home',
     component: () => import('../../pages/index/index.vue')
