@@ -643,7 +643,7 @@
     {
       "id": "TASK-037",
       "description": "Database - add user role fields",
-      "status": "pending",
+      "status": "completed",
       "priority": 37,
       "details": {
         "description": "Modify users table and add new auth APIs:\n1. ALTER users: add role, is_active, last_login_at fields\n2. Add logout API to /api/auth/logout\n3. Add password change API to /api/auth/password\n4. Add admin login API to /api/admin/login\n5. Update login to track last_login_at and check is_active\n\nDatabase Schema:\n```sql\nALTER TABLE users\nADD COLUMN role ENUM('user', 'admin') DEFAULT 'user' COMMENT '用户角色(user普通用户/admin管理员)',\nADD COLUMN is_active TINYINT DEFAULT 1 COMMENT '账号是否启用(0禁用/1启用)',\nADD COLUMN last_login_at DATETIME DEFAULT NULL COMMENT '最后登录时间';\n```\n\nAPI Interface - Logout:\n```javascript\n// POST /api/auth/logout\n// Auth: Bearer <token>\n// Response: { success: true, message: \"已退出登录\" }\n```\n\nAPI Interface - Change Password:\n```javascript\n// PUT /api/auth/password\n// Auth: Bearer <token>\n// Body: { oldPassword: \"old123\", newPassword: \"new456\" }\n// Response: { success: true, message: \"密码修改成功\" }\n// Error: { success: false, error: \"WRONG_PASSWORD\" }\n```\n\nAPI Interface - Admin Login:\n```javascript\n// POST /api/admin/login\n// Body: { username: \"admin\", password: \"admin123\" }\n// Response: { success: true, token: \"...\", user: { id, username, role: \"admin\" } }\n// Error: { success: false, error: \"ADMIN_ONLY\", message: \"只有管理员可以访问\" }\n```\n\nFiles to modify: src/backend/routes/auth.js, src/backend/database/schema.sql",
