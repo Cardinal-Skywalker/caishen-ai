@@ -63,6 +63,13 @@
         "navigationBarTitleText": "API设置",
         "navigationBarBackgroundColor": "#FFD700"
       }
+    },
+    {
+      "path": "pages/inventory/inventory",
+      "style": {
+        "navigationBarTitleText": "我的仓库",
+        "navigationBarBackgroundColor": "#FFD700"
+      }
     }
   ],
   "globalStyle": {

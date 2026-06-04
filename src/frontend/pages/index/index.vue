@@ -511,9 +511,9 @@ const sleep = async () => {
   }
 }
 
-// 送礼 - 跳转到商店
+// 送礼 - 跳转去仓库
 const gift = () => {
-  router.push('/shop')
+  router.push('/inventory')
   showMoreMenu.value = false
 }
 
