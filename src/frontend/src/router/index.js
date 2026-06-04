@@ -7,6 +7,11 @@ const routes = [
     component: () => import('../../pages/login/login.vue')
   },
   {
+    path: '/register',
+    name: 'register',
+    component: () => import('../../pages/register/register.vue')
+  },
+  {
     path: '/',
     name: 'home',
     component: () => import('../../pages/index/index.vue')
