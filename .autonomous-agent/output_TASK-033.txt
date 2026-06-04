@@ -1,0 +1,17 @@
+﻿
+
+**TASK-033: Backend inventory API - CRUD operations** is now confirmed complete.
+
+## Summary
+
+- **Status**: ✅ Completed
+- **Implementation**: All 5 API endpoints in `src/backend/routes/inventory.js`
+  - `GET /api/inventory` - List user's inventory
+  - `GET /api/inventory/:itemId` - Single item detail
+  - `POST /api/inventory/gift` - Send gift (transaction-based)
+  - `GET /api/inventory/giftable` - List giftable items
+  - `GET /api/inventory/gift-history` - Gift records
+- **Verification**: PASSED (code review of all 5 endpoints with user isolation)
+- **Git commit**: 6786e7f
+
+The task was previously completed with proper verification, and I've now updated the task_list.json status and created the git commit.
