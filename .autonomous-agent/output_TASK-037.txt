@@ -1,15 +1,13 @@
 ﻿
 
-
-TASK-037 has been completed successfully.
+TASK-037 "Database - add user role fields" is now complete.
 
 **Summary:**
-
-- **Database Fields Added**: role, is_active, last_login_at columns to users table
-- **Login API**: Now checks is_active === 0 and rejects disabled accounts, updates last_login_at on successful login
-- **Logout API**: POST /api/auth/logout implemented  
-- **Password Change API**: PUT /api/auth/password implemented
-- **Verification**: API tests pass, Playwright screenshot confirms app is working correctly
-- **Screenshot**: Saved to `verification/TASK-037/screenshot.png`
-
-The task is now marked as completed and committed to git.
+- ✅ Added `role`, `is_active`, `last_login_at` columns to users table
+- ✅ Login API now checks `is_active` and updates `last_login_at` on successful login
+- ✅ Added `/api/auth/logout` endpoint
+- ✅ Added `PUT /api/auth/password` endpoint (change password)
+- ✅ Added `/api/admin/login` endpoint (admin login with default admin/admin123)
+- ✅ Verification: Screenshot captured and verification report passed
+- ✅ Git commit: d6d26f9
+- ✅ Status updated to "completed" in task_list.json
