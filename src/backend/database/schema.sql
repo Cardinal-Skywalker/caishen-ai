@@ -234,14 +234,64 @@ CREATE INDEX idx_character_drifts_created ON character_drifts(created_at);
 -- ----------------------------
 -- 插入初始商店数据
 -- ----------------------------
-INSERT INTO shop_items (name, description, category, price, effect_mood, effect_energy) VALUES
-('Basic Offering', 'Basic offering, increases mood slightly', 'food', 10, 5, 0),
-('Delicate Snacks', 'Delicious treats, increases mood', 'food', 30, 15, 0),
-('Peach of Immortality', 'Peaches greatly increase mood', 'food', 80, 30, 0),
-('Joy Fruit', 'Item that makes Caishen happy', 'item', 100, 30, 0),
-('Soul Restoring Pill', 'Pill that restores mood', 'item', 200, 50, 0),
-('Treasure Bowl', 'Basic decoration', 'costume', 200, 0, 0),
-('Gold Ingot', 'Medium decoration', 'costume', 500, 0, 0),
-('Wealth Attracting Ornament', 'High-end decoration', 'costume', 1000, 0, 0),
-('Heaven Court Background', 'Heaven court scene', 'background', 500, 0, 0),
-('Dragon Palace Background', 'East Sea Dragon Palace scene', 'background', 800, 0, 0);
+INSERT INTO shop_items (name, description, category, price, effect_mood, effect_energy, is_inventoriable, giftable) VALUES
+('Basic Offering', 'Basic offering, increases mood slightly', 'food', 10, 5, 0, 1, 1),
+('Delicate Snacks', 'Delicious treats, increases mood', 'food', 30, 15, 0, 1, 1),
+('Peach of Immortality', 'Peaches greatly increase mood', 'food', 80, 30, 0, 1, 1),
+('Joy Fruit', 'Item that makes Caishen happy', 'item', 100, 30, 0, 1, 1),
+('Soul Restoring Pill', 'Pill that restores mood', 'item', 200, 50, 0, 1, 1),
+('Treasure Bowl', 'Basic decoration', 'costume', 200, 0, 0, 1, 1),
+('Gold Ingot', 'Medium decoration', 'costume', 500, 0, 0, 1, 1),
+('Wealth Attracting Ornament', 'High-end decoration', 'costume', 1000, 0, 0, 1, 1),
+('Heaven Court Background', 'Heaven court scene', 'background', 500, 0, 0, 0, 0),
+('Dragon Palace Background', 'East Sea Dragon Palace scene', 'background', 800, 0, 0, 0, 0);
+
+-- ----------------------------
+-- 15. ALTER shop_items - add inventory/gift columns
+-- ----------------------------
+ALTER TABLE shop_items
+ADD COLUMN is_inventoriable TINYINT DEFAULT 1 COMMENT '是否可入库(0否/1是)',
+ADD COLUMN giftable TINYINT DEFAULT 1 COMMENT '是否可以送礼(0否/1是)',
+ADD COLUMN gift_message VARCHAR(100) DEFAULT NULL COMMENT '送礼时的默认祝福语';
+
+-- ----------------------------
+-- 16. User Inventory Table (user_inventory)
+-- ----------------------------
+CREATE TABLE IF NOT EXISTS user_inventory (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    item_id INT NOT NULL,
+    quantity INT DEFAULT 0,
+    total_received INT DEFAULT 0,
+    total_sent INT DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_user_item (user_id, item_id),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (item_id) REFERENCES shop_items(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ----------------------------
+-- 17. Gift Records Table (gift_records)
+-- ----------------------------
+CREATE TABLE IF NOT EXISTS gift_records (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    fortune_id INT NOT NULL,
+    item_id INT NOT NULL,
+    quantity INT NOT NULL DEFAULT 1,
+    message VARCHAR(200) DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (fortune_id) REFERENCES fortunes(id) ON DELETE CASCADE,
+    FOREIGN KEY (item_id) REFERENCES shop_items(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ----------------------------
+-- Create indexes for new tables
+-- ----------------------------
+CREATE INDEX idx_user_inventory_user ON user_inventory(user_id);
+CREATE INDEX idx_user_inventory_item ON user_inventory(item_id);
+CREATE INDEX idx_gift_records_user ON gift_records(user_id);
+CREATE INDEX idx_gift_records_fortune ON gift_records(fortune_id);
+CREATE INDEX idx_gift_records_created ON gift_records(created_at);

@@ -7,6 +7,51 @@ const router = express.Router();
 const jwt = require('jsonwebtoken');
 const { getLLMSettings } = require('../lib/llm-helper');
 
+// Call LLM API
+async function callLLM(settings, userMessage, fortuneContext) {
+  let endpoint = settings.apiEndpoint || 'https://api.moonshot.cn/v1';
+  if (!endpoint.includes('/chat/completions')) {
+    endpoint = endpoint.endsWith('/v1') ? endpoint + '/chat/completions' : endpoint + '/v1/chat/completions';
+  }
+
+  const key = settings.apiKey;
+  const model = settings.model;
+
+  const systemPrompt = `你是一个名叫赵公明的财神，性格温和但有点傲娇，会关心人但嘴上不承认。你叫用户"主人"。根据用户的心情用合适的语气回复。`;
+
+  const userPrompt = `用户说: "${userMessage}"\n财神心情值: ${fortuneContext.mood}/100\n关系等级: ${fortuneContext.level}\n请用一句话回复，简洁有趣。`;
+
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + key
+      },
+      body: JSON.stringify({
+        model: model,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt }
+        ],
+        temperature: settings.temperature || 0.7,
+        max_tokens: settings.maxTokens || 500
+      })
+    });
+
+    if (!response.ok) {
+      console.error('LLM API error:', response.status);
+      return null;
+    }
+
+    const data = await response.json();
+    return data.choices?.[0]?.message?.content || null;
+  } catch (err) {
+    console.error('callLLM error:', err);
+    return null;
+  }
+}
+
 // Middleware to verify token
 const authenticate = async (req, res, next) => {
   try {
@@ -124,8 +169,14 @@ router.post('/send', authenticate, async (req, res) => {
 
     const fortune = fortunes[0];
 
-    // Get LLM settings (user custom or default)
-    const llmSettings = await getLLMSettings(db, req.userId);
+    // Get LLM settings from helper
+    let llmSettings = { apiEndpoint: '', apiKey: '', model: 'moonshot-v1-8k' };
+    try {
+      llmSettings = await getLLMSettings(db, req.userId);
+    } catch (e) {
+      console.error('[Chat] getLLMSettings failed:', e.message);
+    }
+    console.log('[Chat] LLM Settings - endpoint:', llmSettings?.apiEndpoint, 'key:', llmSettings?.apiKey ? 'yes' : 'no');
 
     // Save user message
     await db.execute(
@@ -134,19 +185,32 @@ router.post('/send', authenticate, async (req, res) => {
       [fortune.id, content, message_type]
     );
 
-    // Determine response mood based on fortune mood
-    let responseMood = fortune.mood_value;
+    // Try to call LLM API first
+    let aiResponse = null;
+    if (llmSettings.apiEndpoint && llmSettings.apiKey) {
+      try {
+        aiResponse = await callLLM(llmSettings, content, {
+          mood: fortune.mood_value,
+          level: fortune.relationship_level
+        });
+        console.log('[Chat] LLM response:', aiResponse);
+      } catch (err) {
+        console.error('[Chat] LLM call failed:', err);
+      }
+    }
 
-    // Generate mock AI response based on mood
-    let aiResponse;
-    if (responseMood >= 80) {
-      aiResponse = "早安！今日天气甚好，吾感应到财气旺盛！对了，昨夜吾梦见汝发大财了哈哈哈！";
-    } else if (responseMood >= 60) {
-      aiResponse = mockResponses[Math.floor(Math.random() * mockResponses.length)];
-    } else if (responseMood >= 40) {
-      aiResponse = "...尚可。汝有何事？";
-    } else {
-      aiResponse = "吾已知晓。没什么事的话，吾便先去打坐了。";
+    // Fallback to mock if LLM failed
+    const responseMood = fortune.mood_value;
+    if (!aiResponse) {
+      if (responseMood >= 80) {
+        aiResponse = "早安！今日天气甚好，吾感应到财气旺盛！";
+      } else if (responseMood >= 60) {
+        aiResponse = mockResponses[Math.floor(Math.random() * mockResponses.length)];
+      } else if (responseMood >= 40) {
+        aiResponse = "...尚可。汝有何事？";
+      } else {
+        aiResponse = "吾已知晓。没什么事的话，吾便先去打坐了。";
+      }
     }
 
     // Memory reference (40% chance at level 3+)

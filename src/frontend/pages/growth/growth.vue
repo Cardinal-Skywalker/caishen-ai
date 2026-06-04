@@ -144,10 +144,13 @@
 
 <script setup>
 import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
 
 // Navigate to shop
 const goToShop = () => {
-  window.location.hash = '#/shop'
+  router.push('/shop')
 }
 
 // Radar chart data - 6 dimensions

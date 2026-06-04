@@ -72,10 +72,16 @@
       <button class="save-btn" @click="saveSettings" :disabled="saving">
         {{ saving ? '保存中...' : '保存设置' }}
       </button>
+      <button class="test-btn" @click="testApi" :disabled="testing">
+        {{ testing ? '测试中...' : '测试连接' }}
+      </button>
       <button class="reset-btn" @click="resetSettings" :disabled="saving">恢复默认</button>
     </div>
     <div class="success-message" v-if="saveSuccess">保存成功!</div>
     <div class="error-message" v-if="error">{{ error }}</div>
+    <div class="test-result" v-if="testResult" :class="{ success: testPassed, failed: !testPassed }">
+      {{ testResult }}
+    </div>
     <div class="info-box">
       <p>提示：您只能管理自己的API设置。提示词模板需要管理员在管理后台修改。</p>
     </div>
@@ -97,9 +103,12 @@ const settings = ref({
 const saving = ref(false)
 const saveSuccess = ref(false)
 const error = ref('')
+const testing = ref(false)
+const testResult = ref('')
+const testPassed = ref(false)
 
 const goBack = () => {
-  window.location.href = '/'
+  window.history.back()
 }
 
 const loadSettings = async () => {
@@ -186,6 +195,43 @@ const resetSettings = async () => {
     error.value = '网络错误'
   } finally {
     saving.value = false
+  }
+}
+
+const testApi = async () => {
+  testing.value = true
+  testResult.value = ''
+  testPassed.value = false
+  error.value = ''
+
+  try {
+    const res = await fetch('http://localhost:3000/api/llm/test', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        provider: settings.value.provider,
+        apiEndpoint: settings.value.apiEndpoint,
+        apiKey: settings.value.apiKey,
+        model: settings.value.model,
+        temperature: settings.value.temperature,
+        maxTokens: settings.value.maxTokens
+      })
+    })
+
+    const data = await res.json()
+
+    if (data.success) {
+      testPassed.value = true
+      testResult.value = '✅ API连接验证通过！AI回复：' + (data.reply?.substring(0, 100) || '')
+    } else {
+      testPassed.value = false
+      testResult.value = '❌ 连接失败: ' + (data.error || '未知错误')
+    }
+  } catch (err) {
+    testPassed.value = false
+    testResult.value = '❌ 网络错误: ' + err.message
+  } finally {
+    testing.value = false
   }
 }
 
@@ -299,6 +345,39 @@ onMounted(() => {
   color: #666;
   font-size: 16px;
   cursor: pointer;
+}
+
+.test-btn {
+  padding: 14px 20px;
+  background: #1890ff;
+  border: none;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.test-btn:disabled {
+  opacity: 0.6;
+}
+
+.test-result {
+  padding: 15px;
+  border-radius: 8px;
+  margin: 15px 0;
+  text-align: center;
+}
+
+.test-result.success {
+  background: #f6ffed;
+  border: 1px solid #b7eb8f;
+  color: #52c41a;
+}
+
+.test-result.failed {
+  background: #fff2f0;
+  border: 1px solid #ffccc7;
+  color: #ff6b6b;
 }
 
 .success-message {

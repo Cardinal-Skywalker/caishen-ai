@@ -5,9 +5,9 @@
 
 const getLLMSettings = async (db, userId) => {
   try {
-    // Get user's custom settings first
+    // Get user's custom settings first (any settings, not just active)
     const [settings] = await db.execute(
-      'SELECT * FROM llm_settings WHERE user_id = ? AND is_active = 1',
+      'SELECT * FROM llm_settings WHERE user_id = ? LIMIT 1',
       [userId]
     );
 
@@ -24,24 +24,25 @@ const getLLMSettings = async (db, userId) => {
       };
     }
 
-    // Fall back to default settings from env
+    // Fall back to default settings (hardcoded for development)
     return {
-      provider: process.env.LLM_PROVIDER || 'custom',
-      apiEndpoint: process.env.LLM_API_ENDPOINT,
-      apiKey: process.env.LLM_API_KEY,
-      model: process.env.LLM_MODEL || 'deepseek-chat',
-      temperature: parseFloat(process.env.LLM_TEMPERATURE) || 0.7,
-      maxTokens: parseInt(process.env.LLM_MAX_TOKENS) || 500,
-      isCustom: false
+      provider: 'moonshot',
+      apiEndpoint: 'https://api.moonshot.cn/v1',
+      apiKey: 'sk-0K2KuAfuBIunCjIJhmoxRyJGtX0gLsz0xf3QGHb7nTiIJJpW',
+      model: 'moonshot-v1-8k',
+      temperature: 0.7,
+      maxTokens: 500,
+      isCustom: false,
+      isDefault: true
     };
   } catch (err) {
     console.error('getLLMSettings error:', err);
     // Return defaults on error
     return {
-      provider: 'custom',
-      apiEndpoint: process.env.LLM_API_ENDPOINT,
-      apiKey: process.env.LLM_API_KEY,
-      model: 'deepseek-chat',
+      provider: 'moonshot',
+      apiEndpoint: 'https://api.moonshot.cn/v1',
+      apiKey: 'sk-0K2KuAfuBIunCjIJhmoxRyJGtX0gLsz0xf3QGHb7nTiIJJpW',
+      model: 'moonshot-v1-8k',
       temperature: 0.7,
       maxTokens: 500,
       isCustom: false,

@@ -266,3 +266,13 @@
 - Git commit: (below)
 [2026-06-02 16:53:xx] TASK-031: Admin management page - COMPLETED - Verified: Playwright+MiniMax
 [2026-06-02 16:59:17] TASK-031: Admin management page - COMPLETED - Verified: Developer+Verifier+Fixer loop
+
+[TASK-032] Database schema - inventory and gift tables
+- Status: COMPLETED
+- Verified: Database queries - All 3 tables exist with correct schema:
+  * shop_items: added is_inventoriable, giftable, gift_message columns
+  * user_inventory: created with user_id, item_id, quantity, total_received, total_sent
+  * gift_records: created with user_id, fortune_id, item_id, quantity, message
+- Foreign keys: working (users, fortunes, shop_items CASCADE)
+- Indexes: created for user_id, item_id, fortune_id lookups
+- API verified: MySQL queries return new columns correctly

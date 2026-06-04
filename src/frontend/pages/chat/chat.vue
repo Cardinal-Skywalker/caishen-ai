@@ -108,8 +108,18 @@ const fortuneLevel = ref(5)
 // 消息列表 - 合并为单一列表，按时间戳排序
 const messages = ref([])
 
-// 加载历史消息
+// Load from localStorage or API
 const loadHistory = async () => {
+  // First try localStorage (for persistence)
+  const saved = localStorage.getItem('chat_messages')
+  if (saved) {
+    try {
+      messages.value = JSON.parse(saved)
+      return
+    } catch (e) {}
+  }
+
+  // Then try API
   try {
     const data = await api.getHistory()
     if (data.messages && data.messages.length > 0) {
@@ -123,16 +133,17 @@ const loadHistory = async () => {
       })
     }
   } catch (err) {
-    // Fallback to default messages on error
+    // Fallback to default welcome message
     messages.value = [
-      { id: 1, sender: 'fortune', text: '你好！我是财神赵公明，今天需要我帮你招财吗？', timestamp: '2024-01-01T10:00:00Z' },
-      { id: 2, sender: 'user', text: '早上好呀！', timestamp: '2024-01-01T10:00:01Z' },
-      { id: 3, sender: 'fortune', text: '根据今天的运势，你可能会有意外的收获哦！', timestamp: '2024-01-01T10:00:02Z' },
-      { id: 4, sender: 'user', text: '太好了，我要走财运了！', timestamp: '2024-01-01T10:00:03Z' }
+      { id: 1, sender: 'fortune', text: '你好！我是财神赵公明，今天需要我帮你招财吗？', timestamp: new Date().toISOString() }
     ]
   }
-  // 按时间戳排序，最新的在底部
-  messages.value.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp))
+  saveToLocalStorage()
+}
+
+// Save to localStorage
+const saveToLocalStorage = () => {
+  localStorage.setItem('chat_messages', JSON.stringify(messages.value))
 }
 
 // 输入相关
@@ -141,35 +152,24 @@ const inputText = ref('')
 const isRecording = ref(false)
 const showQuickMenu = ref(false)
 
+// 引入 router
+import { useRouter } from 'vue-router'
+
 // DOM 引用
 const messagesArea = ref(null)
 
-// BUG FIX 1: 跳转到首页 - 使用switchTab回到首页
+// 使用 Vue Router
+const router = useRouter()
+
+// BUG FIX 1: 跳转到首页 - 使用 Vue Router
 const goBack = () => {
-  // 使用 uni.switchTab 回到首页（TabBar第一个页面）
-  uni.switchTab({
-    url: '/pages/index/index',
-    fail: (err) => {
-      console.log('Switch tab failed:', err)
-      // 如果失败，尝试普通导航
-      uni.navigateTo({
-        url: '/pages/index/index'
-      })
-    }
-  })
+  // 使用 router.back() 返回上一页，或回到首页
+  router.push('/')
 }
 
-// BUG FIX 2: 打开设置 - 显示模态框
+// BUG FIX 2: 打开设置 - 跳转到设置页面
 const openSettings = () => {
-  uni.showModal({
-    title: '设置',
-    content: '暂无更多设置项，敬请期待！',
-    showCancel: false,
-    confirmText: '知道了',
-    success: (res) => {
-      console.log('Settings modal closed')
-    }
-  })
+  router.push('/settings')
 }
 
 // 切换输入模式
@@ -196,6 +196,7 @@ const sendMessage = async () => {
     timestamp: new Date().toISOString()
   }
   messages.value.push(userMsg)
+  saveToLocalStorage()
 
   const sentText = inputText.value
   inputText.value = ''
@@ -210,6 +211,7 @@ const sendMessage = async () => {
         text: data.message,
         timestamp: new Date().toISOString()
       })
+      saveToLocalStorage()
     }
   } catch (err) {
     // Fallback on error

@@ -163,3 +163,48 @@ router.post('/deactivate', authenticate, async (req, res) => {
 });
 
 module.exports = router;
+
+// Test API endpoint
+router.post('/test', async (req, res) => {
+  try {
+    const { provider, apiEndpoint, apiKey, model, temperature, maxTokens } = req.body;
+
+    // For Moonshot: if base_url provided, append /chat/completions
+    let endpoint = apiEndpoint || 'https://api.moonshot.cn/v1';
+    if (!endpoint.includes('/chat/completions')) {
+      endpoint = endpoint.endsWith('/v1') ? endpoint + '/chat/completions' : endpoint + '/v1/chat/completions';
+    }
+
+    const key = apiKey || process.env.LLM_API_KEY || 'sk-EZ1TXSxWzJj59Y2ING7fSDRZs0e5NgxNQR8he4VH5dKm01Cr';
+    const modelName = model || 'moonshot-v1-8k';
+
+    console.log('Testing LLM:', { endpoint, modelName });
+
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + key
+      },
+      body: JSON.stringify({
+        model: modelName,
+        messages: [{ role: 'user', content: '你好，请用一句话回复测试是否成功。' }],
+        temperature: temperature || 0.7,
+        max_tokens: maxTokens || 500
+      })
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      return res.json({ success: false, error: 'API请求失败: ' + response.status + ' - ' + errorText });
+    }
+
+    const data = await response.json();
+    const reply = data.choices?.[0]?.message?.content || '无回复';
+
+    res.json({ success: true, reply: reply });
+  } catch (err) {
+    console.error('LLM test error:', err);
+    res.json({ success: false, error: err.message });
+  }
+});

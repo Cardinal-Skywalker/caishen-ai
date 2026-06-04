@@ -47,7 +47,10 @@
       "Bash(node -e \"const d=require\\('./task_list.json'\\); console.log\\('Valid! Tasks:',d.tasks.length,'Total:',d.metadata.total\\)\")",
       "Bash(node -e \"const d=require\\('./task_list.json'\\); console.log\\('Valid! Tasks:',d.tasks.length,'Total:',d.metadata.total,'Pending:',d.metadata.pending\\)\")",
       "Bash(node -e \"const d=require\\('./task_list.json'\\); console.log\\('Valid! Total:',d.metadata.total,'Pending:',d.metadata.pending\\)\")",
-      "Bash(node -e \"const d=require\\('./task_list.json'\\); console.log\\('Valid! Total:',d.metadata.total\\)\")"
+      "Bash(node -e \"const d=require\\('./task_list.json'\\); console.log\\('Valid! Total:',d.metadata.total\\)\")",
+      "mcp__playwright__playwright_click",
+      "mcp__playwright__playwright_evaluate",
+      "mcp__playwright__playwright_get_visible_text"
     ]
   }
 }

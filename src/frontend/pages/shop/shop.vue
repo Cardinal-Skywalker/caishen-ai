@@ -190,7 +190,7 @@ const showSuccess = () => {
 
 // Navigate back
 const goBack = () => {
-  uni.navigateBack()
+  window.history.back()
 }
 </script>
 
