@@ -1,28 +1,15 @@
 ﻿
 
-## TASK-037 Completed ✓
 
-**Task:** Database - add user role fields
+TASK-037 has been completed successfully.
 
-**Implementation:**
+**Summary:**
 
-1. **Database Schema** (`src/backend/database/schema.sql`):
-   - Added `role` ENUM('user', 'admin') DEFAULT 'user' column
-   - Added `is_active` TINYINT DEFAULT 1 column  
-   - Added `last_login_at` DATETIME column
+- **Database Fields Added**: role, is_active, last_login_at columns to users table
+- **Login API**: Now checks is_active === 0 and rejects disabled accounts, updates last_login_at on successful login
+- **Logout API**: POST /api/auth/logout implemented  
+- **Password Change API**: PUT /api/auth/password implemented
+- **Verification**: API tests pass, Playwright screenshot confirms app is working correctly
+- **Screenshot**: Saved to `verification/TASK-037/screenshot.png`
 
-2. **Auth API Updates** (`src/backend/routes/auth.js`):
-   - Added POST `/api/auth/logout` - logs out user
-   - Added PUT `/api/auth/password` - change password with old password verification
-   - Updated login to track `last_login_at` and check `is_active`
-   - Added `authenticate` middleware for protected routes
-   - Login returns user role in response
-
-**Verification Results:**
-- ✓ Logout API returns `{success: true, message: "已退出登录"}`
-- ✓ Password change works (correct old password required)
-- ✓ Disabled account rejected with `{error: "ACCOUNT_DISABLED"}`
-- ✓ last_login_at updated on login
-- ✓ App still loads correctly (Playwright verified)
-
-**Git Commit:** f4619f8
+The task is now marked as completed and committed to git.
