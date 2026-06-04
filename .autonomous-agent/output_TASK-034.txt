@@ -1,0 +1,38 @@
+﻿
+
+**TASK-034 Completed: Frontend inventory page**
+
+## Summary
+
+I've successfully implemented the Frontend inventory page with the following features:
+
+### Components Created:
+1. **Inventory page** (`src/frontend/pages/inventory/inventory.vue`)
+   - Header with back button and title "我的仓库"
+   - Total item count display (4件)
+   - 2-column grid showing owned items
+   - Quantity badges (×5, ×3, ×1, ×2)
+   - "可送礼" (giftable) badges on each item
+   - Empty state with "前往商店" button when no items
+   - Gift confirmation modal with message input
+   - Success/error toast notifications
+
+2. **Router and API updates**
+   - Added `/inventory` route
+   - Added inventory API methods to `api.js`
+   - Updated `pages.json` with inventory page config
+
+3. **Navigation update**
+   - Homepage "送礼" menu now navigates to `/inventory`
+
+### Verification:
+- **Playwright + MiniMax**: Screenshot shows:
+  - 4 items in 2-column grid
+  - All quantity badges visible
+  - "可送礼" badges visible
+  - Total count shows "4件"
+  - Back button present
+
+### Git Commit:
+- Hash: `e141d0a`
+- Message: Complete TASK-034: Frontend inventory page
