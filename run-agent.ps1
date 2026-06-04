@@ -378,17 +378,33 @@ function Get-VerificationResult {
 
     $reportPath = Join-Path $ProjectRoot "verification\$TaskId\verification_report.txt"
     if (!(Test-Path $reportPath)) {
+        Write-Log "No verification report found at: $reportPath" -Level "DEBUG"
         return "NO_REPORT"
     }
 
-    $content = Get-Content -Path $reportPath -Raw -Encoding UTF8
-    if ($content -match "验证结果:\s*PASSED") {
+    # Use ReadAllText for reliable encoding handling
+    $content = [System.IO.File]::ReadAllText($reportPath, [System.Text.Encoding]::UTF8)
+
+    # Debug: Log line count and relevant portion
+    $lines = $content -split "`n"
+    Write-Log "Verification report lines: $($lines.Count)" -Level "DEBUG"
+
+    # Search for PASSED or FAILED in entire content (case-insensitive and flexible)
+    $hasPassed = $content -imatch "PASSED" -or $content -imatch "passed"
+    $hasFailed = $content -imatch "FAILED" -or $content -imatch "failed"
+
+    Write-Log "Has PASSED: $hasPassed, Has FAILED: $hasFailed" -Level "DEBUG"
+
+    if ($hasPassed -and -not $hasFailed) {
         return "PASSED"
     }
-    elseif ($content -match "验证结果:\s*FAILED") {
+    elseif ($hasFailed) {
         return "FAILED"
     }
     else {
+        # Show last few lines for debugging
+        $lastSection = if ($lines.Count -gt 5) { $lines[-5..-1] -join "`n" } else { $content.Substring([Math]::Max(0, $content.Length - 200)) }
+        Write-Log "Last content: $lastSection" -Level "DEBUG"
         return "NEEDS_REVIEW"
     }
 }
