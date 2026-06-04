@@ -734,7 +734,7 @@
     {
       "id": "TASK-042",
       "description": "Router guard - auth protection",
-      "status": "pending",
+      "status": "completed",
       "priority": 42,
       "details": {
         "description": "Add router guards to protect routes:\n1. Global beforeEach guard\n2. Check requiresAuth meta\n3. Redirect to /login if not authenticated\n4. Allow access to public routes (/login, /register)\n\nRouter Config:\n```javascript\nimport { auth } from '@/utils/auth';\n\nconst routes = [\n  { path: '/', component: Home, meta: { requiresAuth: true } },\n  { path: '/login', component: Login, meta: { requiresAuth: false } },\n  { path: '/register', component: Register, meta: { requiresAuth: false } },\n  // ...other routes require auth by default\n];\n\nrouter.beforeEach(async (to, from, next) => {\n  const requiresAuth = to.meta.requiresAuth !== false;\n  \n  if (requiresAuth && !auth.isLoggedIn()) {\n    return next('/login');\n  }\n  \n  // Optional: re-verify token periodically\n  if (auth.isLoggedIn()) {\n    const result = await auth.verifyToken();\n    if (!result.success) {\n      auth.removeToken();\n      return next('/login');\n    }\n  }\n  \n  next();\n});\n```\n\nFiles to modify: src/frontend/router/index.js",
