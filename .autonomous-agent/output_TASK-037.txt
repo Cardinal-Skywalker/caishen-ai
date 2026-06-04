@@ -1,13 +1,17 @@
 ﻿
 
-**TASK-037 Completed!**
+**TASK-037 completed!**
 
 Summary:
-- ✅ Database schema: Added `role`, `is_active`, `last_login_at` columns to users table
-- ✅ API `/api/auth/logout`: Returns `{ success: true, message: '已退出登录' }`
-- ✅ API `/api/auth/password`: PUT endpoint with bcrypt password verification
-- ✅ Login: Checks `is_active` and tracks `last_login_at`
-- ✅ Admin login: Role-based access control
-- ✅ Verification: Screenshot + verification report exists (PASSED)
-- ✅ task_list.json: Status updated to `completed`
-- ✅ Git: Committed (0484ba6)
+- **Status:** Already verified with Playwright screenshot and verification report PASSED
+- **Features implemented:**
+  - Users table: role, is_active, last_login_at columns
+  - POST /api/auth/logout - works
+  - PUT /api/auth/password - works  
+  - POST /api/admin/login - works
+  - Login checks is_active = 0 accounts are rejected
+  - Login updates last_login_at
+- **Verification:** ✓ Screenshot exists, verification report PASSED
+- **Git commit:** a6e0d43
+
+The task_list.json has been updated to "completed" and changes have been committed. Working tree is now clean.
