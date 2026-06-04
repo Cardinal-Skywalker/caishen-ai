@@ -81,63 +81,6 @@ router.get('/', authenticate, async (req, res) => {
   }
 });
 
-// GET /api/inventory/:itemId - Single item detail
-router.get('/:itemId', authenticate, async (req, res) => {
-  try {
-    const db = global.db;
-    const { itemId } = req.params;
-
-    const fortune = await getFortuneByUserId(db, req.userId);
-    if (!fortune) {
-      return res.status(404).json({ success: false, error: 'NOT_FOUND', message: '财神不存在' });
-    }
-
-    const [inventory] = await db.execute(
-      `SELECT
-        ui.id as inventoryId,
-        ui.item_id as itemId,
-        ui.quantity,
-        ui.total_received,
-        ui.total_sent,
-        s.name as itemName,
-        s.icon_url as itemImage,
-        s.description,
-        s.giftable,
-        s.gift_message,
-        s.effect_mood,
-        s.effect_energy,
-        s.category
-       FROM user_inventory ui
-       JOIN shop_items s ON ui.item_id = s.id
-       WHERE ui.user_id = ? AND ui.item_id = ?`,
-      [req.userId, itemId]
-    );
-
-    if (inventory.length === 0) {
-      return res.status(404).json({ success: false, error: 'ITEM_NOT_FOUND', message: '物品不存在' });
-    }
-
-    const item = inventory[0];
-    res.json({
-      success: true,
-      item: {
-        itemId: item.itemId,
-        itemName: item.itemName,
-        itemImage: item.itemImage,
-        quantity: item.quantity,
-        giftMessage: item.gift_message,
-        isGiftable: !!item.giftable,
-        effectMood: item.effect_mood,
-        effectEnergy: item.effect_energy,
-        category: item.category
-      }
-    });
-  } catch (err) {
-    console.error('Inventory detail error:', err);
-    res.status(500).json({ success: false, error: 'SERVER_ERROR', message: '获取物品详情失败' });
-  }
-});
-
 // GET /api/inventory/giftable - List items available for gifting
 router.get('/giftable', authenticate, async (req, res) => {
   try {
@@ -221,6 +164,63 @@ router.get('/gift-history', authenticate, async (req, res) => {
   } catch (err) {
     console.error('Gift history error:', err);
     res.status(500).json({ success: false, error: 'SERVER_ERROR', message: '获取送礼记录失败' });
+  }
+});
+
+// GET /api/inventory/:itemId - Single item detail
+router.get('/:itemId', authenticate, async (req, res) => {
+  try {
+    const db = global.db;
+    const { itemId } = req.params;
+
+    const fortune = await getFortuneByUserId(db, req.userId);
+    if (!fortune) {
+      return res.status(404).json({ success: false, error: 'NOT_FOUND', message: '财神不存在' });
+    }
+
+    const [inventory] = await db.execute(
+      `SELECT
+        ui.id as inventoryId,
+        ui.item_id as itemId,
+        ui.quantity,
+        ui.total_received,
+        ui.total_sent,
+        s.name as itemName,
+        s.icon_url as itemImage,
+        s.description,
+        s.giftable,
+        s.gift_message,
+        s.effect_mood,
+        s.effect_energy,
+        s.category
+       FROM user_inventory ui
+       JOIN shop_items s ON ui.item_id = s.id
+       WHERE ui.user_id = ? AND ui.item_id = ?`,
+      [req.userId, itemId]
+    );
+
+    if (inventory.length === 0) {
+      return res.status(404).json({ success: false, error: 'ITEM_NOT_FOUND', message: '物品不存在' });
+    }
+
+    const item = inventory[0];
+    res.json({
+      success: true,
+      item: {
+        itemId: item.itemId,
+        itemName: item.itemName,
+        itemImage: item.itemImage,
+        quantity: item.quantity,
+        giftMessage: item.gift_message,
+        isGiftable: !!item.giftable,
+        effectMood: item.effect_mood,
+        effectEnergy: item.effect_energy,
+        category: item.category
+      }
+    });
+  } catch (err) {
+    console.error('Inventory detail error:', err);
+    res.status(500).json({ success: false, error: 'SERVER_ERROR', message: '获取物品详情失败' });
   }
 });
 
