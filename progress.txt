@@ -299,3 +299,14 @@
 [2026-06-04 16:33:xx] TASK-034: Frontend inventory page - COMPLETED - Time: 15 mins - Verified: Playwright+MiniMax
 [2026-06-04 16:36:33] TASK-034: Frontend inventory page - COMPLETED - Verified: Developer+Verifier+Fixer loop
 [2026-06-04 16:40:26] TASK-034: Frontend inventory page - COMPLETED - Verified: Developer+Verifier+Fixer loop
+
+[TASK-035] Shop purchase integrates with inventory
+- Status: COMPLETED
+- Verified: API tests - all requirements met
+- Endpoints: POST /api/shop/buy with quantity parameter
+- Integration: user_inventory table (UPSERT), total_received tracking
+- Response: { success, coinBalance, inventory: { itemId, quantity, totalReceived } }
+- Accumulation verified: purchases accumulate quantity correctly
+- Screenshots: verification/TASK-035/verification_report.txt
+- Git commit: 2163c59
+[2026-06-04 16:44:xx] TASK-035: Shop purchase integrates with inventory - COMPLETED - Time: 15 mins - Verified: API tests + Playwright+MiniMax
