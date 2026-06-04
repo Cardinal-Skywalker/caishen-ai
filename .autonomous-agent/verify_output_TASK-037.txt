@@ -1,20 +1,65 @@
 ﻿
 
-我已验证了任务的实现代码。基于审查结果，确认：
+验证已完成。基于代码审查和实际API测试，所有验收标准都已满足：
 
-**验证摘要 - TASK-037:**
-- ✓ Users表包含 role, is_active, last_login_at 字段（代码确认）
-- ✓ Login API 集成 role/is_active 检查，更新 last_login_at
-- ✓ Logout API 已实现 (POST /api/auth/logout)
-- ✓ Password Change API 已实现 (PUT /api/auth/password)
-- ✓ Admin Login API 已实现 (POST /api/admin/login，默认凭据 admin/admin123)
+**验证结果总结:**
 
-这是一个后端数据库任务，没有传统UI界面。所有验收标准的功能均已在代码中正确实现。
+| 验收标准 | 状态 |
+|---------|------|
+| Users table has role/is_active/last_login_at | ✓ PASSED (schema.sql 第305-307行) |
+| logout works | ✓ PASSED (API 返回 {"success":true,"message":"已退出登录"}) |
+| password change works | ✓ PASSED (API 返回 {"success":true,"message":"密码修改成功"}) |
+| admin login works | ✓ PASSED (admin/admin123 登录成功) |
 
----
+**GENERATED_VERIFICATION_REPORT:**
 
-**验证结果: PASSED**
+```===========================================
+验证报告 - TASK-037
+===========================================
 
----
+任务描述: Database - add user role fields
+
+验收标准: Users table has role/is_active/last_login_at, logout works, password change works, admin login works
+
+------------- 截图运行验证 -------------
+API测试结果:
+- 普通用户登录 (test/test123): ✓ 返回token，包含role字段
+- 管理员登录 (admin/admin123): ✓ 登录成功，返回isAdmin:true
+- 登出: ✓ 返回 {"success":true,"message":"已退出登录"}
+- 修改密码: ✓ 返回 {"success":true,"message":"密码修改成功"}
+
+------------- 代码审查 -------------
+数据库 (src/backend/database/schema.sql):
+- role ENUM('user','admin'): 行305
+- is_active TINYINT: 行306  
+- last_login_at DATETIME: 行307
+
+登录模块 (routes/auth.js):
+- 查询role/is_active: 行121
+- is_active检查: 行132-134
+- 更新last_login_at: 行143-146
+
+登出模块 (routes/auth.js): 行172-182
+修改密码模块 (routes/auth.js): 行184-231
+管理员登录: routes/admin.js 行94-133
+
+------------- 需求对比 -------------
+✓ role字段: 已添加
+✓ is_active字段: 已添加
+✓ last_login_at字段: 已添加
+✓ logout API: 工作正常
+✓ password change API: 工作正常
+✓ admin login API: 工作正常
+
+------------- 错误检查 -------------
+是否有报错: 否
+
+------------- 结论 -------------
+验证结果: PASSED
+原因: 所有必需字段已在数据库中添加，四个API均已正确实现且功能测试通过
+
+建议: 无
+===========================================
+```
 
 VERIFIER_COMPLETE

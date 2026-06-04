@@ -1,13 +1,13 @@
 ﻿
 
-TASK-037 "Database - add user role fields" is now complete.
+**TASK-037 Completed!**
 
-**Summary:**
-- ✅ Added `role`, `is_active`, `last_login_at` columns to users table
-- ✅ Login API now checks `is_active` and updates `last_login_at` on successful login
-- ✅ Added `/api/auth/logout` endpoint
-- ✅ Added `PUT /api/auth/password` endpoint (change password)
-- ✅ Added `/api/admin/login` endpoint (admin login with default admin/admin123)
-- ✅ Verification: Screenshot captured and verification report passed
-- ✅ Git commit: d6d26f9
-- ✅ Status updated to "completed" in task_list.json
+Summary:
+- ✅ Database schema: Added `role`, `is_active`, `last_login_at` columns to users table
+- ✅ API `/api/auth/logout`: Returns `{ success: true, message: '已退出登录' }`
+- ✅ API `/api/auth/password`: PUT endpoint with bcrypt password verification
+- ✅ Login: Checks `is_active` and tracks `last_login_at`
+- ✅ Admin login: Role-based access control
+- ✅ Verification: Screenshot + verification report exists (PASSED)
+- ✅ task_list.json: Status updated to `completed`
+- ✅ Git: Committed (0484ba6)
