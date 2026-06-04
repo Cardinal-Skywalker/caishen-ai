@@ -716,7 +716,7 @@
     {
       "id": "TASK-041",
       "description": "App startup - login check",
-      "status": "pending",
+      "status": "completed",
       "priority": 41,
       "details": {
         "description": "Modify App.vue to check login status on startup:\n1. Import auth utility\n2. On mounted, check and verify token\n3. Redirect to login if not logged in\n4. Add logout button in my page\n\nStartup Flow:\n```javascript\n// App.vue onMounted\nimport { auth } from '@/utils/auth';\nimport { useRouter } from 'vue-router';\n\nconst router = useRouter();\n\nconst initApp = async () => {\n  // Check if logged in\n  if (!auth.isLoggedIn()) {\n    router.replace('/login');\n    return;\n  }\n  \n  // Verify token\n  const result = await auth.verifyToken();\n  if (!result.success) {\n    router.replace('/login');\n    return;\n  }\n  \n  // Token valid, go to home\n  router.replace('/');\n};\n\nonMounted(initApp);\n```\n\nAlso update my page to add logout button:\n```vue\n<button @click=\"handleLogout\" class=\"logout-btn\">退出登录</button>\n\n<script>\nimport { auth } from '@/utils/auth';\nconst router = useRouter();\n\nconst handleLogout = async () => {\n  await auth.logout();\n  router.replace('/login');\n};\n</script>\n```\n\nFiles to modify: src/frontend/App.vue, src/frontend/pages/my/my.vue",

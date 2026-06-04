@@ -1,4 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { isLoggedIn, getToken } from '../utils/auth'
+
+// Public routes that don't require auth
+const publicRoutes = ['/login', '/register', '/admin_login']
 
 const routes = [
   {
@@ -71,6 +75,24 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(),
   routes
+})
+
+// Simple navigation guard - only check localStorage exists
+// API verification happens in background when making API calls
+router.beforeEach((to, from, next) => {
+  // Allow access to public routes
+  if (publicRoutes.includes(to.path)) {
+    next()
+    return
+  }
+
+  // Check if token exists locally
+  if (!getToken()) {
+    next('/login')
+    return
+  }
+
+  next()
 })
 
 export default router
