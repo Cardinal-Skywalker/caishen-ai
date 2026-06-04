@@ -600,6 +600,71 @@ Begin now with Step 1.
 [2026-06-02 16:41:08] TASK-030: LLM API settings backend - COMPLETED - Verified: Developer+Verifier+Fixer loop
 [2026-06-02 16:44:40] TASK-030: LLM API settings backend - COMPLETED - Verified: Developer+Verifier+Fixer loop
 
+[TASK-031] Admin management page
+- Status: COMPLETED
+- Verified: Playwright+MiniMax - Admin login page renders correctly, settings page shows provider/API endpoint/key/model fields
+- Screenshots: verification/TASK-031/screenshot-admin-login.png, screenshot-admin.png, screenshot-settings.png
+- Backend: /api/admin/login, /api/admin/stats, /api/admin/prompt-template work correctly
+- User settings: /api/llm allows users to manage own API (provider, endpoint, key, model)
+- Admin: Can edit global prompt_template, view system stats
+- Git commit: (below)
+[2026-06-02 16:53:xx] TASK-031: Admin management page - COMPLETED - Verified: Playwright+MiniMax
+[2026-06-02 16:59:17] TASK-031: Admin management page - COMPLETED - Verified: Developer+Verifier+Fixer loop
+
+[TASK-032] Database schema - inventory and gift tables
+- Status: COMPLETED
+- Verified: Database queries - All 3 tables exist with correct schema:
+  * shop_items: added is_inventoriable, giftable, gift_message columns
+  * user_inventory: created with user_id, item_id, quantity, total_received, total_sent
+  * gift_records: created with user_id, fortune_id, item_id, quantity, message
+- Foreign keys: working (users, fortunes, shop_items CASCADE)
+- Indexes: created for user_id, item_id, fortune_id lookups
+- API verified: MySQL queries return new columns correctly
+[2026-06-04 15:51:08] TASK-032: Database schema - inventory and gift tables - COMPLETED - Verified: Developer+Verifier+Fixer loop
+[2026-06-04 15:58:32] TASK-033: Backend inventory API - CRUD operations - COMPLETED - Verified: Developer+Verifier+Fixer loop
+[2026-06-04 16:01:58] TASK-033: Backend inventory API - CRUD operations - COMPLETED - Verified: Developer+Verifier+Fixer loop
+[2026-06-04 16:07:22] TASK-033: Backend inventory API - CRUD operations - COMPLETED - Verified: Developer+Verifier+Fixer loop
+[2026-06-04 16:10:56] TASK-033: Backend inventory API - CRUD operations - COMPLETED - Verified: Developer+Verifier+Fixer loop
+
+[2026-06-04 16:20:xx] TASK-033: Backend inventory API - CRUD operations
+- Status: COMPLETED
+- Verified: API tests - all 5 endpoints work correctly
+- Endpoints: GET /inventory, GET /inventory/giftable, GET /inventory/:id, POST /inventory/gift, GET /inventory/gift-history
+- Business logic: Gift reduces inventory, creates gift_record, adds intimacy (+10) and mood (+15) bonuses
+- Git commit: (below)
+[2026-06-04 16:20:11] TASK-033: Backend inventory API - CRUD operations - COMPLETED - Verified: Developer+Verifier+Fixer loop
+[2026-06-04 16:23:07] TASK-033: Backend inventory API - CRUD operations - COMPLETED - Verified: Developer+Verifier+Fixer loop
+
+[TASK-034] Frontend inventory page
+- Status: COMPLETED
+- Verified: Playwright screenshot + MiniMax - 4 items displayed in 2-column grid with quantity badges and 可送礼 labels
+- Screenshots: verification/TASK-034/screenshot.png
+- Git commit: e141d0a
+[2026-06-04 16:33:xx] TASK-034: Frontend inventory page - COMPLETED - Time: 15 mins - Verified: Playwright+MiniMax
+[2026-06-04 16:36:33] TASK-034: Frontend inventory page - COMPLETED - Verified: Developer+Verifier+Fixer loop
+[2026-06-04 16:40:26] TASK-034: Frontend inventory page - COMPLETED - Verified: Developer+Verifier+Fixer loop
+
+[TASK-035] Shop purchase integrates with inventory
+- Status: COMPLETED
+- Verified: API tests - all requirements met
+- Endpoints: POST /api/shop/buy with quantity parameter
+- Integration: user_inventory table (UPSERT), total_received tracking
+- Response: { success, coinBalance, inventory: { itemId, quantity, totalReceived } }
+- Accumulation verified: purchases accumulate quantity correctly
+- Screenshots: verification/TASK-035/verification_report.txt
+- Git commit: 2163c59
+[2026-06-04 16:44:xx] TASK-035: Shop purchase integrates with inventory - COMPLETED - Time: 15 mins - Verified: API tests + Playwright+MiniMax
+[2026-06-04 16:49:00] TASK-035: Shop purchase integrates with inventory - COMPLETED - Verified: Developer+Verifier+Fixer loop
+
+[TASK-036] Inventory E2E testing
+- Status: COMPLETED
+- Verified: API tests all passed
+- Endpoints: GET /api/inventory, POST /api/shop/buy, POST /api/inventory/gift
+- Shop → Inventory flow: purchases accumulate correctly
+- Gift flow: reduces quantity, grants intimacy+10 mood+15
+- Final inventory: Basic Offering×6, Delicate Snacks×3, Peach×1, Joy Fruit×2
+[2026-06-04 16:58:44] TASK-036: Inventory E2E testing - COMPLETED - Verified: Developer+Verifier+Fixer loop
+
 
 ## REMINDER
 - Complete exactly ONE task
