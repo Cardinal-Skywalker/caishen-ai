@@ -607,7 +607,7 @@
     {
       "id": "TASK-035",
       "description": "Shop purchase integrates with inventory",
-      "status": "pending",
+      "status": "completed",
       "priority": 35,
       "details": {
         "description": "Update shop purchase logic to add items to inventory:\n1. Modify POST /api/shop/buy to increase user_inventory.quantity\n2. Add total_received count tracking\n3. Return updated inventory in response\n\nUpdated API Interface:\n```javascript\n// POST /api/shop/buy\n// Auth: Bearer <token>\n// Body: { itemId: 1, quantity: 1 }\n// Response: { \n//   success: true, \n//   coinBalance: 530, \n//   inventory: { itemId: 1, quantity: 6, totalReceived: 11 } \n// }\n```\n\nBusiness Logic Flow:\n1. Check coin balance >= item price * quantity\n2. Deduct coins from fortunes.coin_balance\n3. UPSERT user_inventory (quantity + quantity)\n4. Update total_received count\n5. Return new balance and inventory\n\nFiles to modify: src/backend/routes/shop.js",
@@ -646,8 +646,8 @@
     "version": "1.0",
     "tech_stack": "Vue3 + Vite | Node.js | MySQL",
     "total": 36,
-    "pending": 4,
-    "completed": 32,
+    "pending": 3,
+    "completed": 33,
     "blocked": 0
   }
 }
