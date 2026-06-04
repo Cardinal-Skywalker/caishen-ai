@@ -680,7 +680,7 @@
     {
       "id": "TASK-039",
       "description": "Frontend login page",
-      "status": "pending",
+      "status": "completed",
       "priority": 39,
       "details": {
         "description": "Create login page:\n1. Page route: /login\n2. Username input with validation\n3. Password input (masked)\n4. Login button\n5. Link to register page\n6. Error message display\n\nPage Structure:\n```vue\n<template>\n  <div class=\"login-page\">\n    <h1>财神AI玩偶</h1>\n    <span class=\"logo\">🧧</span>\n    \n    <div class=\"form-group\">\n      <input \n        v-model=\"form.username\" \n        placeholder=\"用户名\" \n        :class=\"{ error: errors.username }\"\n      />\n      <span v-if=\"errors.username\" class=\"error-msg\">{{ errors.username }}</span>\n    </div>\n    \n    <div class=\"form-group\">\n      <input \n        v-model=\"form.password\" \n        type=\"password\"\n        placeholder=\"密码\"\n        :class=\"{ error: errors.password }\"\n      />\n      <span v-if=\"errors.password\" class=\"error-msg\">{{ errors.password }}</span>\n    </div>\n    \n    <button @click=\"handleLogin\" :disabled=\"loading\">\n      {{ loading ? '登录中...' : '登录' }}\n    </button>\n    \n    <p class=\"links\">\n      <span>还没有账号？</span>\n      <span class=\"link\" @click=\"goRegister\">立即注册</span>\n    </p>\n  </div>\n</template>\n```\n\nValidation Rules:\n- Username: required, min 4 chars\n- Password: required, min 6 chars\n\nFiles to create: src/frontend/pages/login/login.vue\nFiles to modify: src/frontend/router/index.js",
