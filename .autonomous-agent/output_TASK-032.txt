@@ -1,0 +1,31 @@
+﻿
+
+## TASK-032 Complete! ✓
+
+**Database schema - inventory and gift tables** has been successfully completed.
+
+### What was implemented:
+1. **Modified `shop_items` table** - Added 3 new columns:
+   - `is_inventoriable` (TINYINT) - Whether item can be stored in inventory
+   - `giftable` (TINYINT) - Whether item can be gifted
+   - `gift_message` (VARCHAR 100) - Default gift message
+
+2. **Created `user_inventory` table** - Tracks user's owned items:
+   - `user_id`, `item_id`, `quantity`, `total_received`, `total_sent`
+   - Unique constraint on (user_id, item_id)
+   - Foreign keys with CASCADE delete
+
+3. **Created `gift_records` table** - Tracks gifts sent to fortune:
+   - `user_id`, `fortune_id`, `item_id`, `quantity`, `message`
+   - Foreign keys to users, fortunes, shop_items
+
+4. **Indexes created** for fast queries on user_id, item_id, fortune_id
+
+### Verification:
+- Database tables verified with `DESCRIBE` statements
+- shop_items sample data shows inventoriable=1, giftable=1 for food/item/costume items
+- Background/fortune items set to inventoriable=0, giftable=0 (non-inventoriable items)
+
+### Git Commit:
+- Hash: `2e1c488`
+- Status: Working tree clean, all changes committed

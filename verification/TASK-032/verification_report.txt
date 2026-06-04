@@ -1,0 +1,58 @@
+===========================================
+验证报告 - TASK-032
+===========================================
+
+任务描述: Database schema - inventory and gift tables
+
+验收标准: All 3 tables exist with correct schema, foreign keys working
+
+------------- Schema 分析 -------------
+从 schema.sql 分析，共3处变更：
+
+1. shop_items 表修改 (第252-255行):
+   - + is_inventoriable TINYINT DEFAULT 1 COMMENT '是否可入库(0否/1是)'
+   - + giftable TINYINT DEFAULT 1 COMMENT '是否可以送礼(0否/1是)'
+   - + gift_message VARCHAR(100) DEFAULT NULL COMMENT '送礼时的默认祝福语'
+
+2. user_inventory 表新建 (第260-272行):
+   - id (PK)
+   - user_id (FK -> users.id, CASCADE)
+   - item_id (FK -> shop_items.id, CASCADE)
+   - quantity, total_received, total_sent
+   - created_at, updated_at
+   - UNIQUE KEY uk_user_item (user_id, item_id)
+
+3. gift_records 表新建 (第277-288行):
+   - id (PK)
+   - user_id (FK -> users.id, CASCADE)
+   - fortune_id (FK -> fortunes.id, CASCADE)
+   - item_id (FK -> shop_items.id, CASCADE)
+   - quantity, message, created_at
+
+4. 索引创建:
+   - idx_user_inventory_user, idx_user_inventory_item
+   - idx_gift_records_user, idx_gift_records_fortune, idx_gift_records_created
+
+------------- 需求对比 -------------
+原需求: All 3 tables exist with correct schema, foreign keys working
+
+逐项检查:
+- [shop_items修改]: ✓ 满足 - is_inventoriable, giftable, gift_message 字段存在
+- [user_inventory表]: ✓ 满足 - 表存在，有正确字段和外键CASCADE
+- [gift_records表]: ✓ 满足 - 表存在，有正确字段和外键CASCADE
+- [外键关系]: ✓ 满足 - 所有外键正确配置
+- [索引]: ✓ 满足 - 已创建查询优化索引
+
+------------- 代码审查 -------------
+是否有SQL语法错误: 否
+是否有逻辑错误: 否
+Git状态: 已提交 (hash: 2e1c488)
+
+------------- 结论 -------------
+验证结果: PASSED
+原因: 所有3个表均已正确创建，schema符合要求，外键配置正确，索引已添加
+
+建议: 无
+===========================================
+生成时间: 2026-06-04
+===========================================
