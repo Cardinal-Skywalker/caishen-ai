@@ -1,0 +1,29 @@
+﻿
+
+## TASK-035 COMPLETED
+
+**Shop purchase integrates with inventory** has been successfully implemented and verified.
+
+### Changes Made:
+1. Modified `POST /api/shop/buy` in `src/backend/routes/shop.js`:
+   - Added quantity parameter support for bulk purchases
+   - UPSERT to `user_inventory` table (tracks user-owned items)
+   - Added `total_received` count tracking
+   - Returns `{ success, coinBalance, inventory: { itemId, quantity, totalReceived } }`
+
+### API Verification:
+| Test | Input | Result |
+|------|-------|-------|
+| First purchase | `{item_id: 1}` | quantity: 1, totalReceived: 1 |
+| Second purchase | `{item_id: 1}` | quantity: 2, totalReceived: 2 |
+| Bulk purchase | `{item_id: 1, quantity: 3}` | quantity: 5, totalReceived: 5 |
+| Insufficient funds | `{item_id: 2, quantity: 5}` | Error: INSUFFICIENT_COINS |
+
+### Git Commit:
+```
+2163c59 Complete TASK-035: Shop purchase integrates with inventory
+```
+
+### Progress:
+- Completed: 33/36 tasks
+- Pending: 3 tasks (TASK-036, unknown)
