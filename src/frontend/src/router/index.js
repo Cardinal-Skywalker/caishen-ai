@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { isLoggedIn, getToken } from '../utils/auth'
+import { isLoggedIn, getToken, verifyToken, removeToken } from '../utils/auth'
 
 // Public routes that don't require auth
 const publicRoutes = ['/login', '/register', '/admin_login']
@@ -8,67 +8,80 @@ const routes = [
   {
     path: '/login',
     name: 'login',
-    component: () => import('../../pages/login/login.vue')
+    component: () => import('../../pages/login/login.vue'),
+    meta: { requiresAuth: false }
   },
   {
     path: '/register',
     name: 'register',
-    component: () => import('../../pages/register/register.vue')
+    component: () => import('../../pages/register/register.vue'),
+    meta: { requiresAuth: false }
   },
   {
     path: '/',
     name: 'home',
-    component: () => import('../../pages/index/index.vue')
+    component: () => import('../../pages/index/index.vue'),
+    meta: { requiresAuth: true }
   },
   {
     path: '/diary',
     name: 'diary',
-    component: () => import('../../pages/diary/diary.vue')
+    component: () => import('../../pages/diary/diary.vue'),
+    meta: { requiresAuth: true }
   },
   {
     path: '/growth',
     name: 'growth',
-    component: () => import('../../pages/growth/growth.vue')
+    component: () => import('../../pages/growth/growth.vue'),
+    meta: { requiresAuth: true }
   },
   {
     path: '/my',
     name: 'my',
-    component: () => import('../../pages/my/my.vue')
+    component: () => import('../../pages/my/my.vue'),
+    meta: { requiresAuth: true }
   },
   {
     path: '/chat',
     name: 'chat',
-    component: () => import('../../pages/chat/chat.vue')
+    component: () => import('../../pages/chat/chat.vue'),
+    meta: { requiresAuth: true }
   },
   {
     path: '/diary-detail',
     name: 'diary-detail',
-    component: () => import('../../pages/diary-detail/diary-detail.vue')
+    component: () => import('../../pages/diary-detail/diary-detail.vue'),
+    meta: { requiresAuth: true }
   },
   {
     path: '/shop',
     name: 'shop',
-    component: () => import('../../pages/shop/shop.vue')
+    component: () => import('../../pages/shop/shop.vue'),
+    meta: { requiresAuth: true }
   },
   {
     path: '/admin_login',
     name: 'admin-login',
-    component: () => import('../../pages/admin_login/admin-login.vue')
+    component: () => import('../../pages/admin_login/admin-login.vue'),
+    meta: { requiresAuth: false }
   },
   {
     path: '/admin',
     name: 'admin',
-    component: () => import('../../pages/admin/admin.vue')
+    component: () => import('../../pages/admin/admin.vue'),
+    meta: { requiresAuth: true }
   },
   {
     path: '/settings',
     name: 'settings',
-    component: () => import('../../pages/settings/settings.vue')
+    component: () => import('../../pages/settings/settings.vue'),
+    meta: { requiresAuth: true }
   },
   {
     path: '/inventory',
     name: 'inventory',
-    component: () => import('../../pages/inventory/inventory.vue')
+    component: () => import('../../pages/inventory/inventory.vue'),
+    meta: { requiresAuth: true }
   }
 ]
 
@@ -77,19 +90,42 @@ const router = createRouter({
   routes
 })
 
-// Simple navigation guard - only check localStorage exists
-// API verification happens in background when making API calls
-router.beforeEach((to, from, next) => {
+// Flag to track if token has been verified this session
+let tokenVerified = false
+
+// Navigation guard with auth protection
+router.beforeEach(async (to, from, next) => {
+  // Check if route requires auth (default to true if not specified)
+  const requiresAuth = to.meta.requiresAuth !== false
+
   // Allow access to public routes
   if (publicRoutes.includes(to.path)) {
     next()
     return
   }
 
-  // Check if token exists locally
-  if (!getToken()) {
+  // If route requires auth but user is not logged in locally
+  if (requiresAuth && !isLoggedIn()) {
     next('/login')
     return
+  }
+
+  // If user is logged in but token not verified this session
+  if (isLoggedIn() && !tokenVerified) {
+    try {
+      const result = await verifyToken()
+      if (!result.success) {
+        // Token verification failed, remove token and redirect to login
+        removeToken()
+        next('/login')
+        return
+      }
+      tokenVerified = true
+    } catch (error) {
+      // Verification error, allow access but mark as verified to prevent infinite loop
+      console.warn('Token verification error:', error)
+      tokenVerified = true
+    }
   }
 
   next()
