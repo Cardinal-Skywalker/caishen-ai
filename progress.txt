@@ -321,3 +321,12 @@
 - Final inventory: Basic Offering×6, Delicate Snacks×3, Peach×1, Joy Fruit×2
 [2026-06-04 16:58:44] TASK-036: Inventory E2E testing - COMPLETED - Verified: Developer+Verifier+Fixer loop
 [2026-06-04 17:21:27] TASK-031: Admin management page - COMPLETED - Verified: Developer+Verifier+Fixer loop
+
+[TASK-037] Database - add user role fields
+- Status: COMPLETED
+- Verified: API tests - all endpoints work correctly
+- Database: Added role, is_active, last_login_at columns to users table
+- Endpoints: POST /api/auth/logout, PUT /api/auth/password tested
+- Login: Now tracks last_login_at and checks is_active on login
+- API tests: logout returns success, password change works, disabled account rejected
+- Screenshots: verification/TASK-037/screenshot.png (app still working)

@@ -232,19 +232,21 @@ CREATE INDEX idx_character_drifts_fortune ON character_drifts(fortune_id);
 CREATE INDEX idx_character_drifts_created ON character_drifts(created_at);
 
 -- ----------------------------
--- 插入初始商店数据
+-- 插入初始商店数据 (带中文名和图标)
+-- 先清空旧数据再插入
+DELETE FROM shop_items;
 -- ----------------------------
-INSERT INTO shop_items (name, description, category, price, effect_mood, effect_energy, is_inventoriable, giftable) VALUES
-('Basic Offering', 'Basic offering, increases mood slightly', 'food', 10, 5, 0, 1, 1),
-('Delicate Snacks', 'Delicious treats, increases mood', 'food', 30, 15, 0, 1, 1),
-('Peach of Immortality', 'Peaches greatly increase mood', 'food', 80, 30, 0, 1, 1),
-('Joy Fruit', 'Item that makes Caishen happy', 'item', 100, 30, 0, 1, 1),
-('Soul Restoring Pill', 'Pill that restores mood', 'item', 200, 50, 0, 1, 1),
-('Treasure Bowl', 'Basic decoration', 'costume', 200, 0, 0, 1, 1),
-('Gold Ingot', 'Medium decoration', 'costume', 500, 0, 0, 1, 1),
-('Wealth Attracting Ornament', 'High-end decoration', 'costume', 1000, 0, 0, 1, 1),
-('Heaven Court Background', 'Heaven court scene', 'background', 500, 0, 0, 0, 0),
-('Dragon Palace Background', 'East Sea Dragon Palace scene', 'background', 800, 0, 0, 0, 0);
+INSERT INTO shop_items (name, description, category, price, effect_mood, effect_energy, is_inventoriable, giftable, icon_url) VALUES
+('仙桃', '基础供奉，略增加心情', 'food', 10, 5, 0, 1, 1, '🍑'),
+('精致点心', '美味茶点，心情大增', 'food', 30, 15, 0, 1, 1, '🍪'),
+('蟠桃', '仙品蟠桃，大幅增加心情', 'food', 80, 30, 0, 1, 1, '🍮'),
+('金丹', '增加福运的仙丹', 'item', 100, 30, 0, 1, 1, '💊'),
+('聚宝盆', '聚集财富的宝盆', 'item', 200, 50, 0, 1, 1, '🏺'),
+('金元宝', '闪耀的金元宝', 'costume', 200, 0, 0, 1, 1, '💰'),
+('玉如意', '珍贵玉如意', 'costume', 500, 0, 0, 1, 1, '🏮'),
+('招财进宝', '高端装饰', 'costume', 1000, 0, 0, 1, 1, '🎊'),
+('天宫背景', '天宫场景', 'background', 500, 0, 0, 0, 0, '🏛️'),
+('龙宫背景', '东海龙宫场景', 'background', 800, 0, 0, 0, 0, '🐉');
 
 -- ----------------------------
 -- 15. ALTER shop_items - add inventory/gift columns
@@ -295,3 +297,11 @@ CREATE INDEX idx_user_inventory_item ON user_inventory(item_id);
 CREATE INDEX idx_gift_records_user ON gift_records(user_id);
 CREATE INDEX idx_gift_records_fortune ON gift_records(fortune_id);
 CREATE INDEX idx_gift_records_created ON gift_records(created_at);
+
+-- ----------------------------
+-- 18. ALTER users - add role fields
+-- ----------------------------
+ALTER TABLE users
+ADD COLUMN role ENUM('user', 'admin') DEFAULT 'user' COMMENT '用户角色(user普通用户/admin管理员)',
+ADD COLUMN is_active TINYINT DEFAULT 1 COMMENT '账号是否启用(0禁用/1启用)',
+ADD COLUMN last_login_at DATETIME DEFAULT NULL COMMENT '最后登录时间';
