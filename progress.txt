@@ -311,3 +311,11 @@
 - Git commit: 2163c59
 [2026-06-04 16:44:xx] TASK-035: Shop purchase integrates with inventory - COMPLETED - Time: 15 mins - Verified: API tests + Playwright+MiniMax
 [2026-06-04 16:49:00] TASK-035: Shop purchase integrates with inventory - COMPLETED - Verified: Developer+Verifier+Fixer loop
+
+[TASK-036] Inventory E2E testing
+- Status: COMPLETED
+- Verified: API tests all passed
+- Endpoints: GET /api/inventory, POST /api/shop/buy, POST /api/inventory/gift
+- Shop → Inventory flow: purchases accumulate correctly
+- Gift flow: reduces quantity, grants intimacy+10 mood+15
+- Final inventory: Basic Offering×6, Delicate Snacks×3, Peach×1, Joy Fruit×2

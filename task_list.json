@@ -625,7 +625,7 @@
     {
       "id": "TASK-036",
       "description": "Inventory E2E testing",
-      "status": "pending",
+      "status": "completed",
       "priority": 36,
       "details": {
         "description": "Comprehensive E2E tests for inventory system:\n\nTest Scenarios:\n1. Navigation Tests\n   - Home → 更多 → 送礼 → inventory page loads\n   - Back button returns to home\n\n2. Inventory Display Tests\n   - Shows user1's inventory (not user2's)\n   - Quantity badges display correctly\n   - Zero-qty items grayed out\n\n3. Gift Flow Tests\n   - Tap item opens confirm modal\n   - Enter message and confirm\n   - Success animation plays\n   - Quantity decrements in UI\n   - Cannot gift zero-qty items (button disabled)\n\n4. Purchase→Inventory Flow Tests\n   - Purchase item in shop\n   - Navigate to inventory\n   - New item shows with quantity\n   - Purchase again, quantity accumulates\n\n5. Data Isolation Tests\n   - User A purchases item\n   - User B has separate inventory\n   - Each sees only their items\n\n6. Boundary Tests\n   - Gift last item (qty becomes 0, grays out)\n   - Insufficient coins to buy (purchase disabled)\n\nTest Commands:\n```bash\n# Run specific test\nnpx playwright test tests/inventory.spec.ts\n\n# Run with screen capture\nnpx playwright test tests/inventory.spec.ts --trace on\n```\n\nExpected Output: 多个测试用例截图, all passing",
