@@ -330,3 +330,4 @@
 - Login: Now tracks last_login_at and checks is_active on login
 - API tests: logout returns success, password change works, disabled account rejected
 - Screenshots: verification/TASK-037/screenshot.png (app still working)
+[2026-06-04 19:06:32] TASK-037: Database - add user role fields - COMPLETED - Verified: Developer+Verifier+Fixer loop

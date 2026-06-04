@@ -1,0 +1,28 @@
+﻿
+
+## TASK-037 Completed ✓
+
+**Task:** Database - add user role fields
+
+**Implementation:**
+
+1. **Database Schema** (`src/backend/database/schema.sql`):
+   - Added `role` ENUM('user', 'admin') DEFAULT 'user' column
+   - Added `is_active` TINYINT DEFAULT 1 column  
+   - Added `last_login_at` DATETIME column
+
+2. **Auth API Updates** (`src/backend/routes/auth.js`):
+   - Added POST `/api/auth/logout` - logs out user
+   - Added PUT `/api/auth/password` - change password with old password verification
+   - Updated login to track `last_login_at` and check `is_active`
+   - Added `authenticate` middleware for protected routes
+   - Login returns user role in response
+
+**Verification Results:**
+- ✓ Logout API returns `{success: true, message: "已退出登录"}`
+- ✓ Password change works (correct old password required)
+- ✓ Disabled account rejected with `{error: "ACCOUNT_DISABLED"}`
+- ✓ last_login_at updated on login
+- ✓ App still loads correctly (Playwright verified)
+
+**Git Commit:** f4619f8

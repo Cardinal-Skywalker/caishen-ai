@@ -639,15 +639,158 @@
           "E2E Testing"
         ]
       }
+    },
+    {
+      "id": "TASK-037",
+      "description": "Database - add user role fields",
+      "status": "pending",
+      "priority": 37,
+      "details": {
+        "description": "Modify users table and add new auth APIs:\n1. ALTER users: add role, is_active, last_login_at fields\n2. Add logout API to /api/auth/logout\n3. Add password change API to /api/auth/password\n4. Add admin login API to /api/admin/login\n5. Update login to track last_login_at and check is_active\n\nDatabase Schema:\n```sql\nALTER TABLE users\nADD COLUMN role ENUM('user', 'admin') DEFAULT 'user' COMMENT '用户角色(user普通用户/admin管理员)',\nADD COLUMN is_active TINYINT DEFAULT 1 COMMENT '账号是否启用(0禁用/1启用)',\nADD COLUMN last_login_at DATETIME DEFAULT NULL COMMENT '最后登录时间';\n```\n\nAPI Interface - Logout:\n```javascript\n// POST /api/auth/logout\n// Auth: Bearer <token>\n// Response: { success: true, message: \"已退出登录\" }\n```\n\nAPI Interface - Change Password:\n```javascript\n// PUT /api/auth/password\n// Auth: Bearer <token>\n// Body: { oldPassword: \"old123\", newPassword: \"new456\" }\n// Response: { success: true, message: \"密码修改成功\" }\n// Error: { success: false, error: \"WRONG_PASSWORD\" }\n```\n\nAPI Interface - Admin Login:\n```javascript\n// POST /api/admin/login\n// Body: { username: \"admin\", password: \"admin123\" }\n// Response: { success: true, token: \"...\", user: { id, username, role: \"admin\" } }\n// Error: { success: false, error: \"ADMIN_ONLY\", message: \"只有管理员可以访问\" }\n```\n\nFiles to modify: src/backend/routes/auth.js, src/backend/database/schema.sql",
+        "dependencies": [
+          "TASK-031"
+        ],
+        "verification": "DESCRIBE users shows new columns, logout API returns success",
+        "acceptance": "Users table has role/is_active/last_login_at, logout works, password change works, admin login works",
+        "skills": [
+          "MySQL",
+          "Express",
+          "bcryptjs"
+        ]
+      }
+    },
+    {
+      "id": "TASK-038",
+      "description": "Frontend auth utility module",
+      "status": "pending",
+      "priority": 38,
+      "details": {
+        "description": "Create frontend auth utilities:\n1. Create src/frontend/utils/auth.js\n2. Export: getToken(), setToken(), removeToken(), getUser(), setUser()\n3. Export: isLoggedIn(), isAdmin()\n4. Export: login(username, password), register(data), logout()\n5. Export: verifyToken()\n\nModule Interface:\n```javascript\n// src/frontend/utils/auth.js\nexport const auth = {\n  // Token management\n  getToken: () => localStorage.getItem('caigod_token'),\n  setToken: (token) => localStorage.setItem('caigod_token', token),\n  removeToken: () => localStorage.removeItem('caigod_token'),\n  \n  // User info\n  getUser: () => JSON.parse(localStorage.getItem('caigod_user') || 'null'),\n  setUser: (user) => localStorage.setItem('caigod_user', JSON.stringify(user)),\n  \n  // Status checks\n  isLoggedIn: () => !!localStorage.getItem('caigod_token'),\n  isAdmin: () => {\n    const user = auth.getUser();\n    return user?.role === 'admin';\n  },\n  \n  // Actions\n  async login(username, password) {\n    const res = await fetch('/api/auth/login', {\n      method: 'POST',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify({ username, password })\n    });\n    const data = await res.json();\n    if (data.success) {\n      auth.setToken(data.token);\n      auth.setUser(data.user);\n    }\n    return data;\n  },\n  \n  async register(data) {\n    const res = await fetch('/api/auth/register', {\n      method: 'POST',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify(data)\n    });\n    const result = await res.json();\n    if (result.success) {\n      auth.setToken(result.token);\n      auth.setUser(result.user);\n    }\n    return result;\n  },\n  \n  async logout() {\n    const token = auth.getToken();\n    if (token) {\n      await fetch('/api/auth/logout', {\n        method: 'POST',\n        headers: { 'Authorization': `Bearer ${token}` }\n      });\n    }\n    auth.removeToken();\n    localStorage.removeItem('caigod_user');\n  },\n  \n  async verifyToken() {\n    const token = auth.getToken();\n    if (!token) return { success: false };\n    \n    const res = await fetch('/api/auth/verify', {\n      headers: { 'Authorization': `Bearer ${token}` }\n    });\n    const data = await res.json();\n    if (data.success) {\n      auth.setUser(data.user);\n    } else {\n      auth.removeToken();\n      localStorage.removeItem('caigod_user');\n    }\n    return data;\n  }\n};\n```\n\nFiles to create: src/frontend/utils/auth.js",
+        "dependencies": [
+          "TASK-037"
+        ],
+        "verification": "auth.js exports all functions, all functions work correctly",
+        "acceptance": "getToken/setToken/removeToken work, login/logout/register/verifyToken all functional",
+        "skills": [
+          "JavaScript",
+          "localStorage"
+        ]
+      }
+    },
+    {
+      "id": "TASK-039",
+      "description": "Frontend login page",
+      "status": "pending",
+      "priority": 39,
+      "details": {
+        "description": "Create login page:\n1. Page route: /login\n2. Username input with validation\n3. Password input (masked)\n4. Login button\n5. Link to register page\n6. Error message display\n\nPage Structure:\n```vue\n<template>\n  <div class=\"login-page\">\n    <h1>财神AI玩偶</h1>\n    <span class=\"logo\">🧧</span>\n    \n    <div class=\"form-group\">\n      <input \n        v-model=\"form.username\" \n        placeholder=\"用户名\" \n        :class=\"{ error: errors.username }\"\n      />\n      <span v-if=\"errors.username\" class=\"error-msg\">{{ errors.username }}</span>\n    </div>\n    \n    <div class=\"form-group\">\n      <input \n        v-model=\"form.password\" \n        type=\"password\"\n        placeholder=\"密码\"\n        :class=\"{ error: errors.password }\"\n      />\n      <span v-if=\"errors.password\" class=\"error-msg\">{{ errors.password }}</span>\n    </div>\n    \n    <button @click=\"handleLogin\" :disabled=\"loading\">\n      {{ loading ? '登录中...' : '登录' }}\n    </button>\n    \n    <p class=\"links\">\n      <span>还没有账号？</span>\n      <span class=\"link\" @click=\"goRegister\">立即注册</span>\n    </p>\n  </div>\n</template>\n```\n\nValidation Rules:\n- Username: required, min 4 chars\n- Password: required, min 6 chars\n\nFiles to create: src/frontend/pages/login/login.vue\nFiles to modify: src/frontend/router/index.js",
+        "dependencies": [
+          "TASK-038"
+        ],
+        "verification": "Page loads, form validates, login calls API, redirects on success",
+        "acceptance": "Login page displays, validation works, successful login redirects to home, errors display",
+        "skills": [
+          "Vue3",
+          "Form Validation"
+        ]
+      }
+    },
+    {
+      "id": "TASK-040",
+      "description": "Frontend register page",
+      "status": "pending",
+      "priority": 40,
+      "details": {
+        "description": "Create registration page:\n1. Page route: /register\n2. Username input with format validation\n3. Password input (masked)\n4. Confirm password input\n5. Nickname input (optional)\n6. Register button\n7. Link back to login\n\nPage Structure:\n```vue\n<template>\n  <div class=\"register-page\">\n    <div class=\"header\">\n      <span class=\"back\" @click=\"goBack\">←</span>\n      <h2>注册</h2>\n    </div>\n    \n    <div class=\"form-group\">\n      <input \n        v-model=\"form.username\" \n        placeholder=\"用户名 (4-20位字母数字下划线)\"\n        :class=\"{ error: errors.username }\"\n      />\n      <span class=\"error-msg\">{{ errors.username }}</span>\n    </div>\n    \n    <div class=\"form-group\">\n      <input \n        v-model=\"form.password\" \n        type=\"password\"\n        placeholder=\"密码 (6-20位)\"\n        :class=\"{ error: errors.password }\"\n      />\n      <span class=\"error-msg\">{{ errors.password }}</span>\n    </div>\n    \n    <div class=\"form-group\">\n      <input \n        v-model=\"form.confirmPassword\" \n        type=\"password\"\n        placeholder=\"确认密码\"\n        :class=\"{ error: errors.confirmPassword }\"\n      />\n      <span class=\"error-msg\">{{ errors.confirmPassword }}</span>\n    </div>\n    \n    <div class=\"form-group\">\n      <input \n        v-model=\"form.nickname\" \n        placeholder=\"昵称（可选）\"\n      />\n    </div>\n    \n    <button @click=\"handleRegister\" :disabled=\"loading\">\n      {{ loading ? '注册中...' : '注册' }}\n    </button>\n    \n    <p class=\"links\">\n      <span>已有账号？</span>\n      <span class=\"link\" @click=\"goLogin\">立即登录</span>\n    </p>\n  </div>\n</template>\n```\n\nValidation Rules:\n- Username: /^[a-zA-Z0-9_]{4,20}$/\n- Password: /^.{6,20}$/\n- Confirm: must match password\n- Nickname: optional, max 20 chars\n\nFiles to create: src/frontend/pages/register/register.vue\nFiles to modify: src/frontend/router/index.js",
+        "dependencies": [
+          "TASK-039"
+        ],
+        "verification": "Page loads, all validations work, register calls API",
+        "acceptance": "Register page displays, validation shows errors, successful register redirects to login",
+        "skills": [
+          "Vue3",
+          "Form Validation"
+        ]
+      }
+    },
+    {
+      "id": "TASK-041",
+      "description": "App startup - login check",
+      "status": "pending",
+      "priority": 41,
+      "details": {
+        "description": "Modify App.vue to check login status on startup:\n1. Import auth utility\n2. On mounted, check and verify token\n3. Redirect to login if not logged in\n4. Add logout button in my page\n\nStartup Flow:\n```javascript\n// App.vue onMounted\nimport { auth } from '@/utils/auth';\nimport { useRouter } from 'vue-router';\n\nconst router = useRouter();\n\nconst initApp = async () => {\n  // Check if logged in\n  if (!auth.isLoggedIn()) {\n    router.replace('/login');\n    return;\n  }\n  \n  // Verify token\n  const result = await auth.verifyToken();\n  if (!result.success) {\n    router.replace('/login');\n    return;\n  }\n  \n  // Token valid, go to home\n  router.replace('/');\n};\n\nonMounted(initApp);\n```\n\nAlso update my page to add logout button:\n```vue\n<button @click=\"handleLogout\" class=\"logout-btn\">退出登录</button>\n\n<script>\nimport { auth } from '@/utils/auth';\nconst router = useRouter();\n\nconst handleLogout = async () => {\n  await auth.logout();\n  router.replace('/login');\n};\n</script>\n```\n\nFiles to modify: src/frontend/App.vue, src/frontend/pages/my/my.vue",
+        "dependencies": [
+          "TASK-040"
+        ],
+        "verification": "Unlogged user redirected to login, logged user redirected to home",
+        "acceptance": "Startup checks token, invalid token redirects to /login, logout clears storage and redirects",
+        "skills": [
+          "Vue3",
+          "Vue Router"
+        ]
+      }
+    },
+    {
+      "id": "TASK-042",
+      "description": "Router guard - auth protection",
+      "status": "pending",
+      "priority": 42,
+      "details": {
+        "description": "Add router guards to protect routes:\n1. Global beforeEach guard\n2. Check requiresAuth meta\n3. Redirect to /login if not authenticated\n4. Allow access to public routes (/login, /register)\n\nRouter Config:\n```javascript\nimport { auth } from '@/utils/auth';\n\nconst routes = [\n  { path: '/', component: Home, meta: { requiresAuth: true } },\n  { path: '/login', component: Login, meta: { requiresAuth: false } },\n  { path: '/register', component: Register, meta: { requiresAuth: false } },\n  // ...other routes require auth by default\n];\n\nrouter.beforeEach(async (to, from, next) => {\n  const requiresAuth = to.meta.requiresAuth !== false;\n  \n  if (requiresAuth && !auth.isLoggedIn()) {\n    return next('/login');\n  }\n  \n  // Optional: re-verify token periodically\n  if (auth.isLoggedIn()) {\n    const result = await auth.verifyToken();\n    if (!result.success) {\n      auth.removeToken();\n      return next('/login');\n    }\n  }\n  \n  next();\n});\n```\n\nFiles to modify: src/frontend/router/index.js",
+        "dependencies": [
+          "TASK-041"
+        ],
+        "verification": "Access / without token redirects to /login",
+        "acceptance": "All protected routes redirect to login when not authenticated, public routes accessible",
+        "skills": [
+          "Vue Router"
+        ]
+      }
+    },
+    {
+      "id": "TASK-043",
+      "description": "Clean up hardcoded tokens",
+      "status": "pending",
+      "priority": 43,
+      "details": {
+        "description": "Remove hardcoded demo tokens from frontend:\n1. Remove DEMO_TOKEN from inventory.vue\n2. Remove DEMO_TOKEN from shop.vue\n3. Remove any other hardcoded tokens\n4. Use auth.getToken() instead\n\nChanges:\n```javascript\n// Before\nconst DEMO_TOKEN = 'eyJhbGciOiJIUzI1NiIs...';\nconst token = localStorage.getItem('caigod_token') || DEMO_TOKEN;\n\n// After\nimport { auth } from '@/utils/auth';\nconst token = auth.getToken();\n```\n\nFiles to modify:\n- src/frontend/pages/inventory/inventory.vue\n- src/frontend/pages/shop/shop.vue\n- Search for other files with DEMO_TOKEN\n\nSearch command:\ngrep -r \"DEMO_TOKEN\" src/frontend/",
+        "dependencies": [
+          "TASK-042"
+        ],
+        "verification": "No DEMO_TOKEN found in frontend code",
+        "acceptance": "All API calls use real token from auth util",
+        "skills": [
+          "JavaScript"
+        ]
+      }
+    },
+    {
+      "id": "TASK-044",
+      "description": "User management E2E testing",
+      "status": "pending",
+      "priority": 44,
+      "details": {
+        "description": "Comprehensive E2E tests for user management:\n\nTest Cases:\n1. Registration Flow\n   - Open /register\n   - Fill invalid username (too short) → show error\n   - Fill mismatched passwords → show error\n   - Fill valid data → submit\n   - Success → redirect to login\n\n2. Login Flow\n   - Open /login\n   - Wrong credentials → show error\n   - Correct credentials → login\n   - Token saved to localStorage\n   - Redirect to home\n\n3. Session Persistence\n   - Login successfully\n   - Refresh page\n   - Still logged in\n   - Shows user info\n\n4. Logout Flow\n   - Click logout button\n   - Token removed from localStorage\n   - Redirect to login\n\n5. Data Isolation\n   - User A login\n   - User A's inventory shown\n   - Logout\n   - User B login\n   - User B's inventory shown (not A's)\n\n6. API Protection\n   - Access /api/inventory without token → 401\n   - Access /api/inventory with invalid token → 401\n\nTest Commands:\n```bash\n# Run tests\nnpx playwright test tests/user-auth.spec.ts\n\n# With trace\nnpx playwright test tests/user-auth.spec.ts --trace on\n```\n\nExpected: 15+ test cases pass",
+        "dependencies": [
+          "TASK-043"
+        ],
+        "verification": "All auth flows tested with Playwright",
+        "acceptance": "Register/login/logout persist/session work, data isolation verified, screenshots captured",
+        "skills": [
+          "Playwright",
+          "E2E Testing"
+        ]
+      }
     }
   ],
   "metadata": {
     "project": "财神AI玩偶 WeChat小程序",
     "version": "1.0",
     "tech_stack": "Vue3 + Vite | Node.js | MySQL",
-    "total": 36,
-    "pending": 3,
-    "completed": 33,
+    "total": 44,
+    "pending": 8,
+    "completed": 36,
     "blocked": 0
   }
 }
