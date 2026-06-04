@@ -42,11 +42,9 @@ router.get('/', authenticate, async (req, res) => {
 
     const [inventory] = await db.execute(
       `SELECT
-        ui.id as inventoryId,
-        ui.item_id as itemId,
-        ui.quantity,
-        ui.total_received,
-        ui.total_sent,
+        i.id as inventoryId,
+        i.item_id as itemId,
+        i.quantity,
         s.name as itemName,
         s.icon_url as itemImage,
         s.category,
@@ -55,12 +53,12 @@ router.get('/', authenticate, async (req, res) => {
         s.giftable,
         s.gift_message,
         s.description
-       FROM user_inventory ui
-       JOIN shop_items s ON ui.item_id = s.id
-       WHERE ui.user_id = ?
-       ORDER BY ui.updated_at DESC
-       LIMIT ? OFFSET ?`,
-      [req.userId, parseInt(limit), parseInt(offset)]
+       FROM inventory i
+       JOIN shop_items s ON i.item_id = s.id
+       WHERE i.fortune_id = ?
+       ORDER BY i.acquired_at DESC
+       LIMIT ${parseInt(limit)} OFFSET ${parseInt(offset)}`,
+      [fortune.id]
     );
 
     res.json({
@@ -70,8 +68,6 @@ router.get('/', authenticate, async (req, res) => {
         itemName: item.itemName,
         itemImage: item.itemImage,
         quantity: item.quantity,
-        totalReceived: item.total_received,
-        totalSent: item.total_sent,
         isGiftable: !!item.giftable
       }))
     });
@@ -93,16 +89,16 @@ router.get('/giftable', authenticate, async (req, res) => {
 
     const [items] = await db.execute(
       `SELECT
-        ui.item_id as itemId,
-        ui.quantity,
+        i.item_id as itemId,
+        i.quantity,
         s.name as itemName,
         s.icon_url as itemImage,
         s.giftable
-       FROM user_inventory ui
-       JOIN shop_items s ON ui.item_id = s.id
-       WHERE ui.user_id = ? AND s.giftable = 1 AND ui.quantity > 0
-       ORDER BY ui.quantity DESC`,
-      [req.userId]
+       FROM inventory i
+       JOIN shop_items s ON i.item_id = s.id
+       WHERE i.fortune_id = ? AND s.giftable = 1 AND i.quantity > 0
+       ORDER BY i.quantity DESC`,
+      [fortune.id]
     );
 
     res.json({
@@ -145,8 +141,8 @@ router.get('/gift-history', authenticate, async (req, res) => {
        JOIN shop_items s ON gr.item_id = s.id
        WHERE gr.user_id = ?
        ORDER BY gr.created_at DESC
-       LIMIT ? OFFSET ?`,
-      [req.userId, parseInt(limit), parseInt(offset)]
+       LIMIT ${parseInt(limit)} OFFSET ${parseInt(offset)}`,
+      [req.userId]
     );
 
     res.json({
@@ -180,11 +176,9 @@ router.get('/:itemId', authenticate, async (req, res) => {
 
     const [inventory] = await db.execute(
       `SELECT
-        ui.id as inventoryId,
-        ui.item_id as itemId,
-        ui.quantity,
-        ui.total_received,
-        ui.total_sent,
+        i.id as inventoryId,
+        i.item_id as itemId,
+        i.quantity,
         s.name as itemName,
         s.icon_url as itemImage,
         s.description,
@@ -193,10 +187,10 @@ router.get('/:itemId', authenticate, async (req, res) => {
         s.effect_mood,
         s.effect_energy,
         s.category
-       FROM user_inventory ui
-       JOIN shop_items s ON ui.item_id = s.id
-       WHERE ui.user_id = ? AND ui.item_id = ?`,
-      [req.userId, itemId]
+       FROM inventory i
+       JOIN shop_items s ON i.item_id = s.id
+       WHERE i.fortune_id = ? AND i.item_id = ?`,
+      [fortune.id, itemId]
     );
 
     if (inventory.length === 0) {
@@ -250,8 +244,8 @@ router.post('/gift', authenticate, async (req, res) => {
 
     // Check if user has the item
     const [userItems] = await connection.execute(
-      'SELECT * FROM user_inventory WHERE user_id = ? AND item_id = ? FOR UPDATE',
-      [req.userId, itemId]
+      'SELECT * FROM inventory WHERE fortune_id = ? AND item_id = ? FOR UPDATE',
+      [fortune.id, itemId]
     );
 
     if (userItems.length === 0) {
@@ -291,13 +285,13 @@ router.post('/gift', authenticate, async (req, res) => {
     const newQuantity = userItem.quantity - quantity;
     if (newQuantity === 0) {
       await connection.execute(
-        'DELETE FROM user_inventory WHERE user_id = ? AND item_id = ?',
-        [req.userId, itemId]
+        'DELETE FROM inventory WHERE fortune_id = ? AND item_id = ?',
+        [fortune.id, itemId]
       );
     } else {
       await connection.execute(
-        'UPDATE user_inventory SET quantity = ?, total_sent = total_sent + ? WHERE user_id = ? AND item_id = ?',
-        [newQuantity, quantity, req.userId, itemId]
+        'UPDATE inventory SET quantity = ? WHERE fortune_id = ? AND item_id = ?',
+        [newQuantity, fortune.id, itemId]
       );
     }
 
