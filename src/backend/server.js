@@ -52,6 +52,7 @@ const memoryRoutes = require('./routes/memory');
 const formRoutes = require('./routes/form');
 const llmRoutes = require('./routes/llm');
 const adminRoutes = require('./routes/admin');
+const inventoryRoutes = require('./routes/inventory');
 
 // Use Routes
 app.use('/api/auth', authRoutes);
@@ -69,6 +70,7 @@ app.use('/api/memory', memoryRoutes);
 app.use('/api/form', formRoutes);
 app.use('/api/llm', llmRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/inventory', inventoryRoutes);
 
 // Error Handling
 app.use((err, req, res, next) => {

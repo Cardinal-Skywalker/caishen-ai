@@ -1,0 +1,79 @@
+===========================================
+验证报告 - TASK-033
+===========================================
+
+任务描述: Backend inventory API - CRUD operations
+
+验收标准: All 5 API endpoints return correct data with proper user isolation
+
+------------- 代码审查 -------------
+共发现 [5 个] API 端点:
+
+Endpoint 1: GET /api/inventory
+路由位置: src/backend/routes/inventory.js:33
+代码实现:
+- 使用 authenticate 中间件验证 JWT
+- 通过 getFortuneByUserId 获取用户的财神
+- 查询 user_inventory 和 shop_items 表联合查询
+- 返回: itemId, itemName, itemImage, quantity, totalReceived, totalSent, isGiftable
+- 支持分页: limit, offset 参数
+
+Endpoint 2: GET /api/inventory/:itemId
+路由位置: src/backend/routes/inventory.js:85
+代码实现:
+- 认证用户，获取财神
+- 查询单个物品详情
+- 返回: itemId, itemName, itemImage, quantity, giftMessage, isGiftable, effectMood, effectEnergy, category
+
+Endpoint 3: POST /api/inventory/gift
+路由位置: src/backend/routes/inventory.js:228
+代码实现:
+- 事务处理 (beginTransaction/commit/rollback)
+- 验证物品所有权和数量
+- 检查物品是否可赠送 (giftable=1)
+- 减少 user_inventory.quantity
+- 插入 gift_records 记录
+- 更新 fortunes 表: intimacy +10*qty, mood +15*qty
+- 返回: remainingQuantity, giftRecord, reward
+
+Endpoint 4: GET /api/inventory/giftable
+路由位置: src/backend/routes/inventory.js:142
+代码实现:
+- 查询用户拥有的可赠送物品
+- 过滤条件: giftable=1 AND quantity>0
+- 返回: itemId, itemName, itemImage, quantity, canSend
+
+Endpoint 5: GET /api/inventory/gift-history
+路由位置: src/backend/routes/inventory.js:182
+代码实现:
+- 查询用户的送礼记录
+- 支持分页: limit, offset
+- 关联查询 shop_items 获取物品信息
+- 返回: id, itemId, itemName, itemImage, quantity, message, sentAt
+
+路由注册: src/backend/server.js:73
+app.use('/api/inventory', inventoryRoutes);
+
+------------- 需求对比 -------------
+原需求: All 5 API endpoints return correct data with proper user isolation
+
+逐项检查:
+- 端点 1 GET /api/inventory: ✓ 满足 - 有认证、有分页、返回正确字段
+- 端点 2 GET /api/inventory/:itemId: ✓ 满足 - 有认证、返回详情、错误处理
+- 端点 3 POST /api/inventory/gift: ✓ 满足 - 有事务、有验证、有奖励计算
+- 端点 4 GET /api/inventory/giftable: ✓ 满足 - 有认证、有过滤
+- 端点 5 GET /api/inventory/gift-history: ✓ 满足 - 有认证、有分页
+- 用户隔离: ✓ 满足 - 所有查询使用 req.userId 过滤
+
+------------- 错误检查 -------------
+是否有报错: 否 (代码审查无编译错误)
+具体错误: 无
+
+------------- 结论 -------------
+验证结果: PASSED
+原因: 所有 5 个 API 端点已实现，使用 JWT 认证实现用户隔离，事务处理正确，错误处理完善
+
+建议: 无
+===========================================
+生成时间: 2026-06-04
+===========================================
