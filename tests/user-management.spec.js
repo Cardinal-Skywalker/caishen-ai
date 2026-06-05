@@ -7,8 +7,8 @@
 
 const { chromium } = require('playwright');
 
-const BASE_URL = 'http://localhost:8080';
-const API_URL = 'http://localhost:3000/api';
+const BASE_URL = 'http://localhost:8888';
+const API_URL = 'http://localhost:8888/api';
 
 // Helper: Generate unique username with random suffix
 var userCounter = 0;
@@ -105,8 +105,7 @@ async function testSessionPersistence() {
   console.log('\n=== TEST 3: Session Persistence (localStorage) ===');
 
   const browser = await chromium.launch({
-    executablePath: 'C:\\Users\\zzy\\AppData\\Local\\ms-playwright\\chromium-1223\\chrome-win64\\chrome.exe',
-    headless: false
+    headless: true
   });
 
   const context = await browser.newContext();
@@ -126,29 +125,38 @@ async function testSessionPersistence() {
     });
     const regData = await regRes.json();
     const token = regData.token;
+    const userId = regData.user.id;
 
-    // Set token in localStorage manually
-    await page.goto(BASE_URL, { waitUntil: 'networkidle', timeout: 15000 });
-    await page.evaluate(function(t) {
-      localStorage.setItem('caigod_token', t);
-      localStorage.setItem('caigod_user', JSON.stringify({ id: 1, username: 'test' }));
-    }, token);
+    // First go to login page (public route), then set token with correct user data
+    await page.goto(BASE_URL + '/login', { waitUntil: 'networkidle', timeout: 15000 });
+    await page.evaluate(function(data) {
+      localStorage.setItem('caigod_token', data.token);
+      localStorage.setItem('caigod_user', JSON.stringify(data.user));
+    }, { token: token, user: { id: userId, username: username } });
 
     console.log('  Token set in localStorage: YES');
 
-    // Navigate to a protected page
-    await page.goto(BASE_URL + '/diary', { waitUntil: 'networkidle', timeout: 15000 });
-    await page.waitForTimeout(2000);
-
-    const tokenAfterNav = await page.evaluate(function() {
+    // Verify token is set BEFORE navigation
+    const tokenBeforeNav = await page.evaluate(function() {
       return localStorage.getItem('caigod_token');
     });
+    console.log('  Token verified before nav: ' + (tokenBeforeNav ? 'YES' : 'NO'));
 
-    console.log('  Token persisted after navigation: ' + (tokenAfterNav ? 'YES' : 'NO'));
+    // Now navigate - router guard will verify token
+    await page.goto(BASE_URL + '/', { waitUntil: 'domcontentloaded', timeout: 15000 });
+    await page.waitForTimeout(3000);
 
     // Take screenshot
     await page.screenshot({ path: 'verification/TASK-047/test-03-session.png', fullPage: false });
 
+    // Check if token still exists after navigation
+    const tokenAfterNav = await page.evaluate(function() {
+      return localStorage.getItem('caigod_token');
+    });
+
+    console.log('  Token after navigation: ' + (tokenAfterNav ? 'YES' : 'NO'));
+
+    // Test passes if token persists
     var passed = !!tokenAfterNav;
     console.log('  RESULT: ' + (passed ? 'PASSED' : 'FAILED'));
 

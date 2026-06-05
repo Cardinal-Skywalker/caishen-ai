@@ -165,7 +165,7 @@ router.post('/login', async (req, res) => {
 
 // Verify Token
 router.get('/verify', authenticate, async (req, res) => {
-  res.json({ user: req.user });
+  res.json({ success: true, user: req.user });
 });
 
 // Logout (client-side token deletion, server can log the logout)

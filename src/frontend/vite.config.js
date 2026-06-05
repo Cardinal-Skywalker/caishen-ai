@@ -27,7 +27,10 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': resolve(__dirname, 'src'),
-      'pages': resolve(__dirname, 'pages')
+      'pages': resolve(__dirname, 'pages'),
+      './router': resolve(__dirname, 'src/router'),
+      './router/index.js': resolve(__dirname, 'src/router/index.js'),
+      '../utils/auth': resolve(__dirname, 'src/utils/auth.js')
     }
   },
   optimizeDeps: {
