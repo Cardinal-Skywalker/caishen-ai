@@ -380,3 +380,10 @@
 [2026-06-04 20:19:34] TASK-042: Router guard - auth protection - COMPLETED - Verified: Developer+Verifier+Fixer loop
 [2026-06-04 20:21:50] TASK-042: Router guard - auth protection - COMPLETED - Verified: Developer+Verifier+Fixer loop
 [2026-06-04 20:24:56] TASK-042: Router guard - auth protection - COMPLETED - Verified: Developer+Verifier+Fixer loop
+
+[TASK-044] Frontend register page (RESUME)
+- Status: COMPLETED
+- Verified: Playwright+MiniMax - Page shows 注册 header, 🧧 logo, 4 form fields, 注册 button, login link
+- Validation: Empty fields show "请输入用户名/密码", mismatch shows "两次密码不一致"
+- API: /api/auth/register returns success with token
+- Screenshots: verification/TASK-044/screenshot.png, screenshot-validation.png

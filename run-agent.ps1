@@ -14,7 +14,7 @@ param(
 # ============================================================
 # Setup Environment
 # ============================================================
-$ENV:PATH = "$ENV:USERPROFILE\AppData\Roaming\npm;$ENV:USERPROFILE\.cargo\bin;$ENV:PATH"
+$ENV:PATH = "$ENV:USERPROFILE\AppData\Roaming\npm;$ENV:USERPROFILE\.cargo\bin;C:\Program Files\nodejs;$ENV:PATH"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $ErrorActionPreference = "Continue"
 
@@ -63,6 +63,9 @@ function Write-Banner {
 # ============================================================
 # Git Functions
 # ============================================================
+# Add git to PATH
+$env:PATH = "C:\Program Files\Git\cmd;" + $env:PATH
+
 function Initialize-Git {
     if (!(Test-Path (Join-Path $ProjectRoot ".git"))) {
         Write-Log "Initializing Git..." -Level "TASK"
@@ -301,7 +304,7 @@ After generating report, just say "VERIFIER_COMPLETE" and exit.
 }
 
 function Invoke-ClaudeFixer {
-    param([string]$TaskId)
+    param([string]$TaskId, [string]$Context = "")
 
     Write-Log "===== FIXER PHASE =====" -Level "FIX"
 
@@ -320,6 +323,7 @@ function Invoke-ClaudeFixer {
     }
 
     # Build context
+    $additionalContext = if ($Context) { "`n`n## ADDITIONAL CONTEXT (from previous verification):`n$Context" } else { "" }
     $context = @"
 
 ---
@@ -332,16 +336,17 @@ function Invoke-ClaudeFixer {
 
 ## VERIFICATION REPORT (what failed):
 $reportContent
+$additionalContext
 
 ## YOUR JOB
 1. Read the verification report
-2. Understand what failed
-3. Fix the issues in code
+2. Understand what failed or what's not covered
+3. Fix the issues in code or add missing test coverage
 4. After fixing, take new screenshot to: verification/$TaskId/screenshot.png
 5. Say "FIXER_COMPLETE" and exit
 
 ## IMPORTANT
-- Only modify the code that has issues
+- Fix BOTH code issues AND test coverage gaps
 - Take new screenshot after fix
 - Do NOT modify task_list.json
 "@
@@ -427,7 +432,13 @@ try {
 }
 
 try {
-    $ver = & git --version 2>&1
+    # Check git with full path
+    $gitPath = "C:\Program Files\Git\cmd\git.exe"
+    if (Test-Path $gitPath) {
+        $ver = & $gitPath --version 2>&1
+    } else {
+        $ver = & git --version 2>&1
+    }
     if ($LASTEXITCODE -eq 0) { Write-Log "Git: $ver" -Level "SUCCESS" }
 } catch {
     Write-Log "ERROR: Git not found" -Level "ERROR"
@@ -514,8 +525,9 @@ while ($iteration -lt $MaxIterations) {
     # PHASE 2: VERIFIER (loop until passed)
     # ============================================================
     $verifyAttempts = 0
-    $maxVerifyAttempts = 5
+    $maxVerifyAttempts = 10
     $verified = $false
+    $failedReason = ""
 
     while (!$verified -and $verifyAttempts -lt $maxVerifyAttempts) {
         $verifyAttempts++
@@ -544,17 +556,53 @@ while ($iteration -lt $MaxIterations) {
             Write-Log "Fixer done, re-verifying..." -Level "VERIFY"
         }
         else {
-            # NEEDS_REVIEW - try one more time
-            if ($verifyAttempts -ge 2) {
-                Write-Log "Needs review x2, continuing anyway..." -Level "WARNING"
-                $verified = $true
+            # NEEDS_REVIEW - Read report and call Fixer for additional coverage
+            Write-Log "Verification NEEDS_REVIEW, analyzing report..." -Level "WARNING"
+
+            # Read report content
+            $reportPath = Join-Path $ProjectRoot "verification\$($task.id)\verification_report.txt"
+            if (Test-Path $reportPath) {
+                $reportContent = [System.IO.File]::ReadAllText($reportPath, [System.Text.Encoding]::UTF8)
+
+                # Check if report mentions incomplete test coverage
+                $hasCoverageIssues = $reportContent -imatch "未覆盖|未测试|需要|should|need to|coverage"
+
+                if ($hasCoverageIssues -and $verifyAttempts -lt $maxVerifyAttempts) {
+                    Write-Log "Report indicates incomplete coverage, calling Fixer..." -Level "WARNING"
+
+                    # Pass last part of report as context for fixer
+                    $failedReason = $reportContent.Substring([Math]::Max(0, $reportContent.Length - 2000))
+
+                    $fixResult = Invoke-ClaudeFixer -TaskId $task.id -Context $failedReason
+                    Write-Log "Fixer done for additional coverage, re-verifying..." -Level "VERIFY"
+                }
+                else {
+                    # Not enough coverage keywords OR no attempts left
+                    if ($verifyAttempts -ge $maxVerifyAttempts) {
+                        Write-Log "Verification exhausted after $maxVerifyAttempts attempts - incomplete test coverage!" -Level "ERROR"
+                        $result = "EXHAUSTED"
+                        break
+                    }
+                    else {
+                        Write-Log "Report does not indicate test coverage issues, continuing..." -Level "WARNING"
+                    }
+                }
+            }
+            else {
+                Write-Log "No verification report found at: $reportPath" -Level "WARNING"
             }
         }
     }
 
-    if (!$verified) {
-        Write-Log "Verification exhausted after $maxVerifyAttempts attempts!" -Level "ERROR"
-        Update-TaskStatus -TaskId $task.id -Status "pending" -ErrorMsg "Verification failed after $maxVerifyAttempts attempts"
+    if ($result -eq "EXHAUSTED" -or !$verified) {
+        Write-Log "Verification exhausted after $maxVerifyAttempts attempts with incomplete coverage!" -Level "ERROR"
+        Write-Log "========================================" -Level "ERROR"
+        Write-Log "TASK BLOCKED: $($task.id)" -Level "ERROR"
+        Write-Log "Reason: Unable to achieve full test coverage after $maxVerifyAttempts verification attempts" -Level "ERROR"
+        Write-Log "========================================" -Level "ERROR"
+        Update-TaskStatus -TaskId $task.id -Status "blocked" -ErrorMsg "Verification incomplete: $maxVerifyAttempts attempts exhausted"
+        Write-Log "Exiting script due to blocked task..." -Level "ERROR"
+        exit 1
     }
 
     # ============================================================
