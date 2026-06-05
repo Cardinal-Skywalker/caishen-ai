@@ -31,15 +31,24 @@
       </div>
     </div>
     <div class="settings">
-      <button class="logout-btn">退出登录</button>
+      <button class="logout-btn" @click="handleLogout">退出登录</button>
     </div>
   </div>
 </template>
 
 <script setup>
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { logout } from '../../src/utils/auth'
 
+const router = useRouter()
 const level = ref(5)
+
+// Handle logout
+const handleLogout = async () => {
+  await logout()
+  router.replace('/login')
+}
 </script>
 
 <style scoped>

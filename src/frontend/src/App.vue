@@ -51,8 +51,9 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { isLoggedIn, verifyToken } from '../utils/auth'
 
 const router = useRouter()
 const route = useRoute()
@@ -63,6 +64,30 @@ const isChatPage = computed(() => route.path === '/chat')
 const goTo = (path) => {
   router.push(path)
 }
+
+// Check login status on app startup
+onMounted(async () => {
+  // Skip if already on public route
+  if (['/login', '/register', '/admin_login'].includes(route.path)) {
+    return
+  }
+
+  // Check if not logged in
+  if (!isLoggedIn()) {
+    router.replace('/login')
+    return
+  }
+
+  // Verify token with backend
+  const result = await verifyToken()
+  if (!result.success) {
+    router.replace('/login')
+    return
+  }
+
+  // Token valid, redirect to home
+  router.replace('/')
+})
 </script>
 
 <style>
