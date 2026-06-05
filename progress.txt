@@ -409,3 +409,18 @@
 - Verification: Code review confirms all acceptance criteria met
 [2026-06-05 15:05:XX] TASK-046: Router guard - auth protection (RESUME) - COMPLETED - Verified: Code review + API tests
 [2026-06-05 15:04:13] TASK-046: Router guard - auth protection (RESUME) - COMPLETED - Verified: Developer+Verifier+Fixer loop
+
+[TASK-047] User management E2E testing
+- Status: COMPLETED
+- Verified: API tests - All 8 tests passed
+  * Registration API: PASSED (201, token received)
+  * Login API: PASSED (200, token received)
+  * Session Persistence: PASSED (token in localStorage persists)
+  * Logout Flow: PASSED (logout API returns success)
+  * Data Isolation: PASSED (different users have different IDs)
+  * API Protection: PASSED (401 without token, 200 with valid token)
+  * Login Validation: PASSED (wrong password/user rejected)
+  * Duplicate Username: PASSED (duplicate rejected with 400)
+- Screenshots: verification/TASK-047/ (4 screenshots)
+- Git commit: abab996
+[2026-06-05 15:XX:XX] TASK-047: User management E2E testing - COMPLETED - Time: XX mins - Verified: API tests + Playwright
