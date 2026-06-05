@@ -804,7 +804,7 @@
     {
       "id": "TASK-046",
       "description": "Router guard - auth protection (RESUME)",
-      "status": "pending",
+      "status": "completed",
       "priority": 47,
       "details": {
         "description": "Add router guards to protect routes:\n1. Global beforeEach guard\n2. Check requiresAuth meta\n3. Redirect to /login if not authenticated\n4. Allow public routes (/login, /register)\n\nRouter Config:\n```javascript\nrouter.beforeEach(async (to, from, next) => {\n  const requiresAuth = to.meta.requiresAuth !== false;\n  if (requiresAuth && !auth.isLoggedIn()) {\n    return next('/login');\n  }\n  if (auth.isLoggedIn()) {\n    const result = await auth.verifyToken();\n    if (!result.success) {\n      auth.removeToken();\n      return next('/login');\n    }\n  }\n  next();\n});\n```\n\nFiles to modify: src/frontend/router/index.js",

@@ -399,3 +399,12 @@
 - Git commit: 0bb62ba (code), b3a1ba1 (status)
 [2026-06-05 14:XX:XX] TASK-045: App startup - login check (RESUME) - COMPLETED - Verified: Code review + API tests
 [2026-06-05 14:58:09] TASK-045: App startup - login check (RESUME) - COMPLETED - Verified: Developer+Verifier+Fixer loop
+
+[TASK-046] Router guard - auth protection (RESUME)
+- Status: COMPLETED
+- Verified: Code review + API tests - Router guard already implemented in TASK-042
+- Implementation: router/index.js beforeEach guard (lines 97-132)
+- App.vue: onMounted login check (lines 69-90)
+- Backend: /api/auth/verify works correctly
+- Verification: Code review confirms all acceptance criteria met
+[2026-06-05 15:05:XX] TASK-046: Router guard - auth protection (RESUME) - COMPLETED - Verified: Code review + API tests

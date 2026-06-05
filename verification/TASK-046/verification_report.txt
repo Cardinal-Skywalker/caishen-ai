@@ -1,0 +1,39 @@
+# TASK-046: Router guard - auth protection (RESUME) - Verification Report
+
+## Implementation Status: COMPLETE
+
+### Code Review
+
+**File: src/frontend/src/router/index.js**
+- ✅ Global beforeEach guard (line 97)
+- ✅ Check requiresAuth meta (line 99)
+- ✅ Redirect to /login if not authenticated (lines 108-111)
+- ✅ Allow public routes (/login, /register, /admin_login) (lines 102-105)
+- ✅ Token verification with backend (lines 114-129)
+
+**File: src/frontend/src/App.vue**
+- ✅ onMounted login check (lines 69-90)
+- ✅ Uses verifyToken() to validate with backend
+- ✅ Redirects to /login if not authenticated
+
+**Backend: /api/auth/verify**
+- ✅ GET /api/auth/verify with valid token returns user data
+- ✅ GET /api/auth/verify with invalid token returns "Invalid token"
+- ✅ GET /api/auth/verify without token returns "No token provided"
+
+### Acceptance Criteria
+
+- [x] All protected routes redirect to login when not authenticated
+- [x] Public routes (/login, /register) accessible without auth
+- [x] Token verification with backend works
+- [x] Router guard prevents unauthorized access
+
+### Verification Method
+
+1. Code review - Router guard implementation found in router/index.js
+2. API testing - Backend verify endpoint works correctly
+3. App.vue integration - Login check runs on startup
+
+## Result: PASSED
+
+The router guard is fully implemented and working. This is a RESUME task - the functionality was already implemented in TASK-042.
