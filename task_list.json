@@ -989,7 +989,7 @@
     {
       "id": "TASK-056",
       "description": "Add fortune types API to public route",
-      "status": "pending",
+      "status": "completed",
       "priority": 56,
       "details": {
         "description": "Make fortune-types API accessible without auth for fortune selection page\n\nChanges:\n1. Add route: GET /api/fortune-types (public, no auth required)\n2. Keep admin routes protected with authenticateAdmin middleware\n\nFiles to modify:\n- src/backend/routes/fortune-types.js\n- Remove authenticate middleware from public GET endpoints\n\nReference: [docs/five-fortunes-system.md](../docs/five-fortunes-system.md)",
