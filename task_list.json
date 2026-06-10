@@ -912,7 +912,7 @@
     {
       "id": "TASK-052",
       "description": "Modify registration flow to include fortune selection",
-      "status": "pending",
+      "status": "completed",
       "priority": 52,
       "details": {
         "description": "Modify user registration to redirect to fortune selection after success\n\nChanges Required:\n1. Frontend register.vue - redirect to /fortune-select after success\n2. Backend /api/auth/register - auto create fortune with default type (zhaogongming)\n3. OR wait for user to select fortune before creating fortune\n\nCurrent Behavior (needs change):\n- Register success -> redirect to /login\n\nNew Behavior:\n- Register success -> redirect to /fortune-select\n- After fortune selected -> create fortune record -> redirect to /home\n\nAlternative (simpler):\n- Register success -> auto-assign default fortune (zhaogongming) -> redirect to /home\n- User can change fortune later from settings\n\nFiles to Modify:\n- src/frontend/pages/register/register.vue\n- src/backend/routes/auth.js\n\nAPI Update:\n```javascript\n// After user registration, auto-create fortune\nconst [fortuneResult] = await db.execute(\n  'INSERT INTO fortunes (user_id, fortune_name, fortune_type_id, fortune_code) VALUES (?, ?, ?, ?)',\n  [result.insertId, '赵公明', 1, 'zhaogongming']\n);\n```\n\nReference: [docs/five-fortunes-system.md](../docs/five-fortunes-system.md)",
