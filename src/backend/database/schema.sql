@@ -305,3 +305,49 @@ ALTER TABLE users
 ADD COLUMN role ENUM('user', 'admin') DEFAULT 'user' COMMENT '用户角色(user普通用户/admin管理员)',
 ADD COLUMN is_active TINYINT DEFAULT 1 COMMENT '账号是否启用(0禁用/1启用)',
 ADD COLUMN last_login_at DATETIME DEFAULT NULL COMMENT '最后登录时间';
+
+-- ----------------------------
+-- 19. Fortune Types Table (fortune_types)
+-- ----------------------------
+CREATE TABLE IF NOT EXISTS fortune_types (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    code VARCHAR(50) NOT NULL UNIQUE COMMENT '财神代码',
+    name VARCHAR(50) NOT NULL COMMENT '财神名称',
+    title VARCHAR(50) NOT NULL COMMENT '财神称号',
+    description TEXT COMMENT '财神描述',
+    avatar_emoji VARCHAR(10) DEFAULT '🧧' COMMENT '头像Emoji',
+    prompt_template TEXT COMMENT 'AI提示词模板',
+    personality JSON COMMENT '性格特征JSON',
+    catchphrase VARCHAR(100) DEFAULT NULL COMMENT '口头禅',
+    is_active TINYINT DEFAULT 1 COMMENT '是否启用(0禁用/1启用)',
+    sort_order INT DEFAULT 0 COMMENT '排序',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Insert initial 5 fortune types
+INSERT INTO fortune_types (code, name, title, description, avatar_emoji, catchphrase, sort_order) VALUES
+('zhaogongming', '赵公明', '正财神', '传说中最重要的财神，负责统领天下财源', '🧧', '金银财宝滚滚来', 1),
+('bigan', '比干', '文财神', '比干为商朝忠臣，被挖心后无心无偏，象征公平交易', '👴', '公平交易，童叟无欺', 2),
+('guanyu', '关羽', '武财神', '以义气著称，被商家供奉为武财神', '⚔️', '义薄云天，财运亨通', 3),
+('chairong', '柴荣', '柴王爷', '五代后周皇帝，被民间奉为财神', '👑', '国泰民安，财源广进', 4),
+('wanghai', '王亥', '商祖', '商朝先祖，华夏商业始祖', '📈', '买卖公平，和气生财', 5);
+
+-- ----------------------------
+-- 20. ALTER fortunes - add fortune_type_id column
+-- ----------------------------
+ALTER TABLE fortunes ADD COLUMN fortune_type_id INT DEFAULT 1 COMMENT '财神类型ID';
+ALTER TABLE fortunes ADD COLUMN fortune_code VARCHAR(50) DEFAULT 'zhaogongming' COMMENT '财神代码';
+
+-- Add foreign key
+ALTER TABLE fortunes ADD FOREIGN KEY (fortune_type_id) REFERENCES fortune_types(id);
+
+-- Update existing fortunes to have fortune_type_id = 1 (Zhao Gongming)
+UPDATE fortunes SET fortune_type_id = 1, fortune_code = 'zhaogongming' WHERE fortune_type_id IS NULL;
+
+-- ----------------------------
+-- Create indexes for fortune_types
+-- ----------------------------
+CREATE INDEX idx_fortune_types_code ON fortune_types(code);
+CREATE INDEX idx_fortune_types_active ON fortune_types(is_active);
+CREATE INDEX idx_fortune_types_sort ON fortune_types(sort_order);

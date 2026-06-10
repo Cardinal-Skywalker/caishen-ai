@@ -835,13 +835,220 @@
           "E2E Testing"
         ]
       }
+    },
+    {
+      "id": "TASK-048",
+      "description": "Create fortune_types table in database",
+      "status": "completed",
+      "priority": 48,
+      "details": {
+        "description": "Create fortune_types table and add fortune_type_id column to fortunes table\n\nDatabase Changes:\n1. Create fortune_types table with fields: id, code, name, title, description, avatar_emoji, prompt_template, personality, catchphrase, is_active, sort_order\n2. Add fortune_type_id column to fortunes table\n3. Insert initial 5 fortune types data\n4. Add fortune_code column to fortunes table\n\nSQL Commands:\n```sql\nCREATE TABLE fortune_types (...);\nALTER TABLE fortunes ADD COLUMN fortune_type_id INT;\nINSERT INTO fortune_types (code, name, title, avatar_emoji, sort_order) VALUES \n('zhaogongming', '赵公明', '正财神', '🧧', 1),\n('bigan', '比干', '文财神', '👴', 2),\n('guanyu', '关羽', '武财神', '⚔️', 3),\n('chairong', '柴荣', '柴王爷', '👑', 4),\n('wanghai', '王亥', '商祖', '📈', 5);\n```\n\nDevelopment Doc: docs/five-fortunes-system.md Section 3\n\nTest Cases:\n1. Verify table created with correct columns\n2. Verify 5 fortune types inserted\n3. Verify fortunes table has fortune_type_id foreign key",
+        "dependencies": [],
+        "verification": "mysql -e 'SELECT * FROM fortune_types;' caigod_app",
+        "acceptance": "Table created, 5 records inserted, foreign key working",
+        "skills": [
+          "MySQL",
+          "Database Design"
+        ]
+      }
+    },
+    {
+      "id": "TASK-049",
+      "description": "Create fortune-types API routes",
+      "status": "pending",
+      "priority": 49,
+      "details": {
+        "description": "Create backend API routes for fortune types management\n\nAPI Endpoints to implement:\n1. GET /api/fortune-types - Get all fortune types\n2. GET /api/fortune-types/:code - Get single fortune type\n\nRoute File: src/backend/routes/fortune-types.js\n\nAPI Response Format:\n```json\n{\n  \"success\": true,\n  \"fortuneTypes\": [\n    {\n      \"id\": 1,\n      \"code\": \"zhaogongming\",\n      \"name\": \"赵公明\",\n      \"title\": \"正财神\",\n      \"avatarEmoji\": \"🧧\",\n      \"description\": \"...\",\n      \"personality\": \"威严庄重，掌控财富\",\n      \"catchphrase\": \"金光闪闪，财神来了\",\n      \"isActive\": true,\n      \"sortOrder\": 1\n    }\n  ]\n}\n```\n\nMount in server.js: app.use('/api/fortune-types', fortuneTypesRouter);\n\n\n\nDevelopment Doc: [docs/five-fortunes-system.md](../docs/five-fortunes-system.md)\n\nTest Commands:\ncurl http://localhost:3000/api/fortune-types",
+        "dependencies": [
+          "TASK-048"
+        ],
+        "verification": "curl http://localhost:3000/api/fortune-types returns 5 fortune types",
+        "acceptance": "GET /fortune-types returns list, GET /fortune-types/:code returns single item",
+        "skills": [
+          "Express.js",
+          "REST API",
+          "MySQL"
+        ]
+      }
+    },
+    {
+      "id": "TASK-050",
+      "description": "Create admin fortune-types management API",
+      "status": "pending",
+      "priority": 50,
+      "details": {
+        "description": "Create admin API routes for managing fortune type prompts\n\nAPI Endpoints:\n1. GET /api/admin/fortune-types - List all fortune types with prompts\n2. PUT /api/admin/fortune-types/:code/prompt - Update prompt template\n3. POST /api/admin/fortune-types/:code/chat - Test chat with specific fortune\n\nRequest/Response Examples:\n\nPUT /api/admin/fortune-types/zhaogongming/prompt:\n```json\nRequest: { \"promptTemplate\": \"你是财神赵公明...\" }\nResponse: { \"success\": true, \"message\": \"提示词已更新\" }\n```\n\nPOST /api/admin/fortune-types/zhaogongming/chat:\n```json\nRequest: { \"message\": \"你好\", \"apiKey\": \"sk-xxx\" }\nResponse: { \"success\": true, \"reply\": \"主人，金光闪闪！\" }\n```\n\nDevelopment Doc: docs/five-fortunes-system.md Section 4\n\nTest Commands:\ncurl -X PUT http://localhost:3000/api/admin/fortune-types/zhaogongming/prompt -H \"Authorization: Bearer $TOKEN\" -d '{\"promptTemplate\":\"...\"}'\ncurl -X POST http://localhost:3000/api/admin/fortune-types/zhaogongming/chat -H \"Authorization: Bearer $TOKEN\" -d '{\"message\":\"你好\"}'",
+        "dependencies": [
+          "TASK-049"
+        ],
+        "verification": "Admin can update prompts and test chat for each fortune",
+        "acceptance": "Prompt saves to database, chat returns fortune-specific response",
+        "skills": [
+          "Express.js",
+          "REST API",
+          "LLM Integration"
+        ]
+      }
+    },
+    {
+      "id": "TASK-051",
+      "description": "Create fortune selection page (frontend)",
+      "status": "pending",
+      "priority": 51,
+      "details": {
+        "description": "Create fortune type selection page for users\n\nPage: src/frontend/pages/fortune-select/fortune-select.vue\n\nFeatures:\n1. Display 5 fortune types in a grid (3+2 layout)\n2. Show fortune avatar, name, title, brief description\n3. Click to show detail modal\n4. Confirm selection calls /api/fortune/select\n\nUI Layout:\n```\n┌─────────────────────────────────┐\n│  ← 返回         选择你的财神         │\n├─────────────────────────────────┤\n│  请选择一位财神作为你的守护神         │\n│                                 │\n│  ┌─────┐  ┌─────┐  ┌─────┐    │\n│  │  🧧  │  │  👴  │  │  ⚔️  │    │\n│  │赵公明 │  │ 比干  │  │ 关羽  │    │\n│  │ 正财神│  │ 文财神│  │ 武财神│    │\n│  └─────┘  └─────┘  └─────┘    │\n│                                 │\n│  ┌─────┐  ┌─────┐              │\n│  │  👑  │  │  📈  │              │\n│  │ 柴荣  │  │ 王亥  │              │\n│  │ 柴王爷 │  │  商祖 │              │\n│  └─────┘  └─────┘              │\n└─────────────────────────────────┘\n```\n\nRoute Config:\n```javascript\n{\n  path: '/fortune-select',\n  name: 'fortune-select',\n  component: () => import('../../pages/fortune-select/fortune-select.vue'),\n  meta: { requiresAuth: true }\n}\n```\n\nAPI Call:\nPOST /api/fortune/select { fortuneTypeId: 1 }\n\nReference: [docs/five-fortunes-system.md](../docs/five-fortunes-system.md)",
+        "dependencies": [
+          "TASK-049"
+        ],
+        "verification": "User can see 5 fortunes, click to select, redirected to home",
+        "acceptance": "Page displays all 5 fortunes, selection saves to database",
+        "skills": [
+          "Vue3",
+          "CSS",
+          "API Integration"
+        ]
+      }
+    },
+    {
+      "id": "TASK-052",
+      "description": "Modify registration flow to include fortune selection",
+      "status": "pending",
+      "priority": 52,
+      "details": {
+        "description": "Modify user registration to redirect to fortune selection after success\n\nChanges Required:\n1. Frontend register.vue - redirect to /fortune-select after success\n2. Backend /api/auth/register - auto create fortune with default type (zhaogongming)\n3. OR wait for user to select fortune before creating fortune\n\nCurrent Behavior (needs change):\n- Register success -> redirect to /login\n\nNew Behavior:\n- Register success -> redirect to /fortune-select\n- After fortune selected -> create fortune record -> redirect to /home\n\nAlternative (simpler):\n- Register success -> auto-assign default fortune (zhaogongming) -> redirect to /home\n- User can change fortune later from settings\n\nFiles to Modify:\n- src/frontend/pages/register/register.vue\n- src/backend/routes/auth.js\n\nAPI Update:\n```javascript\n// After user registration, auto-create fortune\nconst [fortuneResult] = await db.execute(\n  'INSERT INTO fortunes (user_id, fortune_name, fortune_type_id, fortune_code) VALUES (?, ?, ?, ?)',\n  [result.insertId, '赵公明', 1, 'zhaogongming']\n);\n```\n\nReference: [docs/five-fortunes-system.md](../docs/five-fortunes-system.md)",
+        "dependencies": [
+          "TASK-048",
+          "TASK-051"
+        ],
+        "verification": "New user registers -> sees fortune selection OR auto-assigned fortune",
+        "acceptance": "Registration flow includes fortune selection",
+        "skills": [
+          "Vue3",
+          "Express.js",
+          "MySQL"
+        ]
+      }
+    },
+    {
+      "id": "TASK-053",
+      "description": "Update home page to display selected fortune",
+      "status": "pending",
+      "priority": 53,
+      "details": {
+        "description": "Update home page to display user's selected fortune type\n\nChanges Required:\n1. Backend /api/fortune/status - include fortune_type_id, fortune_code, avatar_emoji\n2. Frontend index.vue - display fortune avatar and name from API\n\nBackend Response Update:\n```json\n{\n  \"fortune\": {\n    \"id\": 1,\n    \"fortuneName\": \"赵公明\",\n    \"fortuneCode\": \"zhaogongming\",\n    \"fortuneTypeId\": 1,\n    \"avatarEmoji\": \"🧧\",\n    ...\n  }\n}\n```\n\nFrontend Display:\n- Replace static 🧧 emoji with dynamic {{ fortune.avatarEmoji }}\n- Replace static 财神名 with {{ fortune.fortuneName }}\n- Add fortune title below name: {{ fortune.fortuneTitle }}\n\nFiles to Modify:\n- src/backend/routes/fortune.js\n- src/frontend/pages/index/index.vue\n\nReference: [docs/five-fortunes-system.md](../docs/five-fortunes-system.md)",
+        "dependencies": [
+          "TASK-052"
+        ],
+        "verification": "Home page shows different fortune based on selection",
+        "acceptance": "Home page displays user's selected fortune (emoji, name, title)",
+        "skills": [
+          "Vue3",
+          "Express.js",
+          "API Integration"
+        ]
+      }
+    },
+    {
+      "id": "TASK-054",
+      "description": "Update chat to use fortune-specific prompts",
+      "status": "pending",
+      "priority": 54,
+      "details": {
+        "description": "Modify chat API to use fortune-type specific prompt template\n\nChanges Required:\n1. Backend /api/chat/send - get prompt_template from fortune_types based on fortune_code\n2. Use fortune-specific system prompt in LLM call\n\nFlow:\n1. User sends message\n2. API gets user's fortune_code from fortunes table\n3. API gets prompt_template from fortune_types where code = fortune_code\n4. Build messages with fortune-specific prompt\n5. Call LLM and return response\n\nCode Logic:\n```javascript\n// Get user's fortune\nconst [fortunes] = await db.execute(\n  'SELECT f.*, ft.prompt_template, ft.catchphrase \n   FROM fortunes f \n   LEFT JOIN fortune_types ft ON f.fortune_code = ft.code \n   WHERE f.user_id = ?', \n  [req.userId]\n);\n\n// Build system prompt\nconst systemPrompt = fortune.prompt_template || defaultPrompt;\n```\n\nDevelopment Doc: docs/five-fortunes-system.md Section 6.2\n\nTest Cases:\n1. User with 赵公明 gets response in 财神 style\n2. User with 比干 gets response in 文财神 style\n3. Each fortune responds with their catchphrase",
+        "dependencies": [
+          "TASK-053"
+        ],
+        "verification": "Chat uses different prompts for different fortunes",
+        "acceptance": "Chat responses match fortune's personality and prompt",
+        "skills": [
+          "Express.js",
+          "LLM Integration",
+          "MySQL"
+        ]
+      }
+    },
+    {
+      "id": "TASK-055",
+      "description": "Add admin fortune management UI",
+      "status": "pending",
+      "priority": 55,
+      "details": {
+        "description": "Update admin page to include five-fortunes management section\n\nChanges Required:\n1. Add fortune types list with edit/test buttons\n2. Add fortune edit modal\n3. Add fortune-specific chat test section\n\nAdmin Page Update (src/frontend/pages/admin/admin.vue):\n\nNew Section:\n```html\n<div class=\"section\">\n  <h3>五路财神管理</h3>\n  <div class=\"fortune-list\">\n    <div v-for=\"ft in fortuneTypes\" :key=\"ft.id\" class=\"fortune-item\">\n      <span class=\"fortune-emoji\">{{ ft.avatarEmoji }}</span>\n      <span class=\"fortune-name\">{{ ft.name }}</span>\n      <button @click=\"editFortune(ft)\">编辑</button>\n      <button @click=\"testFortune(ft)\">测试</button>\n    </div>\n  </div>\n</div>\n```\n\nFeatures:\n1. List all 5 fortune types\n2. Edit button -> opens modal with prompt editor\n3. Test button -> shows chat test section pre-selected with that fortune\n4. Save button -> calls PUT /api/admin/fortune-types/:code/prompt\n5. Test sends to POST /api/admin/fortune-types/:code/chat\n\nReference: [docs/five-fortunes-system.md](../docs/five-fortunes-system.md)",
+        "dependencies": [
+          "TASK-050"
+        ],
+        "verification": "Admin can see list, edit prompts, test each fortune",
+        "acceptance": "Admin UI shows all fortunes, can edit prompts and test chat",
+        "skills": [
+          "Vue3",
+          "CSS",
+          "Admin UI"
+        ]
+      }
+    },
+    {
+      "id": "TASK-056",
+      "description": "Add fortune types API to public route",
+      "status": "pending",
+      "priority": 56,
+      "details": {
+        "description": "Make fortune-types API accessible without auth for fortune selection page\n\nChanges:\n1. Add route: GET /api/fortune-types (public, no auth required)\n2. Keep admin routes protected with authenticateAdmin middleware\n\nFiles to modify:\n- src/backend/routes/fortune-types.js\n- Remove authenticate middleware from public GET endpoints\n\nReference: [docs/five-fortunes-system.md](../docs/five-fortunes-system.md)",
+        "dependencies": [
+          "TASK-049"
+        ],
+        "verification": "curl http://localhost:3000/api/fortune-types works without token",
+        "acceptance": "Public endpoint returns fortune list, admin endpoints require auth",
+        "skills": [
+          "Express.js",
+          "Authentication"
+        ]
+      }
+    },
+    {
+      "id": "TASK-057",
+      "description": "Add fortune select API for users",
+      "status": "pending",
+      "priority": 57,
+      "details": {
+        "description": "Create API for users to select their fortune type\n\nAPI Endpoint:\nPOST /api/fortune/select\n\nRequest:\n```json\n{\n  \"fortuneTypeId\": 1\n}\n```\n\nResponse:\n```json\n{\n  \"success\": true,\n  \"message\": \"财神选择成功\",\n  \"fortune\": {\n    \"id\": 1,\n    \"fortuneName\": \"赵公明\",\n    \"fortuneCode\": \"zhaogongming\",\n    \"fortuneTypeId\": 1,\n    \"avatarEmoji\": \"🧧\"\n  }\n}\n```\n\nBackend Logic:\n1. Validate fortuneTypeId exists in fortune_types\n2. Update fortunes table set fortune_type_id = ?, fortune_code = ? where user_id = ?\n3. Return updated fortune info\n\nFiles:\n- src/backend/routes/fortune.js (add new route)\n\nReference: [docs/five-fortunes-system.md](../docs/five-fortunes-system.md)",
+        "dependencies": [
+          "TASK-048",
+          "TASK-056"
+        ],
+        "verification": "User can select fortune, database updates",
+        "acceptance": "POST /fortune/select updates user's fortune type",
+        "skills": [
+          "Express.js",
+          "REST API",
+          "MySQL"
+        ]
+      }
+    },
+    {
+      "id": "TASK-058",
+      "description": "E2E testing for five-fortunes system",
+      "status": "pending",
+      "priority": 58,
+      "details": {
+        "description": "Comprehensive E2E tests for five-fortunes system\n\n\n\nDevelopment Doc: [docs/five-fortunes-system.md](../docs/five-fortunes-system.md)\n\nTest Cases:\n\n1. Fortune Selection Flow\n   - New user registers -> redirected to fortune select\n   - User selects a fortune\n   - Home page shows selected fortune\n\n2. Fortune-specific Chat\n   - User with 赵公明 chats -> gets 财神 style response\n   - User with 比干 chats -> gets 文财神 style response\n   - Each fortune uses their own prompt\n\n3. Admin Fortune Management\n   - Admin logs in\n   - Sees 5 fortune types listed\n   - Edits prompt for one fortune\n   - Tests chat with that fortune\n   - Prompt changes reflected in responses\n\n4. Data Integrity\n   - Fortune selection persists after logout/login\n   - Each user can only see their own fortune\n\nTest Commands:\n```bash\nnpx playwright test tests/five-fortunes.spec.ts --trace on\n```\n\nExpected: 20+ test cases covering all flows",
+        "dependencies": [
+          "TASK-055",
+          "TASK-057"
+        ],
+        "verification": "All E2E tests pass",
+        "acceptance": "All five-fortunes features work end-to-end",
+        "skills": [
+          "Playwright",
+          "E2E Testing"
+        ]
+      }
     }
   ],
   "metadata": {
     "project": "财神AI玩偶 WeChat小程序",
     "version": "1.0",
     "tech_stack": "Vue3 + Vite | Node.js | MySQL",
-    "total": 47,
+    "total": 58,
     "pending": 4,
     "completed": 36,
     "blocked": 0
