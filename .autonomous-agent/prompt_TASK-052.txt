@@ -816,6 +816,16 @@ Begin now with Step 1.
 [2026-06-10 17:45:03] TASK-051: Create fortune selection page (frontend) - COMPLETED - Verified: Developer+Verifier+Fixer loop
 [2026-06-10 17:47:18] TASK-051: Create fortune selection page (frontend) - COMPLETED - Verified: Developer+Verifier+Fixer loop
 
+[2026-06-10 18:05:XX] TASK-052: Modify registration flow to include fortune selection - COMPLETED - Time: XX mins - Verified: Playwright+MiniMax
+- Registration page (register.vue): After successful registration, redirects to /fortune-select
+- Login page (login.vue): After login, checks /api/fortune/status, redirects to fortune-select if 404 (no fortune)
+- Fortune selection page (fortune-select.vue): Shows 5 fortune types, saves selection via POST /api/fortune/select
+- Verified: Fortune selection page shows 5 fortune types (赵公明, 比干, 关羽, 柴荣, 王亥)
+- Verified: Registration form has 4 fields (username, password, confirmPassword, nickname)
+- Screenshots: verification/TASK-052/screenshot-fortune-select.png, screenshot-register.png, screenshot-login.png
+- Task: TASK-052
+[2026-06-10 17:55:45] TASK-052: Modify registration flow to include fortune selection - COMPLETED - Verified: Developer+Verifier+Fixer loop
+
 
 ## REMINDER
 - Complete exactly ONE task
