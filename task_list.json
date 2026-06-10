@@ -893,7 +893,7 @@
     {
       "id": "TASK-051",
       "description": "Create fortune selection page (frontend)",
-      "status": "pending",
+      "status": "completed",
       "priority": 51,
       "details": {
         "description": "Create fortune type selection page for users\n\nPage: src/frontend/pages/fortune-select/fortune-select.vue\n\nFeatures:\n1. Display 5 fortune types in a grid (3+2 layout)\n2. Show fortune avatar, name, title, brief description\n3. Click to show detail modal\n4. Confirm selection calls /api/fortune/select\n\nUI Layout:\n```\n┌─────────────────────────────────┐\n│  ← 返回         选择你的财神         │\n├─────────────────────────────────┤\n│  请选择一位财神作为你的守护神         │\n│                                 │\n│  ┌─────┐  ┌─────┐  ┌─────┐    │\n│  │  🧧  │  │  👴  │  │  ⚔️  │    │\n│  │赵公明 │  │ 比干  │  │ 关羽  │    │\n│  │ 正财神│  │ 文财神│  │ 武财神│    │\n│  └─────┘  └─────┘  └─────┘    │\n│                                 │\n│  ┌─────┐  ┌─────┐              │\n│  │  👑  │  │  📈  │              │\n│  │ 柴荣  │  │ 王亥  │              │\n│  │ 柴王爷 │  │  商祖 │              │\n│  └─────┘  └─────┘              │\n└─────────────────────────────────┘\n```\n\nRoute Config:\n```javascript\n{\n  path: '/fortune-select',\n  name: 'fortune-select',\n  component: () => import('../../pages/fortune-select/fortune-select.vue'),\n  meta: { requiresAuth: true }\n}\n```\n\nAPI Call:\nPOST /api/fortune/select { fortuneTypeId: 1 }\n\nReference: [docs/five-fortunes-system.md](../docs/five-fortunes-system.md)",
