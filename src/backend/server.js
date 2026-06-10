@@ -54,6 +54,7 @@ const formRoutes = require('./routes/form');
 const llmRoutes = require('./routes/llm');
 const adminRoutes = require('./routes/admin');
 const inventoryRoutes = require('./routes/inventory');
+const fortuneTypesRoutes = require('./routes/fortune_types');
 
 // Use Routes
 app.use('/api/auth', authRoutes);
@@ -72,6 +73,7 @@ app.use('/api/form', formRoutes);
 app.use('/api/llm', llmRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/inventory', inventoryRoutes);
+app.use('/api/fortune-types', fortuneTypesRoutes);
 
 // Error Handling
 app.use((err, req, res, next) => {

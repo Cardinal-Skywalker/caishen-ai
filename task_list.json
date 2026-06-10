@@ -855,7 +855,7 @@
     {
       "id": "TASK-049",
       "description": "Create fortune-types API routes",
-      "status": "pending",
+      "status": "completed",
       "priority": 49,
       "details": {
         "description": "Create backend API routes for fortune types management\n\nAPI Endpoints to implement:\n1. GET /api/fortune-types - Get all fortune types\n2. GET /api/fortune-types/:code - Get single fortune type\n\nRoute File: src/backend/routes/fortune-types.js\n\nAPI Response Format:\n```json\n{\n  \"success\": true,\n  \"fortuneTypes\": [\n    {\n      \"id\": 1,\n      \"code\": \"zhaogongming\",\n      \"name\": \"赵公明\",\n      \"title\": \"正财神\",\n      \"avatarEmoji\": \"🧧\",\n      \"description\": \"...\",\n      \"personality\": \"威严庄重，掌控财富\",\n      \"catchphrase\": \"金光闪闪，财神来了\",\n      \"isActive\": true,\n      \"sortOrder\": 1\n    }\n  ]\n}\n```\n\nMount in server.js: app.use('/api/fortune-types', fortuneTypesRouter);\n\n\n\nDevelopment Doc: [docs/five-fortunes-system.md](../docs/five-fortunes-system.md)\n\nTest Commands:\ncurl http://localhost:3000/api/fortune-types",
