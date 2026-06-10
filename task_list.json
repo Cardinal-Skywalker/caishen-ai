@@ -970,7 +970,7 @@
     {
       "id": "TASK-055",
       "description": "Add admin fortune management UI",
-      "status": "pending",
+      "status": "completed",
       "priority": 55,
       "details": {
         "description": "Update admin page to include five-fortunes management section\n\nChanges Required:\n1. Add fortune types list with edit/test buttons\n2. Add fortune edit modal\n3. Add fortune-specific chat test section\n\nAdmin Page Update (src/frontend/pages/admin/admin.vue):\n\nNew Section:\n```html\n<div class=\"section\">\n  <h3>五路财神管理</h3>\n  <div class=\"fortune-list\">\n    <div v-for=\"ft in fortuneTypes\" :key=\"ft.id\" class=\"fortune-item\">\n      <span class=\"fortune-emoji\">{{ ft.avatarEmoji }}</span>\n      <span class=\"fortune-name\">{{ ft.name }}</span>\n      <button @click=\"editFortune(ft)\">编辑</button>\n      <button @click=\"testFortune(ft)\">测试</button>\n    </div>\n  </div>\n</div>\n```\n\nFeatures:\n1. List all 5 fortune types\n2. Edit button -> opens modal with prompt editor\n3. Test button -> shows chat test section pre-selected with that fortune\n4. Save button -> calls PUT /api/admin/fortune-types/:code/prompt\n5. Test sends to POST /api/admin/fortune-types/:code/chat\n\nReference: [docs/five-fortunes-system.md](../docs/five-fortunes-system.md)",
