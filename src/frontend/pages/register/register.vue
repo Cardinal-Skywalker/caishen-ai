@@ -161,7 +161,14 @@ const handleRegister = async () => {
     const data = await res.json()
 
     if (!res.ok || !data.success) {
-      error.value = data.error || '注册失败'
+      // Handle specific error messages
+      if (data.error === 'Username already exists') {
+        error.value = '用户名已存在，请更换用户名'
+      } else if (data.error) {
+        error.value = data.error
+      } else {
+        error.value = '注册失败'
+      }
       return
     }
 

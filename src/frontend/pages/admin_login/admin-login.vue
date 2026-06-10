@@ -36,6 +36,9 @@
 
 <script setup>
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
 
 const username = ref('')
 const password = ref('')
@@ -43,7 +46,7 @@ const loading = ref(false)
 const error = ref('')
 
 const goBack = () => {
-  window.location.href = '/'
+  router.push('/')
 }
 
 const handleLogin = async () => {
@@ -51,7 +54,7 @@ const handleLogin = async () => {
   error.value = ''
 
   try {
-    const res = await fetch('http://localhost:3000/api/admin/login', {
+    const res = await fetch('/api/admin/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username: username.value, password: password.value })
@@ -69,7 +72,7 @@ const handleLogin = async () => {
     localStorage.setItem('admin_user', JSON.stringify(data.user))
 
     // Redirect to admin dashboard
-    window.location.href = '/pages/admin/admin.html'
+    router.push('/admin')
   } catch (err) {
     error.value = '网络错误，请稍后重试'
   } finally {

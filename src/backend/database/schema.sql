@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS fortunes (
     mood_value INT DEFAULT 60,
     energy_value INT DEFAULT 100,
     intimacy_value INT DEFAULT 0,
-    coin_balance INT DEFAULT 100,
+    coin_balance INT DEFAULT 200,
     relationship_level INT DEFAULT 1,
     is_online TINYINT DEFAULT 0,
     online_device_id VARCHAR(100),

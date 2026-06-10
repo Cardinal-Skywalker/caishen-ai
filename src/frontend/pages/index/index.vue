@@ -120,6 +120,8 @@
         <button class="menu-item" @click="handleMenuAction('feed')">🍚 喂食</button>
         <button class="menu-item" @click="handleMenuAction('sleep')">😴 睡觉</button>
         <button class="menu-item" @click="handleMenuAction('gift')">🎁 送礼</button>
+        <button class="menu-item" @click="handleMenuAction('checkin')">✅ 每日签到</button>
+        <button class="menu-item" @click="handleMenuAction('shop')">💰 金币商店</button>
         <button class="menu-item" @click="handleMenuAction('diary')">📔 查看日记</button>
       </div>
     </div>
@@ -366,6 +368,9 @@ onMounted(async () => {
   // 获取动作状态
   await loadActionStatus()
 
+  // 获取财神状态
+  await loadFortuneStatus()
+
   // 获取形态进化信息
   await loadFormInfo()
 
@@ -426,7 +431,10 @@ const actionStatus = ref({
 // 加载动作状态
 const loadActionStatus = async () => {
   try {
-    const res = await fetch(`${API_BASE}/actions/status?user_id=1`)
+    const token = localStorage.getItem('caigod_token')
+    const res = await fetch(`${API_BASE}/actions/status`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    })
     const data = await res.json()
     actionStatus.value = data
   } catch (err) {
@@ -445,6 +453,25 @@ const loadFormInfo = async () => {
     }
   } catch (err) {
     console.error('Load form info error:', err)
+  }
+}
+
+// 加载财神状态（金币等）
+const loadFortuneStatus = async () => {
+  try {
+    const token = localStorage.getItem('caigod_token')
+    const res = await fetch(`${API_BASE}/fortune/status`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    })
+    const data = await res.json()
+    if (data.fortune) {
+      mood.value = data.fortune.mood_value
+      energy.value = data.fortune.energy_value
+      intimacy.value = data.fortune.intimacy_value
+      coins.value = data.fortune.coin_balance
+    }
+  } catch (err) {
+    console.error('Load fortune status error:', err)
   }
 }
 
@@ -517,6 +544,36 @@ const gift = () => {
   showMoreMenu.value = false
 }
 
+// 每日签到
+const doCheckin = async () => {
+  try {
+    const token = localStorage.getItem('caigod_token')
+    console.log('Checkin token:', token ? 'exists' : 'missing')
+    const res = await fetch(`${API_BASE}/fortune/checkin`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      }
+    })
+    const data = await res.json()
+    console.log('Checkin response:', data)
+
+    if (data.success) {
+      coins.value = data.coinBalance
+      showTouchFeedback('✅', `签到成功！+${data.reward.coins}金币`)
+    } else if (data.error === 'ALREADY_CHECKED_IN') {
+      showTouchFeedback('📅', '今日已签到')
+    } else {
+      showTouchFeedback('😢', data.message || '签到失败')
+    }
+  } catch (err) {
+    console.error('Checkin error:', err)
+    showTouchFeedback('😢', '签到出错啦')
+  }
+  showMoreMenu.value = false
+}
+
 const openChat = () => {
   router.push('/chat')
 }
@@ -541,6 +598,12 @@ const handleMenuAction = async (action) => {
       break
     case 'diary':
       router.push('/diary')
+      break
+    case 'checkin':
+      await doCheckin()
+      break
+    case 'shop':
+      router.push('/shop')
       break
   }
 

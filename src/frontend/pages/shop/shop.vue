@@ -86,10 +86,16 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
+
+// Token from localStorage (moved to onMounted for reactivity)
+const token = ref('')
 
 // Coin balance
-const coinBalance = ref(580)
+const coinBalance = ref(0)
 
 // Categories
 const categories = ref([
@@ -160,25 +166,88 @@ const closePreview = () => {
 }
 
 // Buy item
-const buyItem = (item) => {
+const buyItem = async (item) => {
   if (item.owned || coinBalance.value < item.price) return
 
-  coinBalance.value -= item.price
-  item.owned = true
+  try {
+    const res = await fetch('/api/shop/buy', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token.value}`
+      },
+      body: JSON.stringify({ item_id: item.id })
+    })
+    const data = await res.json()
 
-  showSuccess()
+    if (data.success) {
+      coinBalance.value = data.coinBalance
+      item.owned = true
+      showSuccess()
+    } else {
+      alert(data.message || '购买失败')
+    }
+  } catch (err) {
+    console.error('Buy error:', err)
+    alert('购买失败')
+  }
 }
 
 // Buy and wear
-const buyAndWear = (item) => {
+const buyAndWear = async (item) => {
   if (item.owned || coinBalance.value < item.price) return
 
-  coinBalance.value -= item.price
-  item.owned = true
-  closePreview()
+  try {
+    const res = await fetch('/api/shop/buy', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token.value}`
+      },
+      body: JSON.stringify({ item_id: item.id })
+    })
+    const data = await res.json()
 
-  showSuccess()
+    if (data.success) {
+      coinBalance.value = data.coinBalance
+      item.owned = true
+      closePreview()
+      showSuccess()
+    } else {
+      alert(data.message || '购买失败')
+    }
+  } catch (err) {
+    console.error('Buy error:', err)
+    alert('购买失败')
+  }
 }
+
+// Fetch shop items on mount
+onMounted(async () => {
+  token.value = localStorage.getItem('caigod_token') || ''
+  console.log('Shop page token:', token.value ? 'exists' : 'missing')
+  try {
+    const res = await fetch('/api/shop/items', {
+      headers: { 'Authorization': `Bearer ${token.value}` }
+    })
+    const data = await res.json()
+    console.log('Shop API response:', data)
+    if (data.items) {
+      coinBalance.value = data.coinBalance
+      // Use API items directly
+      products.value = data.items.map(item => ({
+        id: item.id,
+        category: item.category,
+        name: item.name,
+        price: item.price,
+        image: item.icon_url || '🎁',
+        owned: item.owned > 0
+      }))
+    }
+  } catch (err) {
+    console.error('Fetch items error:', err)
+  }
+})
 
 // Show success toast
 const showSuccess = () => {

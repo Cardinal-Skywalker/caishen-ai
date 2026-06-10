@@ -2,7 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { isLoggedIn, getToken, verifyToken, removeToken } from '../utils/auth'
 
 // Public routes that don't require auth
-const publicRoutes = ['/login', '/register', '/admin_login']
+const publicRoutes = ['/login', '/register', '/admin_login', '/admin']
 
 const routes = [
   {
@@ -69,7 +69,7 @@ const routes = [
     path: '/admin',
     name: 'admin',
     component: () => import('../../pages/admin/admin.vue'),
-    meta: { requiresAuth: true }
+    meta: { requiresAuth: false, requiresAdmin: true }
   },
   {
     path: '/settings',
@@ -95,10 +95,31 @@ let tokenVerified = false
 
 // Navigation guard with auth protection
 router.beforeEach(async (to, from, next) => {
+  console.log('Route guard:', to.path, 'from:', from.path)
+
   // Check if route requires auth (default to true if not specified)
   const requiresAuth = to.meta.requiresAuth !== false
+  const requiresAdmin = to.meta.requiresAdmin === true
 
-  // Allow access to public routes
+  // Check admin access FIRST (before public routes check)
+  if (to.path === '/admin' || to.path === '/admin_login') {
+    console.log('Admin route detected')
+    if (to.path === '/admin_login') {
+      next()
+      return
+    }
+    // For /admin, check admin token
+    const adminToken = localStorage.getItem('admin_token')
+    console.log('Admin token:', adminToken ? 'exists' : 'missing')
+    if (!adminToken) {
+      next('/admin_login')
+      return
+    }
+    next()
+    return
+  }
+
+  // Allow access to other public routes
   if (publicRoutes.includes(to.path)) {
     next()
     return

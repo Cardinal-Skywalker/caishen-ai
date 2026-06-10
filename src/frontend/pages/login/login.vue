@@ -40,12 +40,18 @@
         <span>还没有账号？</span>
         <span class="link" @click="goRegister">立即注册</span>
       </p>
+      <p class="links admin-link">
+        <span class="link" @click="goAdminLogin">管理员入口</span>
+      </p>
     </form>
   </div>
 </template>
 
 <script setup>
 import { ref, reactive } from 'vue'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
 
 const form = reactive({
   username: '',
@@ -132,7 +138,11 @@ const handleLogin = async () => {
 }
 
 const goRegister = () => {
-  window.location.href = '/register'
+  router.push('/register')
+}
+
+const goAdminLogin = () => {
+  router.push('/admin_login')
 }
 </script>
 
@@ -256,5 +266,10 @@ const goRegister = () => {
 
 .link:hover {
   text-decoration: underline;
+}
+
+.admin-link {
+  margin-top: 10px;
+  font-size: 12px;
 }
 </style>

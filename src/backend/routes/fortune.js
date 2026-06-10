@@ -116,7 +116,8 @@ router.post('/interact', authenticate, async (req, res) => {
       'tap_face': { mood: 8, energy: 0, intimacy: 5, coins: 0 },
       'tap_body': { mood: 5, energy: 0, intimacy: 3, coins: 0 },
       'complete_task': { mood: 15, energy: 0, intimacy: 10, coins: 30 },
-      'give_gift': { mood: 25, energy: 0, intimacy: 15, coins: 0 }
+      'give_gift': { mood: 25, energy: 0, intimacy: 15, coins: 0 },
+      'daily_checkin': { mood: 5, energy: 5, intimacy: 2, coins: 20 }
     };
     
     const effect = effects[interaction_type] || { mood: 0, energy: 0, intimacy: 0, coins: 0 };
@@ -158,6 +159,67 @@ router.post('/interact', authenticate, async (req, res) => {
   } catch (err) {
     console.error('Interact error:', err);
     res.status(500).json({ error: 'Failed to record interaction' });
+  }
+});
+
+// Daily check-in
+router.post('/checkin', authenticate, async (req, res) => {
+  try {
+    const db = global.db;
+
+    // Get fortune
+    const [fortunes] = await db.execute(
+      'SELECT id, last_checkin_at, coin_balance FROM fortunes WHERE user_id = ?',
+      [req.userId]
+    );
+
+    if (fortunes.length === 0) {
+      return res.status(404).json({ error: 'Fortune not found' });
+    }
+
+    const fortune = fortunes[0];
+    const lastCheckin = fortune.last_checkin_at;
+    const now = new Date();
+
+    // Check if already checked in today
+    if (lastCheckin) {
+      const lastCheckinDate = new Date(lastCheckin);
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const lastDate = new Date(lastCheckinDate.getFullYear(), lastCheckinDate.getMonth(), lastCheckinDate.getDate());
+
+      if (lastDate.getTime() >= today.getTime()) {
+        return res.status(400).json({ success: false, error: 'ALREADY_CHECKED_IN', message: '今日已签到' });
+      }
+    }
+
+    // Award coins for check-in
+    const checkinReward = 20;
+    await db.execute(
+      'UPDATE fortunes SET coin_balance = coin_balance + ?, last_checkin_at = NOW() WHERE id = ?',
+      [checkinReward, fortune.id]
+    );
+
+    // Record interaction
+    await db.execute(
+      `INSERT INTO interactions (fortune_id, interaction_type, mood_change, energy_change, intimacy_change, coin_change)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [fortune.id, 'daily_checkin', 5, 5, 2, checkinReward]
+    );
+
+    res.json({
+      success: true,
+      message: '签到成功！',
+      reward: {
+        coins: checkinReward,
+        mood: 5,
+        energy: 5,
+        intimacy: 2
+      },
+      coinBalance: fortune.coin_balance + checkinReward
+    });
+  } catch (err) {
+    console.error('Checkin error:', err);
+    res.status(500).json({ error: 'Check-in failed' });
   }
 });
 

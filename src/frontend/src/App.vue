@@ -67,8 +67,16 @@ const goTo = (path) => {
 
 // Check login status on app startup
 onMounted(async () => {
-  // Skip if already on public route
-  if (['/login', '/register', '/admin_login'].includes(route.path)) {
+  // Skip if already on public route (including admin)
+  if (['/login', '/register', '/admin_login', '/admin'].includes(route.path)) {
+    return
+  }
+
+  // Check if admin token exists
+  const adminToken = localStorage.getItem('admin_token')
+  if (adminToken) {
+    // Admin is logged in, go to admin page
+    router.replace('/admin')
     return
   }
 

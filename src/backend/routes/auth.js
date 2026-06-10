@@ -95,6 +95,7 @@ router.post('/register', async (req, res) => {
     );
     
     res.status(201).json({
+      success: true,
       message: 'Registration successful',
       token,
       user: { id: result.insertId, username, nickname }
@@ -153,6 +154,7 @@ router.post('/login', async (req, res) => {
     );
 
     res.json({
+      success: true,
       message: 'Login successful',
       token,
       user: { id: user.id, username: user.username, nickname: user.nickname, role: user.role }

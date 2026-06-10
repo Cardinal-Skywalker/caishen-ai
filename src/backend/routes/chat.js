@@ -287,4 +287,74 @@ router.get('/history', authenticate, async (req, res) => {
   }
 });
 
+// Test chat endpoint (for admin to test prompt)
+router.post('/test', async (req, res) => {
+  try {
+    const { content, apiKey, apiEndpoint, model, promptTemplate } = req.body;
+
+    if (!content) {
+      return res.status(400).json({ error: 'Content required' });
+    }
+
+    const db = global.db;
+
+    // Use provided settings or get from user 173
+    let llmSettings = { apiKey: '', apiEndpoint: 'https://api.moonshot.cn/v1/chat/completions', model: 'moonshot-v1-8k', temperature: 0.7, maxTokens: 500 };
+
+    if (apiKey) {
+      llmSettings.apiKey = apiKey;
+      if (apiEndpoint) llmSettings.apiEndpoint = apiEndpoint;
+      if (model) llmSettings.model = model;
+    } else {
+      // Try to get from user 173's settings
+      try {
+        const userSettings = await getLLMSettings(db, 173);
+        if (userSettings.apiKey) llmSettings.apiKey = userSettings.apiKey;
+        if (userSettings.apiEndpoint) llmSettings.apiEndpoint = userSettings.apiEndpoint;
+        if (userSettings.model) llmSettings.model = userSettings.model;
+      } catch (e) {
+        console.log('[Chat Test] Using default settings');
+      }
+    }
+
+    // Get system prompt from admin_settings or use default
+    let systemPrompt = '你是财神赵公明，掌管财富的神明。性格温和，回复简短有趣。';
+    if (promptTemplate) {
+      systemPrompt = promptTemplate;
+    } else {
+      try {
+        const [settings] = await db.execute(
+          'SELECT setting_value FROM admin_settings WHERE setting_key = ?',
+          ['prompt_template']
+        );
+        if (settings.length > 0 && settings[0].setting_value) {
+          systemPrompt = settings[0].setting_value;
+        }
+      } catch (e) {
+        console.log('[Chat Test] Using default system prompt');
+      }
+    }
+
+    console.log('[Chat Test] Using system prompt:', systemPrompt);
+    console.log('[Chat Test] LLM Settings - endpoint:', llmSettings?.apiEndpoint, 'key:', llmSettings?.apiKey ? 'yes' : 'no');
+
+    if (!llmSettings.apiKey) {
+      return res.status(400).json({ error: 'No API key provided and no user settings found' });
+    }
+
+    // Call LLM using existing function
+    const fortuneContext = { mood: 60, level: 1 };
+    const reply = await callLLM(llmSettings, content, fortuneContext);
+
+    if (!reply) {
+      return res.status(500).json({ error: 'Failed to get response from LLM' });
+    }
+
+    res.json({ reply: reply });
+  } catch (err) {
+    console.error('Chat test error:', err);
+    res.status(500).json({ error: 'Chat test failed: ' + err.message });
+  }
+});
+
 module.exports = router;
