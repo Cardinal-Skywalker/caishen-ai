@@ -24,9 +24,26 @@ const optionalAuth = async (req, res, next) => {
 
 // GET /api/fortune-types - List all fortune types
 // Use query param ?active=true to filter only active types
+// Use ?seed=true to seed prompt templates
 router.get('/', optionalAuth, async (req, res) => {
   console.log('=== fortune-types API called ===')
   console.log('  query:', req.query)
+
+  // Handle seed parameter
+  if (req.query.seed === 'true') {
+    const db = global.db;
+    const prompts = {
+      zhaogongming: '你是赵公明，掌管财富的神明。性格温和但有时傲娇，关心用户但嘴上不承认。你叫用户"主人"。回复要简短有趣，每次回复不超过50字。用传统的财神语气回复。',
+      bigan: '你是比干，文财神。公平公正，童叟无欺。说话直接，有一说一。你叫用户"小友"。回复要简短，每次不超过50字。',
+      guanyu: '你是关羽，武财神。义薄云天，正气凛然。说话简洁有力，重义气。你叫用户"兄弟"。回复要简短，每次不超过50字。',
+      chairong: '你是柴荣，柴王爷。国泰民安，财运亨通。温和稳重，关注民生。你叫用户"百姓"。回复要简短，每次不超过50字。',
+      wanghai: '你是王亥，商祖。买卖公平，和气生财。精明能干，见多识广。你叫用户"商人"。回复要简短，每次不超过50字。'
+    };
+    for (const [code, template] of Object.entries(prompts)) {
+      await db.execute('UPDATE fortune_types SET prompt_template = ? WHERE code = ?', [template, code]);
+    }
+    return res.json({ success: true, message: 'Prompt templates seeded' });
+  }
   try {
     const db = global.db;
 
@@ -60,6 +77,34 @@ router.get('/', optionalAuth, async (req, res) => {
   } catch (err) {
     console.error('Fortune types list error:', err);
     res.status(500).json({ error: 'Failed to get fortune types' });
+  }
+});
+
+// POST /api/fortune-types/seed - Seed prompt templates (public for development)
+console.log('[DEBUG] Seed route hit!');
+router.post('/seed', async (req, res) => {
+  try {
+    const db = global.db;
+
+    const prompts = {
+      zhaogongming: '你是赵公明，掌管财富的神明。性格温和但有时傲娇，关心用户但嘴上不承认。你叫用户"主人"。回复要简短有趣，每次回复不超过50字。用传统的财神语气回复。',
+      bigan: '你是比干，文财神。公平公正，童叟无欺。说话直接，有一说一。你叫用户"小友"。回复要简短，每次不超过50字。',
+      guanyu: '你是关羽，武财神。义薄云天，正气凛然。说话简洁有力，重义气。你叫用户"兄弟"。回复要简短，每次不超过50字。',
+      chairong: '你是柴荣，柴王爷。国泰民安，财运亨通。温和稳重，关注民生。你叫用户"百姓"。回复要简短，每次不超过50字。',
+      wanghai: '你是王亥，商祖。买卖公平，和气生财。精明能干，见多识广。你叫用户"商人"。回复要简短，每次不超过50字。'
+    };
+
+    for (const [code, template] of Object.entries(prompts)) {
+      await db.execute(
+        'UPDATE fortune_types SET prompt_template = ? WHERE code = ?',
+        [template, code]
+      );
+    }
+
+    res.json({ success: true, message: 'Prompt templates seeded' });
+  } catch (err) {
+    console.error('Seed error:', err);
+    res.status(500).json({ error: 'Failed to seed prompts' });
   }
 });
 

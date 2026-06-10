@@ -970,7 +970,7 @@
     {
       "id": "TASK-055",
       "description": "Add admin fortune management UI",
-      "status": "completed",
+      "status": "pending",
       "priority": 55,
       "details": {
         "description": "Update admin page to include five-fortunes management section\n\nChanges Required:\n1. Add fortune types list with edit/test buttons\n2. Add fortune edit modal\n3. Add fortune-specific chat test section\n\nAdmin Page Update (src/frontend/pages/admin/admin.vue):\n\nNew Section:\n```html\n<div class=\"section\">\n  <h3>五路财神管理</h3>\n  <div class=\"fortune-list\">\n    <div v-for=\"ft in fortuneTypes\" :key=\"ft.id\" class=\"fortune-item\">\n      <span class=\"fortune-emoji\">{{ ft.avatarEmoji }}</span>\n      <span class=\"fortune-name\">{{ ft.name }}</span>\n      <button @click=\"editFortune(ft)\">编辑</button>\n      <button @click=\"testFortune(ft)\">测试</button>\n    </div>\n  </div>\n</div>\n```\n\nFeatures:\n1. List all 5 fortune types\n2. Edit button -> opens modal with prompt editor\n3. Test button -> shows chat test section pre-selected with that fortune\n4. Save button -> calls PUT /api/admin/fortune-types/:code/prompt\n5. Test sends to POST /api/admin/fortune-types/:code/chat\n\nReference: [docs/five-fortunes-system.md](../docs/five-fortunes-system.md)",
@@ -989,7 +989,7 @@
     {
       "id": "TASK-056",
       "description": "Add fortune types API to public route",
-      "status": "completed",
+      "status": "pending",
       "priority": 56,
       "details": {
         "description": "Make fortune-types API accessible without auth for fortune selection page\n\nChanges:\n1. Add route: GET /api/fortune-types (public, no auth required)\n2. Keep admin routes protected with authenticateAdmin middleware\n\nFiles to modify:\n- src/backend/routes/fortune-types.js\n- Remove authenticate middleware from public GET endpoints\n\nReference: [docs/five-fortunes-system.md](../docs/five-fortunes-system.md)",
@@ -1007,7 +1007,7 @@
     {
       "id": "TASK-057",
       "description": "Add fortune select API for users",
-      "status": "completed",
+      "status": "pending",
       "priority": 57,
       "details": {
         "description": "Create API for users to select their fortune type\n\nAPI Endpoint:\nPOST /api/fortune/select\n\nRequest:\n```json\n{\n  \"fortuneTypeId\": 1\n}\n```\n\nResponse:\n```json\n{\n  \"success\": true,\n  \"message\": \"财神选择成功\",\n  \"fortune\": {\n    \"id\": 1,\n    \"fortuneName\": \"赵公明\",\n    \"fortuneCode\": \"zhaogongming\",\n    \"fortuneTypeId\": 1,\n    \"avatarEmoji\": \"🧧\"\n  }\n}\n```\n\nBackend Logic:\n1. Validate fortuneTypeId exists in fortune_types\n2. Update fortunes table set fortune_type_id = ?, fortune_code = ? where user_id = ?\n3. Return updated fortune info\n\nFiles:\n- src/backend/routes/fortune.js (add new route)\n\nReference: [docs/five-fortunes-system.md](../docs/five-fortunes-system.md)",
@@ -1027,7 +1027,7 @@
     {
       "id": "TASK-058",
       "description": "E2E testing for five-fortunes system",
-      "status": "completed",
+      "status": "pending",
       "priority": 58,
       "details": {
         "description": "Comprehensive E2E tests for five-fortunes system\n\n\n\nDevelopment Doc: [docs/five-fortunes-system.md](../docs/five-fortunes-system.md)\n\nTest Cases:\n\n1. Fortune Selection Flow\n   - New user registers -> redirected to fortune select\n   - User selects a fortune\n   - Home page shows selected fortune\n\n2. Fortune-specific Chat\n   - User with 赵公明 chats -> gets 财神 style response\n   - User with 比干 chats -> gets 文财神 style response\n   - Each fortune uses their own prompt\n\n3. Admin Fortune Management\n   - Admin logs in\n   - Sees 5 fortune types listed\n   - Edits prompt for one fortune\n   - Tests chat with that fortune\n   - Prompt changes reflected in responses\n\n4. Data Integrity\n   - Fortune selection persists after logout/login\n   - Each user can only see their own fortune\n\nTest Commands:\n```bash\nnpx playwright test tests/five-fortunes.spec.ts --trace on\n```\n\nExpected: 20+ test cases covering all flows",
