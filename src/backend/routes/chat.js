@@ -8,7 +8,7 @@ const jwt = require('jsonwebtoken');
 const { getLLMSettings } = require('../lib/llm-helper');
 
 // Call LLM API
-async function callLLM(settings, userMessage, fortuneContext) {
+async function callLLM(settings, userMessage, fortuneContext, fortuneInfo = {}) {
   let endpoint = settings.apiEndpoint || 'https://api.moonshot.cn/v1';
   if (!endpoint.includes('/chat/completions')) {
     endpoint = endpoint.endsWith('/v1') ? endpoint + '/chat/completions' : endpoint + '/v1/chat/completions';
@@ -17,7 +17,9 @@ async function callLLM(settings, userMessage, fortuneContext) {
   const key = settings.apiKey;
   const model = settings.model;
 
-  const systemPrompt = `你是一个名叫赵公明的财神，性格温和但有点傲娇，会关心人但嘴上不承认。你叫用户"主人"。根据用户的心情用合适的语气回复。`;
+  // Use fortune-specific prompt or default
+  const defaultPrompt = `你是一个名叫${fortuneInfo.name || '赵公明'}的财神，性格温和但有点傲娇，会关心人但嘴上不承认。你叫用户"主人"。根据用户的心情用合适的语气回复。`;
+  const systemPrompt = fortuneInfo.prompt_template || defaultPrompt;
 
   const userPrompt = `用户说: "${userMessage}"\n财神心情值: ${fortuneContext.mood}/100\n关系等级: ${fortuneContext.level}\n请用一句话回复，简洁有趣。`;
 
@@ -157,9 +159,13 @@ router.post('/send', authenticate, async (req, res) => {
 
     const db = global.db;
 
-    // Get fortune for this user
+    // Get fortune for this user with fortune_type info
     const [fortunes] = await db.execute(
-      'SELECT id, mood_value, relationship_level, is_online FROM fortunes WHERE user_id = ?',
+      `SELECT f.id, f.mood_value, f.relationship_level, f.is_online, f.fortune_code,
+              ft.prompt_template, ft.catchphrase, ft.name as fortune_name
+       FROM fortunes f
+       LEFT JOIN fortune_types ft ON f.fortune_code = ft.code
+       WHERE f.user_id = ?`,
       [req.userId]
     );
 
@@ -192,6 +198,9 @@ router.post('/send', authenticate, async (req, res) => {
         aiResponse = await callLLM(llmSettings, content, {
           mood: fortune.mood_value,
           level: fortune.relationship_level
+        }, {
+          name: fortune.fortune_name,
+          prompt_template: fortune.prompt_template
         });
         console.log('[Chat] LLM response:', aiResponse);
       } catch (err) {

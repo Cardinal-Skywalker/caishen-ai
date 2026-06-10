@@ -951,7 +951,7 @@
     {
       "id": "TASK-054",
       "description": "Update chat to use fortune-specific prompts",
-      "status": "pending",
+      "status": "completed",
       "priority": 54,
       "details": {
         "description": "Modify chat API to use fortune-type specific prompt template\n\nChanges Required:\n1. Backend /api/chat/send - get prompt_template from fortune_types based on fortune_code\n2. Use fortune-specific system prompt in LLM call\n\nFlow:\n1. User sends message\n2. API gets user's fortune_code from fortunes table\n3. API gets prompt_template from fortune_types where code = fortune_code\n4. Build messages with fortune-specific prompt\n5. Call LLM and return response\n\nCode Logic:\n```javascript\n// Get user's fortune\nconst [fortunes] = await db.execute(\n  'SELECT f.*, ft.prompt_template, ft.catchphrase \n   FROM fortunes f \n   LEFT JOIN fortune_types ft ON f.fortune_code = ft.code \n   WHERE f.user_id = ?', \n  [req.userId]\n);\n\n// Build system prompt\nconst systemPrompt = fortune.prompt_template || defaultPrompt;\n```\n\nDevelopment Doc: docs/five-fortunes-system.md Section 6.2\n\nTest Cases:\n1. User with 赵公明 gets response in 财神 style\n2. User with 比干 gets response in 文财神 style\n3. Each fortune responds with their catchphrase",
