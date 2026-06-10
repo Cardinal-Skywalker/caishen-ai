@@ -1007,7 +1007,7 @@
     {
       "id": "TASK-057",
       "description": "Add fortune select API for users",
-      "status": "pending",
+      "status": "completed",
       "priority": 57,
       "details": {
         "description": "Create API for users to select their fortune type\n\nAPI Endpoint:\nPOST /api/fortune/select\n\nRequest:\n```json\n{\n  \"fortuneTypeId\": 1\n}\n```\n\nResponse:\n```json\n{\n  \"success\": true,\n  \"message\": \"财神选择成功\",\n  \"fortune\": {\n    \"id\": 1,\n    \"fortuneName\": \"赵公明\",\n    \"fortuneCode\": \"zhaogongming\",\n    \"fortuneTypeId\": 1,\n    \"avatarEmoji\": \"🧧\"\n  }\n}\n```\n\nBackend Logic:\n1. Validate fortuneTypeId exists in fortune_types\n2. Update fortunes table set fortune_type_id = ?, fortune_code = ? where user_id = ?\n3. Return updated fortune info\n\nFiles:\n- src/backend/routes/fortune.js (add new route)\n\nReference: [docs/five-fortunes-system.md](../docs/five-fortunes-system.md)",
