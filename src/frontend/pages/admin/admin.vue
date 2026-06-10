@@ -65,7 +65,9 @@
           <button class="save-btn" @click="saveFortuneType" :disabled="savingFt">
             {{ savingFt ? '保存中...' : '保存' }}
           </button>
-          <button class="test-btn" @click="testFortuneChat">测试对话</button>
+          <button class="test-btn" @click="testFortuneChat" :disabled="testLoading">
+            {{ testLoading ? '测试中...' : '测试对话' }}
+          </button>
         </div>
       </div>
     </div>
@@ -186,10 +188,54 @@ const saveFortuneType = async () => {
   }
 }
 
+// Test fortune chat state
+const testFortuneCode = ref(null)
+
+// Current fortune being tested (for edit modal)
+const currentTestFortune = ref(null)
+const testLoading = ref(false)
+
 const testFortuneChat = async () => {
-  if (!editingFortune.value) return
-  // Use the test chat section with this fortune selected
-  alert(`将使用 ${editingFortune.value.name} 进行测试`)
+  if (!editingFortune.value || testLoading.value) return
+
+  testLoading.value = true
+  currentTestFortune.value = editingFortune.value
+
+  // Ask user for test message
+  const message = prompt(`请输入测试消息 (测试 ${editingFortune.value.name}):`)
+  if (!message) {
+    testLoading.value = false
+    return
+  }
+
+  try {
+    const token = localStorage.getItem('admin_token')
+    const res = await fetch(`/api/admin/fortune-types/${editingFortune.value.code}/chat`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        message: message,
+        apiKey: apiKey.value || undefined,
+        apiEndpoint: apiEndpoint.value || undefined,
+        model: apiModel.value || undefined
+      })
+    })
+
+    const data = await res.json()
+    if (data.reply) {
+      alert(`财神回复: ${data.reply}`)
+    } else if (data.error) {
+      alert(`错误: ${data.error}`)
+    }
+  } catch (err) {
+    alert('请求失败: ' + err.message)
+  } finally {
+    testLoading.value = false
+  }
+}
 
 const sendChatMessage = async () => {
   if (!chatInput.value.trim() || chatLoading.value) return
