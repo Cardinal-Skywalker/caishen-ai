@@ -24,3 +24,10 @@
 
 ## Verification Method:
 API tests via curl to test server on port 30000
+
+## Acceptance Criteria Check:
+
+✓ Prompt saves to database - PUT endpoint successfully updates fortune_types table
+✓ Chat returns fortune-specific response - POST endpoint uses fortune type's prompt_template
+
+## Result: PASSED
