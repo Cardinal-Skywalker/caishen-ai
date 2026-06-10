@@ -445,3 +445,11 @@
 - Response: All 5 fortune types returned (赵公明, 比干, 关羽, 柴荣, 王亥)
 - Git commit: (below)
 [2026-06-10 15:49:29] TASK-049: Create fortune-types API routes - COMPLETED - Verified: Developer+Verifier+Fixer loop
+
+[TASK-050] Create admin fortune-types management API
+- Status: COMPLETED
+- Verified: API tests - all 3 endpoints work correctly
+- Endpoints: GET /api/admin/fortune-types (list), PUT /api/admin/fortune-types/:code/prompt (update), POST /api/admin/fortune-types/:code/chat (test)
+- Response: All 5 fortune types returned with prompts
+- Git commit: (below)
+[2026-06-10 XX:XX:XX] TASK-050: Create admin fortune-types management API - COMPLETED - Verified: API tests

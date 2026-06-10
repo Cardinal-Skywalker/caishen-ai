@@ -226,6 +226,168 @@ router.get('/users', authenticateAdmin, async (req, res) => {
   }
 });
 
+// Get all fortune types with prompts (admin only)
+router.get('/fortune-types', authenticateAdmin, async (req, res) => {
+  try {
+    const db = global.db;
+
+    const [fortuneTypes] = await db.execute(
+      'SELECT id, code, name, title, avatar_emoji, prompt_template, personality, catchphrase, is_active, sort_order FROM fortune_types ORDER BY sort_order ASC'
+    );
+
+    res.json({
+      success: true,
+      fortune_types: fortuneTypes.map(ft => ({
+        id: ft.id,
+        code: ft.code,
+        name: ft.name,
+        title: ft.title,
+        avatar_emoji: ft.avatar_emoji,
+        prompt_template: ft.prompt_template,
+        personality: ft.personality,
+        catchphrase: ft.catchphrase,
+        is_active: ft.is_active === 1,
+        sort_order: ft.sort_order
+      }))
+    });
+  } catch (err) {
+    console.error('Get fortune types error:', err);
+    res.status(500).json({ error: 'Failed to get fortune types' });
+  }
+});
+
+// Update fortune type prompt template (admin only)
+router.put('/fortune-types/:code/prompt', authenticateAdmin, async (req, res) => {
+  try {
+    const db = global.db;
+    const { code } = req.params;
+    const { promptTemplate, personality, catchphrase, isActive } = req.body;
+
+    // Check if fortune type exists
+    const [existing] = await db.execute(
+      'SELECT id FROM fortune_types WHERE code = ?',
+      [code]
+    );
+
+    if (existing.length === 0) {
+      return res.status(404).json({ error: 'Fortune type not found' });
+    }
+
+    // Build update query dynamically
+    const updates = [];
+    const params = [];
+
+    if (promptTemplate !== undefined) {
+      updates.push('prompt_template = ?');
+      params.push(promptTemplate);
+    }
+    if (personality !== undefined) {
+      updates.push('personality = ?');
+      params.push(personality);
+    }
+    if (catchphrase !== undefined) {
+      updates.push('catchphrase = ?');
+      params.push(catchphrase);
+    }
+    if (isActive !== undefined) {
+      updates.push('is_active = ?');
+      params.push(isActive ? 1 : 0);
+    }
+
+    if (updates.length === 0) {
+      return res.status(400).json({ error: 'No fields to update' });
+    }
+
+    params.push(code);
+
+    await db.execute(
+      `UPDATE fortune_types SET ${updates.join(', ')} WHERE code = ?`,
+      params
+    );
+
+    res.json({
+      success: true,
+      message: '提示词已更新'
+    });
+  } catch (err) {
+    console.error('Update fortune type prompt error:', err);
+    res.status(500).json({ error: 'Failed to update fortune type prompt' });
+  }
+});
+
+// Test chat with specific fortune type (admin only)
+router.post('/fortune-types/:code/chat', authenticateAdmin, async (req, res) => {
+  try {
+    const db = global.db;
+    const { code } = req.params;
+    const { message, apiKey, apiEndpoint, model } = req.body;
+
+    if (!message) {
+      return res.status(400).json({ error: 'message required' });
+    }
+
+    // Get fortune type details
+    const [fortuneTypes] = await db.execute(
+      'SELECT * FROM fortune_types WHERE code = ?',
+      [code]
+    );
+
+    if (fortuneTypes.length === 0) {
+      return res.status(404).json({ error: 'Fortune type not found' });
+    }
+
+    const fortuneType = fortuneTypes[0];
+    const promptTemplate = fortuneType.prompt_template || `你是财神${fortuneType.name}，${fortuneType.title}。${fortuneType.personality || '性格温和但有时也会捉弄人。'}回复要简短有趣，每次回复不超过50字。`;
+
+    // Get LLM settings (from request or database)
+    const llmApiKey = apiKey || process.env.LLM_API_KEY;
+    const llmEndpoint = apiEndpoint || process.env.LLM_API_ENDPOINT || 'https://api.moonshot.cn/v1/chat/completions';
+    const llmModel = model || process.env.LLM_MODEL || 'moonshot-v1-8k';
+
+    if (!llmApiKey) {
+      return res.status(400).json({ error: 'API key required' });
+    }
+
+    // Call LLM API
+    const fullPrompt = `${promptTemplate}\n\n用户: ${message}\n财神:`;
+
+    const response = await fetch(llmEndpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${llmApiKey}`
+      },
+      body: JSON.stringify({
+        model: llmModel,
+        messages: [{ role: 'user', content: fullPrompt }],
+        max_tokens: 200,
+        temperature: 0.7
+      })
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('LLM API error:', errorText);
+      return res.status(500).json({ error: 'LLM API call failed' });
+    }
+
+    const data = await response.json();
+    const reply = data.choices?.[0]?.message?.content || fortuneType.catchphrase || '善哉善哉';
+
+    res.json({
+      success: true,
+      reply,
+      fortune_type: {
+        code: fortuneType.code,
+        name: fortuneType.name
+      }
+    });
+  } catch (err) {
+    console.error('Test chat error:', err);
+    res.status(500).json({ error: 'Failed to test chat' });
+  }
+});
+
 // Get system stats (admin only)
 router.get('/stats', authenticateAdmin, async (req, res) => {
   try {
