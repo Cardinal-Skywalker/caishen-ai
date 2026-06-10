@@ -26,19 +26,20 @@ const authenticate = async (req, res, next) => {
 router.get('/status', authenticate, async (req, res) => {
   try {
     const db = global.db;
-    
+
     const [fortunes] = await db.execute(
-      `SELECT f.*, c.seriousness, c.affinity, c.fortune_rating, c.catchphrase
+      `SELECT f.*, c.seriousness, c.affinity, c.fortune_rating, c.catchphrase, ft.avatar_emoji
        FROM fortunes f
        LEFT JOIN characters c ON c.fortune_id = f.id
+       LEFT JOIN fortune_types ft ON f.fortune_type_id = ft.id
        WHERE f.user_id = ?`,
       [req.userId]
     );
-    
+
     if (fortunes.length === 0) {
       return res.status(404).json({ error: 'Fortune not found' });
     }
-    
+
     res.json({ fortune: fortunes[0] });
   } catch (err) {
     console.error('Status error:', err);

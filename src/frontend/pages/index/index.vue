@@ -39,7 +39,7 @@
               <span class="zone-label">脚</span>
             </div>
           </div>
-          <span class="avatar-emoji" :style="formEmojiStyle">{{ formEmoji }}</span>
+          <span class="avatar-emoji" :style="formEmojiStyle">{{ fortuneEmoji || formEmoji }}</span>
         </div>
       </div>
       <div class="fortune-name">{{ fortuneName }}{{ fortuneTitle ? '·' + fortuneTitle : '' }}</div>
@@ -170,8 +170,9 @@ let heartbeatTimer = null
 const HEARTBEAT_INTERVAL = 30000 // 30秒轮询一次
 
 // 基本状态
-const fortuneName = ref('赵公明')
-const fortuneTitle = ref('正财神')
+const fortuneName = ref('')
+const fortuneTitle = ref('')
+const fortuneEmoji = ref('🧧') // 默认头像
 const mood = ref(75)
 const energy = ref(85)
 const intimacy = ref(320)
@@ -456,7 +457,7 @@ const loadFormInfo = async () => {
   }
 }
 
-// 加载财神状态（金币等）
+// 加载财神状态（名称、头像、心情、金币等）
 const loadFortuneStatus = async () => {
   try {
     const token = localStorage.getItem('caigod_token')
@@ -465,13 +466,24 @@ const loadFortuneStatus = async () => {
     })
     const data = await res.json()
     if (data.fortune) {
+      // 设置财神名称、称号和头像
+      fortuneName.value = data.fortune.fortune_name || ''
+      fortuneTitle.value = data.fortune.fortune_title || ''
+      fortuneEmoji.value = data.fortune.avatar_emoji || '🧧'
+      // 设置状态值
       mood.value = data.fortune.mood_value
       energy.value = data.fortune.energy_value
       intimacy.value = data.fortune.intimacy_value
       coins.value = data.fortune.coin_balance
+
+      console.log('[Fortune] Loaded:', fortuneName.value, fortuneTitle.value, fortuneEmoji.value)
     }
   } catch (err) {
     console.error('Load fortune status error:', err)
+    // 如果出错，使用默认值
+    fortuneName.value = '赵公明'
+    fortuneTitle.value = '正财神'
+    fortuneEmoji.value = '🧧'
   }
 }
 
