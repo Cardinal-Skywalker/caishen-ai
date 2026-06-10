@@ -78,6 +78,14 @@
         "navigationBarTitleText": "我的仓库",
         "navigationBarBackgroundColor": "#FFD700"
       }
+    },
+    {
+      "path": "pages/fortune-select/fortune-select",
+      "style": {
+        "navigationBarTitleText": "选择你的财神",
+        "navigationBarBackgroundColor": "#FFD700",
+        "navigationBarTextStyle": "black"
+      }
     }
   ],
   "globalStyle": {

@@ -162,6 +162,97 @@ router.post('/interact', authenticate, async (req, res) => {
   }
 });
 
+// Select fortune type
+router.post('/select', authenticate, async (req, res) => {
+  try {
+    const { fortuneTypeId } = req.body;
+    const db = global.db;
+
+    if (!fortuneTypeId) {
+      return res.status(400).json({ error: 'fortuneTypeId is required' });
+    }
+
+    // Get fortune type info
+    const [types] = await db.execute(
+      'SELECT * FROM fortune_types WHERE id = ?',
+      [fortuneTypeId]
+    );
+
+    if (types.length === 0) {
+      return res.status(404).json({ error: 'Fortune type not found' });
+    }
+
+    const fortuneType = types[0];
+
+    // Check if user already has a fortune
+    const [fortunes] = await db.execute(
+      'SELECT id FROM fortunes WHERE user_id = ?',
+      [req.userId]
+    );
+
+    if (fortunes.length > 0) {
+      // Update existing fortune
+      await db.execute(
+        `UPDATE fortunes SET
+         fortune_name = ?,
+         fortune_title = ?,
+         fortune_type_id = ?,
+         fortune_code = ?,
+         updated_at = NOW()
+         WHERE user_id = ?`,
+        [fortuneType.name, fortuneType.title, fortuneTypeId, fortuneType.code, req.userId]
+      );
+
+      // Also update character table
+      await db.execute(
+        `UPDATE characters c
+         JOIN fortunes f ON f.id = c.fortune_id
+         SET c.catchphrase = ?
+         WHERE f.user_id = ?`,
+        [fortuneType.catchphrase, req.userId]
+      );
+
+      res.json({
+        success: true,
+        message: `已选择 ${fortuneType.name}`,
+        fortune: {
+          name: fortuneType.name,
+          title: fortuneType.title,
+          code: fortuneType.code
+        }
+      });
+    } else {
+      // Create new fortune
+      const [result] = await db.execute(
+        `INSERT INTO fortunes (user_id, fortune_name, fortune_title, fortune_type_id, fortune_code, mood_value, energy_value, intimacy_value, coin_balance)
+         VALUES (?, ?, ?, ?, ?, 60, 100, 0, 200)`,
+        [req.userId, fortuneType.name, fortuneType.title, fortuneTypeId, fortuneType.code]
+      );
+
+      // Create character record
+      await db.execute(
+        `INSERT INTO characters (fortune_id, seriousness, affinity, fortune_rating, catchphrase)
+         VALUES (?, 80.0, 20.0, 50.0, ?)`,
+        [result.insertId, fortuneType.catchphrase]
+      );
+
+      res.json({
+        success: true,
+        message: `已选择 ${fortuneType.name} 作为你的守护财神`,
+        fortune: {
+          id: result.insertId,
+          name: fortuneType.name,
+          title: fortuneType.title,
+          code: fortuneType.code
+        }
+      });
+    }
+  } catch (err) {
+    console.error('Select error:', err);
+    res.status(500).json({ error: 'Failed to select fortune' });
+  }
+});
+
 // Daily check-in
 router.post('/checkin', authenticate, async (req, res) => {
   try {

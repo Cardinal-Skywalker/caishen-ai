@@ -2,7 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { isLoggedIn, getToken, verifyToken, removeToken } from '../utils/auth'
 
 // Public routes that don't require auth
-const publicRoutes = ['/login', '/register', '/admin_login', '/admin']
+const publicRoutes = ['/login', '/register', '/admin_login', '/admin', '/fortune-select']
 
 const routes = [
   {
@@ -82,6 +82,12 @@ const routes = [
     name: 'inventory',
     component: () => import('../../pages/inventory/inventory.vue'),
     meta: { requiresAuth: true }
+  },
+  {
+    path: '/fortune-select',
+    name: 'fortune-select',
+    component: () => import('../../pages/fortune-select/fortune-select.vue'),
+    meta: { requiresAuth: false }
   }
 ]
 

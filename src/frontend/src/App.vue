@@ -51,7 +51,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { isLoggedIn, verifyToken } from '../utils/auth'
 
@@ -65,10 +65,11 @@ const goTo = (path) => {
   router.push(path)
 }
 
-// Check login status on app startup
-onMounted(async () => {
+// Check login status on route change
+const checkAuth = async () => {
   // Skip if already on public route (including admin)
-  if (['/login', '/register', '/admin_login', '/admin'].includes(route.path)) {
+  const publicRoutes = ['/login', '/register', '/admin_login', '/admin', '/fortune-select']
+  if (publicRoutes.includes(route.path)) {
     return
   }
 
@@ -95,6 +96,19 @@ onMounted(async () => {
 
   // Token valid, redirect to home
   router.replace('/')
+}
+
+// Use watch to check auth on route changes
+watch(
+  () => route.path,
+  (newPath) => {
+    checkAuth()
+  }
+)
+
+// Initial check
+onMounted(() => {
+  checkAuth()
 })
 </script>
 
