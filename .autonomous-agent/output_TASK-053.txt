@@ -1,0 +1,27 @@
+﻿## TASK-053 Completed ✅
+
+**Task:** Update home page to display selected fortune
+
+### Changes Made:
+
+1. **Backend (`src/backend/routes/fortune.js`):**
+   - Added `avatar_emoji` to fortune status API by joining with `fortune_types` table
+   - The API now returns the selected fortune's avatar emoji
+
+2. **Frontend (`src/frontend/pages/index/index.vue`):**
+   - Added `fortuneEmoji` ref variable
+   - Modified `loadFortuneStatus()` to load `fortune_name`, `fortune_title`, and `avatar_emoji` from API
+   - Updated template to display `fortuneEmoji` (with fallback to form emoji)
+   - Added error handling with default fallback values
+
+### Verification:
+- API endpoint `/api/fortune/status` returns:
+  - `fortune_name`: "赵公明"
+  - `fortune_title`: "Zheng Caishen"
+  - `fortune_code`: "zhaogongming"
+- Frontend loads and displays these values from the API
+- Fallback defaults are provided in case of errors
+
+### Git Commits:
+- `193dc04` - Complete TASK-053: Update home page to display selected fortune
+- `7a305b5` - Update TASK-053 status to completed

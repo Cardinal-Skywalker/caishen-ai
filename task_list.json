@@ -1,19 +1,1056 @@
 {
-  "id": "TASK-053",
-  "description": "Update home page to display selected fortune",
-  "status": "completed",
-  "priority": 53,
-  "details": {
-    "description": "Update home page to display user's selected fortune type\n\nChanges Required:\n1. Backend /api/fortune/status - include fortune_type_id, fortune_code, avatar_emoji\n2. Frontend index.vue - display fortune avatar and name from API\n\nBackend Response Update:\n```json\n{\n  \"fortune\": {\n    \"id\": 1,\n    \"fortuneName\": \"赵公明\",\n    \"fortuneCode\": \"zhaogongming\",\n    \"fortuneTypeId\": 1,\n    \"avatarEmoji\": \"🧧\",\n    ...\n  }\n}\n```\n\nFrontend Display:\n- Replace static 🧧 emoji with dynamic {{ fortune.avatarEmoji }}\n- Replace static 财神名 with {{ fortune.fortuneName }}\n- Add fortune title below name: {{ fortune.fortuneTitle }}\n\nFiles to Modify:\n- src/backend/routes/fortune.js\n- src/frontend/pages/index/index.vue\n\nReference: [docs/five-fortunes-system.md](../docs/five-fortunes-system.md)",
-    "dependencies": [
-      "TASK-052"
-    ],
-    "verification": "Home page shows different fortune based on selection",
-    "acceptance": "Home page displays user's selected fortune (emoji, name, title)",
-    "skills": [
-      "Vue3",
-      "Express.js",
-      "API Integration"
-    ]
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "description": "Initialize project structure - uni-app + Node.js",
+      "status": "completed",
+      "priority": 1,
+      "details": {
+        "description": "Initialize complete project structure with uni-app frontend and Node.js backend",
+        "dependencies": [],
+        "verification": "Directories and configs exist",
+        "acceptance": "Project compiles without errors",
+        "skills": [
+          "uni-app",
+          "Node.js"
+        ]
+      }
+    },
+    {
+      "id": "TASK-002",
+      "description": "MySQL database schema - all data tables",
+      "status": "completed",
+      "priority": 2,
+      "details": {
+        "description": "Create all MySQL tables: users, fortunes, diaries, interactions, tasks, shop_items, memories, etc.",
+        "dependencies": [
+          "TASK-001"
+        ],
+        "verification": "Database tables created",
+        "acceptance": "All tables exist with proper indexes",
+        "skills": [
+          "MySQL",
+          "SQL"
+        ]
+      }
+    },
+    {
+      "id": "TASK-003",
+      "description": "Node.js backend Express server with MySQL connection",
+      "status": "completed",
+      "priority": 3,
+      "details": {
+        "description": "Create Express server, connect to MySQL, middleware setup",
+        "dependencies": [
+          "TASK-002"
+        ],
+        "verification": "Server starts, DB connected",
+        "acceptance": "Health check endpoint responds",
+        "skills": [
+          "Express",
+          "mysql2"
+        ]
+      }
+    },
+    {
+      "id": "TASK-004",
+      "description": "User authentication API - register/login/session",
+      "status": "completed",
+      "priority": 4,
+      "details": {
+        "description": "User registration, login, JWT session management, fortune entity auto-creation",
+        "dependencies": [
+          "TASK-003"
+        ],
+        "verification": "Test register/login APIs",
+        "acceptance": "User can register, login, get fortune entity",
+        "skills": [
+          "JWT",
+          "bcryptjs"
+        ]
+      }
+    },
+    {
+      "id": "TASK-005",
+      "description": "uni-app frontend project with Vue3 and UnoCSS",
+      "status": "completed",
+      "priority": 5,
+      "details": {
+        "description": "Initialize uni-app with Vue3 Composition API, UnoCSS configuration, basic page structure",
+        "dependencies": [
+          "TASK-001"
+        ],
+        "verification": "npm run dev:h5 runs successfully",
+        "acceptance": "Blank page displays in browser",
+        "skills": [
+          "uni-app",
+          "Vue3",
+          "UnoCSS"
+        ]
+      }
+    },
+    {
+      "id": "TASK-006",
+      "description": "TabBar navigation with 4 tabs - structure",
+      "status": "completed",
+      "priority": 6,
+      "details": {
+        "description": "Create 4 TabBar pages: Home(首页), Diary(日记), Growth(养成), My(我的) with Vue Router navigation",
+        "dependencies": [
+          "TASK-005"
+        ],
+        "verification": "4 tabs display, navigation works",
+        "acceptance": "Can switch between all 4 tabs",
+        "skills": [
+          "Vue3",
+          "Vue Router"
+        ]
+      }
+    },
+    {
+      "id": "TASK-007",
+      "description": "Homepage - Fortune display area and status panel",
+      "status": "completed",
+      "priority": 7,
+      "details": {
+        "description": "Create fortune avatar display area, status panel (mood/energy/intimacy indicators), today's luck display. Integrate /api/status endpoint",
+        "dependencies": [
+          "TASK-006"
+        ],
+        "verification": "Fortune displays, status loads from API",
+        "acceptance": "Avatar shows, 3 status bars display values",
+        "skills": [
+          "Vue3",
+          "CSS"
+        ]
+      }
+    },
+    {
+      "id": "TASK-008",
+      "description": "Homepage - Quick interaction buttons bar",
+      "status": "completed",
+      "priority": 8,
+      "details": {
+        "description": "Add quick action bar: Voice button (hold to record), 4 shortcut phrases ('早安','辛苦了','财运如何','我想你'), More menu expands to Feed/Sleep/Gift/Diary options",
+        "dependencies": [
+          "TASK-007"
+        ],
+        "verification": "Buttons clickable, more menu works",
+        "acceptance": "Voice recording initiates, shortcuts send messages, more menu opens",
+        "skills": [
+          "uni-app"
+        ]
+      }
+    },
+    {
+      "id": "TASK-009",
+      "description": "Chat page - message bubbles and input area",
+      "status": "completed",
+      "priority": 9,
+      "details": {
+        "description": "Create chat page with: Top bar (back, fortune name + level, settings), Message area (scrollable, user right blue bubble, fortune left gold bubble with avatar), Input area (voice/text toggle, input box, hold-to-talk button, + quick menu)",
+        "dependencies": [
+          "TASK-006"
+        ],
+        "verification": "Messages display in bubbles, input works",
+        "acceptance": "Chat history shows, can send/receive messages",
+        "skills": [
+          "Vue3"
+        ]
+      }
+    },
+    {
+      "id": "TASK-010",
+      "description": "Chat API - send message and AI reply with mood simulation",
+      "status": "completed",
+      "priority": 10,
+      "details": {
+        "description": "Backend /api/chat endpoint: receives user message, simulates fortune mood, returns AI response (mock LLM), stores conversation. Mood-based response variation (happy/low/normal/depressed)",
+        "dependencies": [
+          "TASK-009",
+          "TASK-003"
+        ],
+        "verification": "Send message, receive appropriate reply",
+        "acceptance": "API returns response, mood affects reply style",
+        "skills": [
+          "Express"
+        ]
+      }
+    },
+    {
+      "id": "TASK-011",
+      "description": "Diary page - diary list with filters",
+      "status": "completed",
+      "priority": 11,
+      "details": {
+        "description": "Create diary page with: Top filter tabs (All/Daily/Travel/Interaction/Milestone), Calendar toggle, Diary card list (date, title, summary, image, read status)",
+        "dependencies": [
+          "TASK-006"
+        ],
+        "verification": "Diary list renders, filters work",
+        "acceptance": "All 5 filters work, cards display correctly",
+        "skills": [
+          "Vue3"
+        ]
+      }
+    },
+    {
+      "id": "TASK-012",
+      "description": "Diary detail page - with interactions",
+      "status": "completed",
+      "priority": 12,
+      "details": {
+        "description": "Create diary detail page: Date header + weather, Content body (max 500 chars), Images (1-3), Interaction bar (Like +5 mood, Comment input, Collect to album), Related links (jump to chat, jump to memory)",
+        "dependencies": [
+          "TASK-011"
+        ],
+        "verification": "Detail page shows, actions work",
+        "acceptance": "Can view, like adds +5, collect works",
+        "skills": [
+          "Vue3"
+        ]
+      }
+    },
+    {
+      "id": "TASK-013",
+      "description": "Diary API - CRUD operations",
+      "status": "completed",
+      "priority": 13,
+      "details": {
+        "description": "Backend diary APIs: GET /api/diary (list with filters), GET /api/diary/:id, POST /api/diary/:id/like, POST /api/diary/:id/comment, POST /api/diary/:id/collect",
+        "dependencies": [
+          "TASK-012",
+          "TASK-003"
+        ],
+        "verification": "APIs return correct data",
+        "acceptance": "All diary CRUD APIs work correctly",
+        "skills": [
+          "Express",
+          "MySQL"
+        ]
+      }
+    },
+    {
+      "id": "TASK-014",
+      "description": "Growth page - Character panel with radar chart",
+      "status": "completed",
+      "priority": 14,
+      "details": {
+        "description": "Create character panel page: Radar chart (Seriousness/Affinity/Fortune 3D visualization), Persona card (title based on traits, catchphrase, fortune style recommendation, auto-generated description), Drift timeline (30 days)",
+        "dependencies": [
+          "TASK-006"
+        ],
+        "verification": "Chart displays, data loads",
+        "acceptance": "Radar chart renders, traits show correctly",
+        "skills": [
+          "Canvas"
+        ]
+      }
+    },
+    {
+      "id": "TASK-015",
+      "description": "Growth page - Task list and daily tasks",
+      "status": "completed",
+      "priority": 15,
+      "details": {
+        "description": "Create task list page: Daily tasks (3 items with progress bar), Weekly challenges (2 items), Achievement wall, Task history (30 days). Rewards: Daily talk 5min=50 coins, Feed=30 coins, View diary=20 coins",
+        "dependencies": [
+          "TASK-014"
+        ],
+        "verification": "Task list renders, progress works",
+        "acceptance": "Daily tasks display with progress bars",
+        "skills": [
+          "Vue3"
+        ]
+      }
+    },
+    {
+      "id": "TASK-016",
+      "description": "Growth page - Coin shop / Store",
+      "status": "completed",
+      "priority": 16,
+      "details": {
+        "description": "Create shop page: Top coin balance display, Category tabs (Food/Item/Costume/Background/Fortune), Product grid (image, name, price, owned status, buy button). Preview: tap item shows fortune try-on animation",
+        "dependencies": [
+          "TASK-015"
+        ],
+        "verification": "Shop displays, purchase works",
+        "acceptance": "Items display, purchase deducts coins",
+        "skills": [
+          "Vue3"
+        ]
+      }
+    },
+    {
+      "id": "TASK-017",
+      "description": "Emotion system backend - mood calculation API",
+      "status": "completed",
+      "priority": 17,
+      "details": {
+        "description": "Create mood calculation logic: Event-based changes (+10-20 for chat, +15 for task, +20-40 for gift), Hourly decay (-1/hour), Long absence penalty (-30 at 24h, -50 at 72h), /api/emotion endpoint returns current mood and state classification",
+        "dependencies": [
+          "TASK-003"
+        ],
+        "verification": "Mood changes based on events",
+        "acceptance": "/api/emotion calculates correct mood values",
+        "skills": [
+          "Express"
+        ]
+      }
+    },
+    {
+      "id": "TASK-018",
+      "description": "Character drift system - personality evolution",
+      "status": "completed",
+      "priority": 18,
+      "details": {
+        "description": "Create personality drift logic: Seriousness/Affinity/Fortune values. Changes on user behavior (respectful +0.5/-0.2, casual -0.5/+0.3, financial咨询 +0-/+0.5, emotional倾诉 -0.3/+0.5). Long-term accumulation. /api/character endpoint returns current personality",
+        "dependencies": [
+          "TASK-017"
+        ],
+        "verification": "Personality drifts over time",
+        "acceptance": "Values update based on interaction types",
+        "skills": [
+          "Express"
+        ]
+      }
+    },
+    {
+      "id": "TASK-019",
+      "description": "Relationship level system - level calculation and unlocks",
+      "status": "completed",
+      "priority": 19,
+      "details": {
+        "description": "Create relationship calculation: 8 levels (0-100 Strangers, 100-300 Acquaintance, 300-600 Friend, 600-1000 Confidant, 1000-1500 Partner, 1500-2200 Cultivator, 2200-3000 Lord, 3000+ Ultimate). Levels unlock: dialogue styles, expressions, forms. /api/relationship endpoint",
+        "dependencies": [
+          "TASK-018"
+        ],
+        "verification": "Level upgrades correctly",
+        "acceptance": "Level increments at correct thresholds",
+        "skills": [
+          "Express"
+        ]
+      }
+    },
+    {
+      "id": "TASK-020",
+      "description": "My page - Settings and memory timeline",
+      "status": "completed",
+      "priority": 20,
+      "details": {
+        "description": "Create My page: Timeline view (milestones: first meet, first chat, level up), Face memory management (enter/manage faces), Voice memory manage, Collected diaries, 'Test Fortune' button for memory quiz",
+        "dependencies": [
+          "TASK-006"
+        ],
+        "verification": "Settings render, memory shows",
+        "acceptance": "Timeline shows milestones correctly",
+        "skills": [
+          "Vue3"
+        ]
+      }
+    },
+    {
+      "id": "TASK-021",
+      "description": "Touch interaction - tap fortune avatar different zones",
+      "status": "completed",
+      "priority": 21,
+      "details": {
+        "description": "Implement tap zones on fortune avatar: Head (shy +5), Face (blush +8), Belly (laugh +5), Hands/Weapon (show off +3), Feet (jump +5). Long-press: Head (continuous pet +mood), Face (pinch face). Different reactions based on affinity",
+        "dependencies": [
+          "TASK-007"
+        ],
+        "verification": "Taps trigger correct reactions",
+        "acceptance": "Different taps show different feedback",
+        "skills": [
+          "uni-app"
+        ]
+      }
+    },
+    {
+      "id": "TASK-022",
+      "description": "Hardware communication - status sync (mock)",
+      "status": "completed",
+      "priority": 22,
+      "details": {
+        "description": "Mock hardware communication: Online/offline status, WebSocket simulation for realtime sync, Status polling every 30s when offline. Display connection badge in header. Hardware disconnect shows 'Offline' overlay",
+        "dependencies": [
+          "TASK-003"
+        ],
+        "verification": "Hardware status syncs",
+        "acceptance": "Online status changes reflect in app",
+        "skills": [
+          "ws",
+          "Express"
+        ]
+      }
+    },
+    {
+      "id": "TASK-023",
+      "description": "Feed/Sleep/Gift basic actions",
+      "status": "completed",
+      "priority": 23,
+      "details": {
+        "description": "Implement basic actions via 'More' menu: Feed (+20 energy, +5 mood, free 3x/day), Sleep (enter sleep mode, 8h to full energy), Wake (early wake, 50% energy), Gift (open shop to select gift). Cooldowns: Feed 4h, Sleep 16h",
+        "dependencies": [
+          "TASK-008"
+        ],
+        "verification": "Actions work, cooldowns enforced",
+        "acceptance": "Feed adds energy/mood, Sleep works with timer",
+        "skills": [
+          "Vue3"
+        ]
+      }
+    },
+    {
+      "id": "TASK-024",
+      "description": "Diary auto-generation system (mock)",
+      "status": "completed",
+      "priority": 24,
+      "details": {
+        "description": "Mock diary generation: Daily (1-3/day), Travel (after travel event), Interaction (after important chat), Mood (after mood swing), Milestone (on level up), Holiday (on festival). Random topic assignment, 500-char max content. /api/diary/generate endpoint",
+        "dependencies": [
+          "TASK-013"
+        ],
+        "verification": "Diaries generated correctly",
+        "acceptance": "Diaries created with proper templates",
+        "skills": [
+          "Express",
+          "handlebars"
+        ]
+      }
+    },
+    {
+      "id": "TASK-025",
+      "description": "Memory reference in conversation",
+      "status": "completed",
+      "priority": 25,
+      "details": {
+        "description": "Memory retrieval in chat: Extract keywords from user message, Match against stored memories (people, places, events), Random chance to reference (increases with intimacy), Mark referenced to avoid duplication. /api/memory/recall endpoint",
+        "dependencies": [
+          "TASK-020",
+          "TASK-010"
+        ],
+        "verification": "Memories referenced in chat",
+        "acceptance": "Fortune references past conversations",
+        "skills": [
+          "Express"
+        ]
+      }
+    },
+    {
+      "id": "TASK-026",
+      "description": "Fortune evolution system - form changes",
+      "status": "completed",
+      "priority": 26,
+      "details": {
+        "description": "Form evolution with levels: Apprentice (basic clothes, simple expressions), Lord (cape + weapon, rich expressions), Master (golden aura, dynamic effects), Ultimate (customizable colors, user uploads). Evolution triggers: Level requirement + task completion + coin consumption",
+        "dependencies": [
+          "TASK-019"
+        ],
+        "verification": "Forms change with level",
+        "acceptance": "Appearance updates on evolution",
+        "skills": [
+          "Vue3",
+          "CSS"
+        ]
+      }
+    },
+    {
+      "id": "TASK-027",
+      "description": "Playwright E2E test suite - core user flows",
+      "status": "completed",
+      "priority": 27,
+      "details": {
+        "description": "Create Playwright tests: Login -> Homepage flow, Send chat message flow, View diary -> Detail flow, Complete daily task flow, Purchase shop item flow. Test all critical paths work",
+        "dependencies": [
+          "TASK-010",
+          "TASK-012",
+          "TASK-016"
+        ],
+        "verification": "Tests pass without errors",
+        "acceptance": "All major flows tested, screen captures for verification",
+        "skills": [
+          "Playwright"
+        ]
+      }
+    },
+    {
+      "id": "TASK-028",
+      "description": "Comprehensive E2E testing - all pages and interactions",
+      "status": "completed",
+      "priority": 28,
+      "details": {
+        "description": "Full E2E test: 1) Navigate to all pages via TabBar (Home/Diary/Growth/My) 2) Click every interactive button on each page 3) Test all flows work 4) Capture screenshots of each page/state 5) Verify no JavaScript errors in console",
+        "dependencies": [
+          "TASK-001",
+          "TASK-006",
+          "TASK-027"
+        ],
+        "verification": "All pages load, all buttons clickable, no errors, multiple screenshots",
+        "acceptance": "Every page tested - all buttons clicked, all interactions work, screenshots captured for verification",
+        "skills": [
+          "Playwright"
+        ]
+      }
+    },
+    {
+      "id": "TASK-029",
+      "description": "Chat page bug fixes",
+      "status": "completed",
+      "priority": 29,
+      "details": {
+        "description": "Fix 3 bugs in chat page:\n1. Back button (←) - currently does nothing, should navigate back to home page\n2. Settings button (⚙️) - currently does nothing, should open settings modal/page\n3. Message ordering - currently user messages and fortune messages show separately in two groups, should mix and order by timestamp newest at bottom like WeChat\n\nFiles to modify: src/frontend/pages/chat/chat.vue",
+        "dependencies": [
+          "TASK-009"
+        ],
+        "verification": "Back button navigates to /, Settings opens modal, messages sorted chronologically",
+        "acceptance": "All 3 bugs fixed with verification screenshots",
+        "skills": [
+          "Vue3",
+          "Vue Router"
+        ]
+      }
+    },
+    {
+      "id": "TASK-030",
+      "description": "LLM API settings backend",
+      "status": "completed",
+      "priority": 30,
+      "details": {
+        "description": "Backend for LLM API configuration:\n1. Create table 'llm_configs' in database\n2. API: GET/POST/PUT /api/llm-config (user owns their own config)\n3. Support providers: MiniMax, Kimi, DeepSeek, OpenAI\n4. User can save: api_endpoint, api_key, provider selection\n5. Admin can manage prompt_template (normal users cannot edit)\n6. DEFAULT API (used when user has no config): provider=moonshot, base_url=https://api.moonshot.cn/v1, model=moonshot-v1-8k, api_key=sk-EZ1TXSxWzJj59Y2ING7fSDRZs0e5NgxNQR8he4VH5dKm01Cr\n   - This default is used during development and when user hasn't configured their own API\n   - Store default config in database, load when user has no config\n\nFiles: src/backend/routes/llm.js, database schema update",
+        "dependencies": [
+          "TASK-029"
+        ],
+        "verification": "API endpoints work, config saved to database, default API used when no user config",
+        "acceptance": "User can save/update their API config, default API works when no config set",
+        "skills": [
+          "Express",
+          "MySQL"
+        ]
+      }
+    },
+    {
+      "id": "TASK-031",
+      "description": "Admin management page",
+      "status": "completed",
+      "priority": 31,
+      "details": {
+        "description": "Admin management frontend:\n1. Admin login page - separate login for admin account\n2. Admin dashboard - view/edit LLM prompt_template (only admin can edit)\n3. User settings page - normal users can only view/edit their own api_endpoint, api_key, provider\n4. Protect routes: /admin/* requires admin role, /settings/* requires auth\n\nFiles: src/frontend/pages/admin/, src/frontend/pages/settings/, router guards",
+        "dependencies": [
+          "TASK-030"
+        ],
+        "verification": "Admin page loads, users restricted to own settings",
+        "acceptance": "Admin manages prompts, users manage own API only - verified",
+        "skills": [
+          "Vue3",
+          "Express",
+          "JWT"
+        ]
+      }
+    },
+    {
+      "id": "TASK-032",
+      "description": "Database schema - inventory and gift tables",
+      "status": "completed",
+      "priority": 32,
+      "details": {
+        "description": "Create database tables for inventory system:\n1. ALTER shop_items: add is_inventoriable, giftable, gift_message fields\n2. CREATE user_inventory: user_id, item_id, quantity, total_received, total_sent\n3. CREATE gift_records: user_id, fortune_id, item_id, quantity, message, created_at\n\nDatabase API/Interface Definition:\n```sql\n-- Add fields to shop_items\nALTER TABLE shop_items\nADD COLUMN is_inventoriable TINYINT DEFAULT 1 COMMENT '是否可入库(0否/1是)',\nADD COLUMN giftable TINYINT DEFAULT 1 COMMENT '是否可以送礼(0否/1是)',\nADD COLUMN gift_message VARCHAR(100) DEFAULT NULL;\n\n-- user_inventory table\nCREATE TABLE user_inventory (\n  id INT PRIMARY KEY AUTO_INCREMENT,\n  user_id INT NOT NULL,\n  item_id INT NOT NULL,\n  quantity INT DEFAULT 0,\n  total_received INT DEFAULT 0,\n  total_sent INT DEFAULT 0,\n  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,\n  UNIQUE KEY uk_user_item (user_id, item_id),\n  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,\n  FOREIGN KEY (item_id) REFERENCES shop_items(id) ON DELETE CASCADE\n);\n\n-- gift_records table\nCREATE TABLE gift_records (\n  id INT PRIMARY KEY AUTO_INCREMENT,\n  user_id INT NOT NULL,\n  fortune_id INT NOT NULL,\n  item_id INT NOT NULL,\n  quantity INT NOT NULL DEFAULT 1,\n  message VARCHAR(200) DEFAULT NULL,\n  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,\n  FOREIGN KEY (fortune_id) REFERENCES fortunes(id) ON DELETE CASCADE,\n  FOREIGN KEY (item_id) REFERENCES shop_items(id) ON DELETE CASCADE\n);\n```\n\nFiles to modify: src/backend/database/schema.sql",
+        "dependencies": [
+          "TASK-002",
+          "TASK-031"
+        ],
+        "verification": "Tables created with SHOW TABLES, DESCRIBE user_inventory shows correct columns",
+        "acceptance": "All 3 tables exist with correct schema, foreign keys working",
+        "skills": [
+          "MySQL",
+          "SQL"
+        ]
+      }
+    },
+    {
+      "id": "TASK-033",
+      "description": "Backend inventory API - CRUD operations",
+      "status": "completed",
+      "priority": 33,
+      "details": {
+        "description": "Create inventory management APIs:\n1. GET /api/inventory - list user's inventory with items\n2. GET /api/inventory/:itemId - single item detail\n3. POST /api/inventory/gift - send gift to fortune (reduce qty, add record)\n4. GET /api/inventory/giftable - list items available for gifting\n5. GET /api/inventory/gift-history - send gift records\n\nAPI Interface Definitions:\n```javascript\n// GET /api/inventory\n// Auth: Bearer <token>\n// Response: { success: true, inventory: [{ itemId, itemName, itemImage, quantity, totalReceived, totalSent, isGiftable }] }\n\n// GET /api/inventory/:itemId\n// Auth: Bearer <token>\n// Response: { success: true, item: { itemId, itemName, itemImage, quantity, giftMessage, isGiftable } }\n\n// POST /api/inventory/gift\n// Auth: Bearer <token>\n// Body: { itemId: 1, quantity: 1, message: \"祝您财源广进！\" }\n// Response: { success: true, remainingQuantity: 4, giftRecord: { id, itemName, quantity, sentAt }, reward: { intimacyBonus: 10, moodBonus: 15 } }\n// Error: { success: false, error: \"INSUFFICIENT_INVENTORY\", message: \"物品数量不足\" }\n\n// GET /api/inventory/giftable\n// Auth: Bearer <token>\n// Response: { success: true, items: [{ itemId, itemName, itemImage, quantity, canSend }] }\n\n// GET /api/inventory/gift-history?limit=20&offset=0\n// Auth: Bearer <token>\n// Response: { success: true, records: [{ id, itemName, itemImage, quantity, message, sentAt }] }\n```\n\nBusiness Logic:\n- Gift reduces user_inventory.quantity by quantity\n- Inserts gift_records with fortune_id from fortunes table\n- Adds intimacy_bonus (+10) and mood_bonus (+15) to fortune\n- Validates quantity >= requested before processing\n\nFiles to create: src/backend/routes/inventory.js\nFiles to modify: src/backend/app.js (add router)",
+        "dependencies": [
+          "TASK-032"
+        ],
+        "verification": "curl GET /api/inventory returns list, POST /api/inventory/gift reduces qty",
+        "acceptance": "All 5 API endpoints return correct data with proper user isolation",
+        "skills": [
+          "Express",
+          "MySQL",
+          "JWT"
+        ]
+      }
+    },
+    {
+      "id": "TASK-034",
+      "description": "Frontend inventory page",
+      "status": "completed",
+      "priority": 34,
+      "details": {
+        "description": "Create inventory display page:\n1. Page route: /inventory\n2. Header with back button and title \"我的仓库\"\n3. Grid display (2 columns) showing owned items with quantity badges\n4. Items with quantity=0 shown grayed out, non-clickable\n5. Tap item shows gift confirmation modal\n\nComponent Structure:\n```vue\n<template>\n  <div class=\"inventory-page\">\n    <!-- Header -->\n    <div class=\"header\">\n      <span class=\"back-btn\" @click=\"goBack\">←</span>\n      <h2>我的仓库</h2>\n      <span class=\"total-count\">{{ totalItems }}件</span>\n    </div>\n    \n    <!-- Item Grid -->\n    <div class=\"item-grid\">\n      <div \n        v-for=\"item in inventory\" \n        :key=\"item.itemId\"\n        class=\"item-card\"\n        :class=\"{ disabled: item.quantity === 0 }\"\n        @click=\"handleItemClick(item)\"\n      >\n        <span class=\"item-image\">{{ item.itemImage }}</span>\n        <span class=\"item-name\">{{ item.itemName }}</span>\n        <span class=\"quantity-badge\">×{{ item.quantity }}</span>\n      </div>\n    </div>\n    \n    <!-- Gift Confirm Modal -->\n    <div v-if=\"showGiftModal\" class=\"modal\" @click=\"closeModal\">\n      <div class=\"modal-content\" @click.stop>\n        <h3>送礼确认</h3>\n        <div class=\"selected-item\">{{ selectedItem.itemImage }} {{ selectedItem.itemName }}</div>\n        <input v-model=\"giftMessage\" placeholder=\"写一句祝福语（可选）\" />\n        <button @click=\"confirmGift\">确认送礼</button>\n        <button @click=\"closeModal\">取消</button>\n      </div>\n    </div>\n  </div>\n</template>\n```\n\nNavigation Entry:\n- Homepage → 更多 → 送礼 → /inventory\n\nFiles to create: src/frontend/pages/inventory/inventory.vue\nFiles to modify: src/frontend/router/index.js",
+        "dependencies": [
+          "TASK-033"
+        ],
+        "verification": "Page loads, items display with quantities, modal opens on click",
+        "acceptance": "Can navigate to /inventory, view all owned items, tap opens gift modal",
+        "skills": [
+          "Vue3",
+          "Vue Router"
+        ]
+      }
+    },
+    {
+      "id": "TASK-035",
+      "description": "Shop purchase integrates with inventory",
+      "status": "completed",
+      "priority": 35,
+      "details": {
+        "description": "Update shop purchase logic to add items to inventory:\n1. Modify POST /api/shop/buy to increase user_inventory.quantity\n2. Add total_received count tracking\n3. Return updated inventory in response\n\nUpdated API Interface:\n```javascript\n// POST /api/shop/buy\n// Auth: Bearer <token>\n// Body: { itemId: 1, quantity: 1 }\n// Response: { \n//   success: true, \n//   coinBalance: 530, \n//   inventory: { itemId: 1, quantity: 6, totalReceived: 11 } \n// }\n```\n\nBusiness Logic Flow:\n1. Check coin balance >= item price * quantity\n2. Deduct coins from fortunes.coin_balance\n3. UPSERT user_inventory (quantity + quantity)\n4. Update total_received count\n5. Return new balance and inventory\n\nFiles to modify: src/backend/routes/shop.js",
+        "dependencies": [
+          "TASK-034"
+        ],
+        "verification": "Purchase increases inventory quantity, total_received increments",
+        "acceptance": "Buying item adds to inventory, next purchase accumulates quantity",
+        "skills": [
+          "Express",
+          "MySQL"
+        ]
+      }
+    },
+    {
+      "id": "TASK-036",
+      "description": "Inventory E2E testing",
+      "status": "completed",
+      "priority": 36,
+      "details": {
+        "description": "Comprehensive E2E tests for inventory system:\n\nTest Scenarios:\n1. Navigation Tests\n   - Home → 更多 → 送礼 → inventory page loads\n   - Back button returns to home\n\n2. Inventory Display Tests\n   - Shows user1's inventory (not user2's)\n   - Quantity badges display correctly\n   - Zero-qty items grayed out\n\n3. Gift Flow Tests\n   - Tap item opens confirm modal\n   - Enter message and confirm\n   - Success animation plays\n   - Quantity decrements in UI\n   - Cannot gift zero-qty items (button disabled)\n\n4. Purchase→Inventory Flow Tests\n   - Purchase item in shop\n   - Navigate to inventory\n   - New item shows with quantity\n   - Purchase again, quantity accumulates\n\n5. Data Isolation Tests\n   - User A purchases item\n   - User B has separate inventory\n   - Each sees only their items\n\n6. Boundary Tests\n   - Gift last item (qty becomes 0, grays out)\n   - Insufficient coins to buy (purchase disabled)\n\nTest Commands:\n```bash\n# Run specific test\nnpx playwright test tests/inventory.spec.ts\n\n# Run with screen capture\nnpx playwright test tests/inventory.spec.ts --trace on\n```\n\nExpected Output: 多个测试用例截图, all passing",
+        "dependencies": [
+          "TASK-035"
+        ],
+        "verification": "All inventory flows tested with Playwright",
+        "acceptance": "10+ test cases pass: purchase→inventory→gift flow works, user isolation verified, boundary cases handled",
+        "skills": [
+          "Playwright",
+          "E2E Testing"
+        ]
+      }
+    },
+    {
+      "id": "TASK-037",
+      "description": "Database - add user role fields",
+      "status": "completed",
+      "priority": 37,
+      "details": {
+        "description": "Modify users table and add new auth APIs:\n1. ALTER users: add role, is_active, last_login_at fields\n2. Add logout API to /api/auth/logout\n3. Add password change API to /api/auth/password\n4. Add admin login API to /api/admin/login\n5. Update login to track last_login_at and check is_active\n\nDatabase Schema:\n```sql\nALTER TABLE users\nADD COLUMN role ENUM('user', 'admin') DEFAULT 'user' COMMENT '用户角色(user普通用户/admin管理员)',\nADD COLUMN is_active TINYINT DEFAULT 1 COMMENT '账号是否启用(0禁用/1启用)',\nADD COLUMN last_login_at DATETIME DEFAULT NULL COMMENT '最后登录时间';\n```\n\nAPI Interface - Logout:\n```javascript\n// POST /api/auth/logout\n// Auth: Bearer <token>\n// Response: { success: true, message: \"已退出登录\" }\n```\n\nAPI Interface - Change Password:\n```javascript\n// PUT /api/auth/password\n// Auth: Bearer <token>\n// Body: { oldPassword: \"old123\", newPassword: \"new456\" }\n// Response: { success: true, message: \"密码修改成功\" }\n// Error: { success: false, error: \"WRONG_PASSWORD\" }\n```\n\nAPI Interface - Admin Login:\n```javascript\n// POST /api/admin/login\n// Body: { username: \"admin\", password: \"admin123\" }\n// Response: { success: true, token: \"...\", user: { id, username, role: \"admin\" } }\n// Error: { success: false, error: \"ADMIN_ONLY\", message: \"只有管理员可以访问\" }\n```\n\nFiles to modify: src/backend/routes/auth.js, src/backend/database/schema.sql",
+        "dependencies": [
+          "TASK-031"
+        ],
+        "verification": "DESCRIBE users shows new columns, logout API returns success",
+        "acceptance": "Users table has role/is_active/last_login_at, logout works, password change works, admin login works",
+        "skills": [
+          "MySQL",
+          "Express",
+          "bcryptjs"
+        ]
+      }
+    },
+    {
+      "id": "TASK-038",
+      "description": "Frontend auth utility module",
+      "status": "completed",
+      "priority": 38,
+      "details": {
+        "description": "Create frontend auth utilities:\n1. Create src/frontend/utils/auth.js\n2. Export: getToken(), setToken(), removeToken(), getUser(), setUser()\n3. Export: isLoggedIn(), isAdmin()\n4. Export: login(username, password), register(data), logout()\n5. Export: verifyToken()\n\nModule Interface:\n```javascript\n// src/frontend/utils/auth.js\nexport const auth = {\n  // Token management\n  getToken: () => localStorage.getItem('caigod_token'),\n  setToken: (token) => localStorage.setItem('caigod_token', token),\n  removeToken: () => localStorage.removeItem('caigod_token'),\n  \n  // User info\n  getUser: () => JSON.parse(localStorage.getItem('caigod_user') || 'null'),\n  setUser: (user) => localStorage.setItem('caigod_user', JSON.stringify(user)),\n  \n  // Status checks\n  isLoggedIn: () => !!localStorage.getItem('caigod_token'),\n  isAdmin: () => {\n    const user = auth.getUser();\n    return user?.role === 'admin';\n  },\n  \n  // Actions\n  async login(username, password) {\n    const res = await fetch('/api/auth/login', {\n      method: 'POST',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify({ username, password })\n    });\n    const data = await res.json();\n    if (data.success) {\n      auth.setToken(data.token);\n      auth.setUser(data.user);\n    }\n    return data;\n  },\n  \n  async register(data) {\n    const res = await fetch('/api/auth/register', {\n      method: 'POST',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify(data)\n    });\n    const result = await res.json();\n    if (result.success) {\n      auth.setToken(result.token);\n      auth.setUser(result.user);\n    }\n    return result;\n  },\n  \n  async logout() {\n    const token = auth.getToken();\n    if (token) {\n      await fetch('/api/auth/logout', {\n        method: 'POST',\n        headers: { 'Authorization': `Bearer ${token}` }\n      });\n    }\n    auth.removeToken();\n    localStorage.removeItem('caigod_user');\n  },\n  \n  async verifyToken() {\n    const token = auth.getToken();\n    if (!token) return { success: false };\n    \n    const res = await fetch('/api/auth/verify', {\n      headers: { 'Authorization': `Bearer ${token}` }\n    });\n    const data = await res.json();\n    if (data.success) {\n      auth.setUser(data.user);\n    } else {\n      auth.removeToken();\n      localStorage.removeItem('caigod_user');\n    }\n    return data;\n  }\n};\n```\n\nFiles to create: src/frontend/utils/auth.js",
+        "dependencies": [
+          "TASK-037"
+        ],
+        "verification": "auth.js exports all functions, all functions work correctly",
+        "acceptance": "getToken/setToken/removeToken work, login/logout/register/verifyToken all functional",
+        "skills": [
+          "JavaScript",
+          "localStorage"
+        ]
+      }
+    },
+    {
+      "id": "TASK-039",
+      "description": "Frontend login page",
+      "status": "completed",
+      "priority": 39,
+      "details": {
+        "description": "Create login page:\n1. Page route: /login\n2. Username input with validation\n3. Password input (masked)\n4. Login button\n5. Link to register page\n6. Error message display\n\nPage Structure:\n```vue\n<template>\n  <div class=\"login-page\">\n    <h1>财神AI玩偶</h1>\n    <span class=\"logo\">🧧</span>\n    \n    <div class=\"form-group\">\n      <input \n        v-model=\"form.username\" \n        placeholder=\"用户名\" \n        :class=\"{ error: errors.username }\"\n      />\n      <span v-if=\"errors.username\" class=\"error-msg\">{{ errors.username }}</span>\n    </div>\n    \n    <div class=\"form-group\">\n      <input \n        v-model=\"form.password\" \n        type=\"password\"\n        placeholder=\"密码\"\n        :class=\"{ error: errors.password }\"\n      />\n      <span v-if=\"errors.password\" class=\"error-msg\">{{ errors.password }}</span>\n    </div>\n    \n    <button @click=\"handleLogin\" :disabled=\"loading\">\n      {{ loading ? '登录中...' : '登录' }}\n    </button>\n    \n    <p class=\"links\">\n      <span>还没有账号？</span>\n      <span class=\"link\" @click=\"goRegister\">立即注册</span>\n    </p>\n  </div>\n</template>\n```\n\nValidation Rules:\n- Username: required, min 4 chars\n- Password: required, min 6 chars\n\nFiles to create: src/frontend/pages/login/login.vue\nFiles to modify: src/frontend/router/index.js",
+        "dependencies": [
+          "TASK-038"
+        ],
+        "verification": "Page loads, form validates, login calls API, redirects on success",
+        "acceptance": "Login page displays, validation works, successful login redirects to home, errors display",
+        "skills": [
+          "Vue3",
+          "Form Validation"
+        ]
+      }
+    },
+    {
+      "id": "TASK-040",
+      "description": "Frontend register page",
+      "status": "completed",
+      "priority": 40,
+      "details": {
+        "description": "Create registration page:\n1. Page route: /register\n2. Username input with format validation\n3. Password input (masked)\n4. Confirm password input\n5. Nickname input (optional)\n6. Register button\n7. Link back to login\n\nPage Structure:\n```vue\n<template>\n  <div class=\"register-page\">\n    <div class=\"header\">\n      <span class=\"back\" @click=\"goBack\">←</span>\n      <h2>注册</h2>\n    </div>\n    \n    <div class=\"form-group\">\n      <input \n        v-model=\"form.username\" \n        placeholder=\"用户名 (4-20位字母数字下划线)\"\n        :class=\"{ error: errors.username }\"\n      />\n      <span class=\"error-msg\">{{ errors.username }}</span>\n    </div>\n    \n    <div class=\"form-group\">\n      <input \n        v-model=\"form.password\" \n        type=\"password\"\n        placeholder=\"密码 (6-20位)\"\n        :class=\"{ error: errors.password }\"\n      />\n      <span class=\"error-msg\">{{ errors.password }}</span>\n    </div>\n    \n    <div class=\"form-group\">\n      <input \n        v-model=\"form.confirmPassword\" \n        type=\"password\"\n        placeholder=\"确认密码\"\n        :class=\"{ error: errors.confirmPassword }\"\n      />\n      <span class=\"error-msg\">{{ errors.confirmPassword }}</span>\n    </div>\n    \n    <div class=\"form-group\">\n      <input \n        v-model=\"form.nickname\" \n        placeholder=\"昵称（可选）\"\n      />\n    </div>\n    \n    <button @click=\"handleRegister\" :disabled=\"loading\">\n      {{ loading ? '注册中...' : '注册' }}\n    </button>\n    \n    <p class=\"links\">\n      <span>已有账号？</span>\n      <span class=\"link\" @click=\"goLogin\">立即登录</span>\n    </p>\n  </div>\n</template>\n```\n\nValidation Rules:\n- Username: /^[a-zA-Z0-9_]{4,20}$/\n- Password: /^.{6,20}$/\n- Confirm: must match password\n- Nickname: optional, max 20 chars\n\nFiles to create: src/frontend/pages/register/register.vue\nFiles to modify: src/frontend/router/index.js",
+        "dependencies": [
+          "TASK-039"
+        ],
+        "verification": "Page loads, all validations work, register calls API",
+        "acceptance": "Register page displays, validation shows errors, successful register redirects to login",
+        "skills": [
+          "Vue3",
+          "Form Validation"
+        ]
+      }
+    },
+    {
+      "id": "TASK-041",
+      "description": "App startup - login check",
+      "status": "completed",
+      "priority": 41,
+      "details": {
+        "description": "Modify App.vue to check login status on startup:\n1. Import auth utility\n2. On mounted, check and verify token\n3. Redirect to login if not logged in\n4. Add logout button in my page\n\nStartup Flow:\n```javascript\n// App.vue onMounted\nimport { auth } from '@/utils/auth';\nimport { useRouter } from 'vue-router';\n\nconst router = useRouter();\n\nconst initApp = async () => {\n  // Check if logged in\n  if (!auth.isLoggedIn()) {\n    router.replace('/login');\n    return;\n  }\n  \n  // Verify token\n  const result = await auth.verifyToken();\n  if (!result.success) {\n    router.replace('/login');\n    return;\n  }\n  \n  // Token valid, go to home\n  router.replace('/');\n};\n\nonMounted(initApp);\n```\n\nAlso update my page to add logout button:\n```vue\n<button @click=\"handleLogout\" class=\"logout-btn\">退出登录</button>\n\n<script>\nimport { auth } from '@/utils/auth';\nconst router = useRouter();\n\nconst handleLogout = async () => {\n  await auth.logout();\n  router.replace('/login');\n};\n</script>\n```\n\nFiles to modify: src/frontend/App.vue, src/frontend/pages/my/my.vue",
+        "dependencies": [
+          "TASK-040"
+        ],
+        "verification": "Unlogged user redirected to login, logged user redirected to home",
+        "acceptance": "Startup checks token, invalid token redirects to /login, logout clears storage and redirects",
+        "skills": [
+          "Vue3",
+          "Vue Router"
+        ]
+      }
+    },
+    {
+      "id": "TASK-042",
+      "description": "Router guard - auth protection",
+      "status": "completed",
+      "priority": 42,
+      "details": {
+        "description": "Add router guards to protect routes:\n1. Global beforeEach guard\n2. Check requiresAuth meta\n3. Redirect to /login if not authenticated\n4. Allow access to public routes (/login, /register)\n\nRouter Config:\n```javascript\nimport { auth } from '@/utils/auth';\n\nconst routes = [\n  { path: '/', component: Home, meta: { requiresAuth: true } },\n  { path: '/login', component: Login, meta: { requiresAuth: false } },\n  { path: '/register', component: Register, meta: { requiresAuth: false } },\n  // ...other routes require auth by default\n];\n\nrouter.beforeEach(async (to, from, next) => {\n  const requiresAuth = to.meta.requiresAuth !== false;\n  \n  if (requiresAuth && !auth.isLoggedIn()) {\n    return next('/login');\n  }\n  \n  // Optional: re-verify token periodically\n  if (auth.isLoggedIn()) {\n    const result = await auth.verifyToken();\n    if (!result.success) {\n      auth.removeToken();\n      return next('/login');\n    }\n  }\n  \n  next();\n});\n```\n\nFiles to modify: src/frontend/router/index.js",
+        "dependencies": [
+          "TASK-041"
+        ],
+        "verification": "Access / without token redirects to /login",
+        "acceptance": "All protected routes redirect to login when not authenticated, public routes accessible",
+        "skills": [
+          "Vue Router"
+        ]
+      }
+    },
+    {
+      "id": "TASK-043",
+      "description": "Clean up hardcoded tokens",
+      "status": "completed",
+      "priority": 43,
+      "details": {
+        "description": "Remove hardcoded demo tokens from frontend:\n1. Remove DEMO_TOKEN from inventory.vue\n2. Remove DEMO_TOKEN from shop.vue\n3. Remove any other hardcoded tokens\n4. Use auth.getToken() instead\n\nChanges:\n```javascript\n// Before\nconst DEMO_TOKEN = 'eyJhbGciOiJIUzI1NiIs...';\nconst token = localStorage.getItem('caigod_token') || DEMO_TOKEN;\n\n// After\nimport { auth } from '@/utils/auth';\nconst token = auth.getToken();\n```\n\nFiles to modify:\n- src/frontend/pages/inventory/inventory.vue\n- src/frontend/pages/shop/shop.vue\n- Search for other files with DEMO_TOKEN\n\nSearch command:\ngrep -r \"DEMO_TOKEN\" src/frontend/",
+        "dependencies": [
+          "TASK-042"
+        ],
+        "verification": "No DEMO_TOKEN found in frontend code",
+        "acceptance": "All API calls use real token from auth util",
+        "skills": [
+          "JavaScript"
+        ]
+      }
+    },
+    {
+      "id": "TASK-044",
+      "description": "Frontend register page (RESUME)",
+      "status": "completed",
+      "priority": 45,
+      "details": {
+        "description": "Create registration page:\n1. Page route: /register\n2. Username input with format validation\n3. Password input (masked)\n4. Confirm password input\n5. Nickname input (optional)\n6. Register button\n7. Link back to login\n\nPage Structure:\n```vue\n<template>\n  <div class=\"register-page\">\n    <div class=\"header\">\n      <span class=\"back\" @click=\"goBack\">←</span>\n      <h2>注册</h2>\n    </div>\n    \n    <div class=\"form-group\">\n      <input \n        v-model=\"form.username\" \n        placeholder=\"用户名 (4-20位字母数字下划线)\"\n        :class=\"{ error: errors.username }\"\n      />\n      <span class=\"error-msg\">{{ errors.username }}</span>\n    </div>\n    \n    <div class=\"form-group\">\n      <input \n        v-model=\"form.password\" \n        type=\"password\"\n        placeholder=\"密码 (6-20位)\"\n        :class=\"{ error: errors.password }\"\n      />\n      <span class=\"error-msg\">{{ errors.password }}</span>\n    </div>\n    \n    <div class=\"form-group\">\n      <input \n        v-model=\"form.confirmPassword\" \n        type=\"password\"\n        placeholder=\"确认密码\"\n        :class=\"{ error: errors.confirmPassword }\"\n      />\n      <span class=\"error-msg\">{{ errors.confirmPassword }}</span>\n    </div>\n    \n    <div class=\"form-group\">\n      <input \n        v-model=\"form.nickname\" \n        placeholder=\"昵称（可选）\"\n      />\n    </div>\n    \n    <button @click=\"handleRegister\" :disabled=\"loading\">\n      {{ loading ? '注册中...' : '注册' }}\n    </button>\n    \n    <p class=\"links\">\n      <span>已有账号？</span>\n      <span class=\"link\" @click=\"goLogin\">立即登录</span>\n    </p>\n  </div>\n</template>\n```\n\nValidation Rules:\n- Username: /^[a-zA-Z0-9_]{4,20}$/\n- Password: /^.{6,20}$/\n- Confirm: must match password\n- Nickname: optional, max 20 chars\n\nFiles to create: src/frontend/pages/register/register.vue\nFiles to modify: src/frontend/router/index.js",
+        "dependencies": [
+          "TASK-043"
+        ],
+        "verification": "Page loads, all validations work, register calls API",
+        "acceptance": "Register page displays, validation shows errors, successful register redirects to login",
+        "skills": [
+          "Vue3",
+          "Form Validation"
+        ]
+      }
+    },
+    {
+      "id": "TASK-045",
+      "description": "App startup - login check (RESUME)",
+      "status": "completed",
+      "priority": 46,
+      "details": {
+        "description": "Modify App.vue to check login status on startup:\n1. Import auth utility\n2. On mounted, check and verify token\n3. Redirect to login if not logged in\n4. Add logout button in my page\n\nStartup Flow:\n```javascript\n// App.vue onMounted\nimport { auth } from '@/utils/auth';\nimport { useRouter } from 'vue-router';\n\nconst router = useRouter();\n\nconst initApp = async () => {\n  if (!auth.isLoggedIn()) {\n    router.replace('/login');\n    return;\n  }\n  const result = await auth.verifyToken();\n  if (!result.success) {\n    router.replace('/login');\n    return;\n  }\n  router.replace('/');\n};\n\nonMounted(initApp);\n```\n\nFiles to modify: src/frontend/App.vue, src/frontend/pages/my/my.vue",
+        "dependencies": [
+          "TASK-040"
+        ],
+        "verification": "Unlogged user redirected to login, logged user redirected to home",
+        "acceptance": "Startup checks token, invalid token redirects to /login, logout clears storage and redirects",
+        "skills": [
+          "Vue3",
+          "Vue Router"
+        ]
+      }
+    },
+    {
+      "id": "TASK-046",
+      "description": "Router guard - auth protection (RESUME)",
+      "status": "completed",
+      "priority": 47,
+      "details": {
+        "description": "Add router guards to protect routes:\n1. Global beforeEach guard\n2. Check requiresAuth meta\n3. Redirect to /login if not authenticated\n4. Allow public routes (/login, /register)\n\nRouter Config:\n```javascript\nrouter.beforeEach(async (to, from, next) => {\n  const requiresAuth = to.meta.requiresAuth !== false;\n  if (requiresAuth && !auth.isLoggedIn()) {\n    return next('/login');\n  }\n  if (auth.isLoggedIn()) {\n    const result = await auth.verifyToken();\n    if (!result.success) {\n      auth.removeToken();\n      return next('/login');\n    }\n  }\n  next();\n});\n```\n\nFiles to modify: src/frontend/router/index.js",
+        "dependencies": [
+          "TASK-045"
+        ],
+        "verification": "Access / without token redirects to /login",
+        "acceptance": "All protected routes redirect to login when not authenticated",
+        "skills": [
+          "Vue Router"
+        ]
+      }
+    },
+    {
+      "id": "TASK-047",
+      "description": "User management E2E testing",
+      "status": "completed",
+      "priority": 48,
+      "details": {
+        "description": "Comprehensive E2E tests for user management:\n\nTest Cases:\n1. Registration Flow\n2. Login Flow\n3. Session Persistence\n4. Logout Flow\n5. Data Isolation\n6. API Protection\n\nTest Commands:\nnpx playwright test tests/user-auth.spec.ts --trace on\n\nExpected: 15+ test cases pass",
+        "dependencies": [
+          "TASK-046"
+        ],
+        "verification": "All auth flows tested with Playwright",
+        "acceptance": "Register/login/logout persist, data isolation verified",
+        "skills": [
+          "Playwright",
+          "E2E Testing"
+        ]
+      }
+    },
+    {
+      "id": "TASK-048",
+      "description": "Create fortune_types table in database",
+      "status": "completed",
+      "priority": 48,
+      "details": {
+        "description": "Create fortune_types table and add fortune_type_id column to fortunes table\n\nDatabase Changes:\n1. Create fortune_types table with fields: id, code, name, title, description, avatar_emoji, prompt_template, personality, catchphrase, is_active, sort_order\n2. Add fortune_type_id column to fortunes table\n3. Insert initial 5 fortune types data\n4. Add fortune_code column to fortunes table\n\nSQL Commands:\n```sql\nCREATE TABLE fortune_types (...);\nALTER TABLE fortunes ADD COLUMN fortune_type_id INT;\nINSERT INTO fortune_types (code, name, title, avatar_emoji, sort_order) VALUES \n('zhaogongming', '赵公明', '正财神', '🧧', 1),\n('bigan', '比干', '文财神', '👴', 2),\n('guanyu', '关羽', '武财神', '⚔️', 3),\n('chairong', '柴荣', '柴王爷', '👑', 4),\n('wanghai', '王亥', '商祖', '📈', 5);\n```\n\nDevelopment Doc: docs/five-fortunes-system.md Section 3\n\nTest Cases:\n1. Verify table created with correct columns\n2. Verify 5 fortune types inserted\n3. Verify fortunes table has fortune_type_id foreign key",
+        "dependencies": [],
+        "verification": "mysql -e 'SELECT * FROM fortune_types;' caigod_app",
+        "acceptance": "Table created, 5 records inserted, foreign key working",
+        "skills": [
+          "MySQL",
+          "Database Design"
+        ]
+      }
+    },
+    {
+      "id": "TASK-049",
+      "description": "Create fortune-types API routes",
+      "status": "completed",
+      "priority": 49,
+      "details": {
+        "description": "Create backend API routes for fortune types management\n\nAPI Endpoints to implement:\n1. GET /api/fortune-types - Get all fortune types\n2. GET /api/fortune-types/:code - Get single fortune type\n\nRoute File: src/backend/routes/fortune-types.js\n\nAPI Response Format:\n```json\n{\n  \"success\": true,\n  \"fortuneTypes\": [\n    {\n      \"id\": 1,\n      \"code\": \"zhaogongming\",\n      \"name\": \"赵公明\",\n      \"title\": \"正财神\",\n      \"avatarEmoji\": \"🧧\",\n      \"description\": \"...\",\n      \"personality\": \"威严庄重，掌控财富\",\n      \"catchphrase\": \"金光闪闪，财神来了\",\n      \"isActive\": true,\n      \"sortOrder\": 1\n    }\n  ]\n}\n```\n\nMount in server.js: app.use('/api/fortune-types', fortuneTypesRouter);\n\n\n\nDevelopment Doc: [docs/five-fortunes-system.md](../docs/five-fortunes-system.md)\n\nTest Commands:\ncurl http://localhost:3000/api/fortune-types",
+        "dependencies": [
+          "TASK-048"
+        ],
+        "verification": "curl http://localhost:3000/api/fortune-types returns 5 fortune types",
+        "acceptance": "GET /fortune-types returns list, GET /fortune-types/:code returns single item",
+        "skills": [
+          "Express.js",
+          "REST API",
+          "MySQL"
+        ]
+      }
+    },
+    {
+      "id": "TASK-050",
+      "description": "Create admin fortune-types management API",
+      "status": "completed",
+      "priority": 50,
+      "details": {
+        "description": "Create admin API routes for managing fortune type prompts\n\nAPI Endpoints:\n1. GET /api/admin/fortune-types - List all fortune types with prompts\n2. PUT /api/admin/fortune-types/:code/prompt - Update prompt template\n3. POST /api/admin/fortune-types/:code/chat - Test chat with specific fortune\n\nRequest/Response Examples:\n\nPUT /api/admin/fortune-types/zhaogongming/prompt:\n```json\nRequest: { \"promptTemplate\": \"你是财神赵公明...\" }\nResponse: { \"success\": true, \"message\": \"提示词已更新\" }\n```\n\nPOST /api/admin/fortune-types/zhaogongming/chat:\n```json\nRequest: { \"message\": \"你好\", \"apiKey\": \"sk-xxx\" }\nResponse: { \"success\": true, \"reply\": \"主人，金光闪闪！\" }\n```\n\nDevelopment Doc: docs/five-fortunes-system.md Section 4\n\nTest Commands:\ncurl -X PUT http://localhost:3000/api/admin/fortune-types/zhaogongming/prompt -H \"Authorization: Bearer $TOKEN\" -d '{\"promptTemplate\":\"...\"}'\ncurl -X POST http://localhost:3000/api/admin/fortune-types/zhaogongming/chat -H \"Authorization: Bearer $TOKEN\" -d '{\"message\":\"你好\"}'",
+        "dependencies": [
+          "TASK-049"
+        ],
+        "verification": "Admin can update prompts and test chat for each fortune",
+        "acceptance": "Prompt saves to database, chat returns fortune-specific response",
+        "skills": [
+          "Express.js",
+          "REST API",
+          "LLM Integration"
+        ]
+      }
+    },
+    {
+      "id": "TASK-051",
+      "description": "Create fortune selection page (frontend)",
+      "status": "completed",
+      "priority": 51,
+      "details": {
+        "description": "Create fortune type selection page for users\n\nPage: src/frontend/pages/fortune-select/fortune-select.vue\n\nFeatures:\n1. Display 5 fortune types in a grid (3+2 layout)\n2. Show fortune avatar, name, title, brief description\n3. Click to show detail modal\n4. Confirm selection calls /api/fortune/select\n\nUI Layout:\n```\n┌─────────────────────────────────┐\n│  ← 返回         选择你的财神         │\n├─────────────────────────────────┤\n│  请选择一位财神作为你的守护神         │\n│                                 │\n│  ┌─────┐  ┌─────┐  ┌─────┐    │\n│  │  🧧  │  │  👴  │  │  ⚔️  │    │\n│  │赵公明 │  │ 比干  │  │ 关羽  │    │\n│  │ 正财神│  │ 文财神│  │ 武财神│    │\n│  └─────┘  └─────┘  └─────┘    │\n│                                 │\n│  ┌─────┐  ┌─────┐              │\n│  │  👑  │  │  📈  │              │\n│  │ 柴荣  │  │ 王亥  │              │\n│  │ 柴王爷 │  │  商祖 │              │\n│  └─────┘  └─────┘              │\n└─────────────────────────────────┘\n```\n\nRoute Config:\n```javascript\n{\n  path: '/fortune-select',\n  name: 'fortune-select',\n  component: () => import('../../pages/fortune-select/fortune-select.vue'),\n  meta: { requiresAuth: true }\n}\n```\n\nAPI Call:\nPOST /api/fortune/select { fortuneTypeId: 1 }\n\nReference: [docs/five-fortunes-system.md](../docs/five-fortunes-system.md)",
+        "dependencies": [
+          "TASK-049"
+        ],
+        "verification": "User can see 5 fortunes, click to select, redirected to home",
+        "acceptance": "Page displays all 5 fortunes, selection saves to database",
+        "skills": [
+          "Vue3",
+          "CSS",
+          "API Integration"
+        ]
+      }
+    },
+    {
+      "id": "TASK-052",
+      "description": "Modify registration flow to include fortune selection",
+      "status": "completed",
+      "priority": 52,
+      "details": {
+        "description": "Modify user registration to redirect to fortune selection after success\n\nChanges Required:\n1. Frontend register.vue - redirect to /fortune-select after success\n2. Backend /api/auth/register - auto create fortune with default type (zhaogongming)\n3. OR wait for user to select fortune before creating fortune\n\nCurrent Behavior (needs change):\n- Register success -> redirect to /login\n\nNew Behavior:\n- Register success -> redirect to /fortune-select\n- After fortune selected -> create fortune record -> redirect to /home\n\nAlternative (simpler):\n- Register success -> auto-assign default fortune (zhaogongming) -> redirect to /home\n- User can change fortune later from settings\n\nFiles to Modify:\n- src/frontend/pages/register/register.vue\n- src/backend/routes/auth.js\n\nAPI Update:\n```javascript\n// After user registration, auto-create fortune\nconst [fortuneResult] = await db.execute(\n  'INSERT INTO fortunes (user_id, fortune_name, fortune_type_id, fortune_code) VALUES (?, ?, ?, ?)',\n  [result.insertId, '赵公明', 1, 'zhaogongming']\n);\n```\n\nReference: [docs/five-fortunes-system.md](../docs/five-fortunes-system.md)",
+        "dependencies": [
+          "TASK-048",
+          "TASK-051"
+        ],
+        "verification": "New user registers -> sees fortune selection OR auto-assigned fortune",
+        "acceptance": "Registration flow includes fortune selection",
+        "skills": [
+          "Vue3",
+          "Express.js",
+          "MySQL"
+        ]
+      }
+    },
+    {
+      "id": "TASK-053",
+      "description": "Update home page to display selected fortune",
+      "status": "pending",
+      "priority": 53,
+      "details": {
+        "description": "Update home page to display user's selected fortune type\n\nChanges Required:\n1. Backend /api/fortune/status - include fortune_type_id, fortune_code, avatar_emoji\n2. Frontend index.vue - display fortune avatar and name from API\n\nBackend Response Update:\n```json\n{\n  \"fortune\": {\n    \"id\": 1,\n    \"fortuneName\": \"赵公明\",\n    \"fortuneCode\": \"zhaogongming\",\n    \"fortuneTypeId\": 1,\n    \"avatarEmoji\": \"🧧\",\n    ...\n  }\n}\n```\n\nFrontend Display:\n- Replace static 🧧 emoji with dynamic {{ fortune.avatarEmoji }}\n- Replace static 财神名 with {{ fortune.fortuneName }}\n- Add fortune title below name: {{ fortune.fortuneTitle }}\n\nFiles to Modify:\n- src/backend/routes/fortune.js\n- src/frontend/pages/index/index.vue\n\nReference: [docs/five-fortunes-system.md](../docs/five-fortunes-system.md)",
+        "dependencies": [
+          "TASK-052"
+        ],
+        "verification": "Home page shows different fortune based on selection",
+        "acceptance": "Home page displays user's selected fortune (emoji, name, title)",
+        "skills": [
+          "Vue3",
+          "Express.js",
+          "API Integration"
+        ]
+      }
+    },
+    {
+      "id": "TASK-054",
+      "description": "Update chat to use fortune-specific prompts",
+      "status": "pending",
+      "priority": 54,
+      "details": {
+        "description": "Modify chat API to use fortune-type specific prompt template\n\nChanges Required:\n1. Backend /api/chat/send - get prompt_template from fortune_types based on fortune_code\n2. Use fortune-specific system prompt in LLM call\n\nFlow:\n1. User sends message\n2. API gets user's fortune_code from fortunes table\n3. API gets prompt_template from fortune_types where code = fortune_code\n4. Build messages with fortune-specific prompt\n5. Call LLM and return response\n\nCode Logic:\n```javascript\n// Get user's fortune\nconst [fortunes] = await db.execute(\n  'SELECT f.*, ft.prompt_template, ft.catchphrase \n   FROM fortunes f \n   LEFT JOIN fortune_types ft ON f.fortune_code = ft.code \n   WHERE f.user_id = ?', \n  [req.userId]\n);\n\n// Build system prompt\nconst systemPrompt = fortune.prompt_template || defaultPrompt;\n```\n\nDevelopment Doc: docs/five-fortunes-system.md Section 6.2\n\nTest Cases:\n1. User with 赵公明 gets response in 财神 style\n2. User with 比干 gets response in 文财神 style\n3. Each fortune responds with their catchphrase",
+        "dependencies": [
+          "TASK-053"
+        ],
+        "verification": "Chat uses different prompts for different fortunes",
+        "acceptance": "Chat responses match fortune's personality and prompt",
+        "skills": [
+          "Express.js",
+          "LLM Integration",
+          "MySQL"
+        ]
+      }
+    },
+    {
+      "id": "TASK-055",
+      "description": "Add admin fortune management UI",
+      "status": "pending",
+      "priority": 55,
+      "details": {
+        "description": "Update admin page to include five-fortunes management section\n\nChanges Required:\n1. Add fortune types list with edit/test buttons\n2. Add fortune edit modal\n3. Add fortune-specific chat test section\n\nAdmin Page Update (src/frontend/pages/admin/admin.vue):\n\nNew Section:\n```html\n<div class=\"section\">\n  <h3>五路财神管理</h3>\n  <div class=\"fortune-list\">\n    <div v-for=\"ft in fortuneTypes\" :key=\"ft.id\" class=\"fortune-item\">\n      <span class=\"fortune-emoji\">{{ ft.avatarEmoji }}</span>\n      <span class=\"fortune-name\">{{ ft.name }}</span>\n      <button @click=\"editFortune(ft)\">编辑</button>\n      <button @click=\"testFortune(ft)\">测试</button>\n    </div>\n  </div>\n</div>\n```\n\nFeatures:\n1. List all 5 fortune types\n2. Edit button -> opens modal with prompt editor\n3. Test button -> shows chat test section pre-selected with that fortune\n4. Save button -> calls PUT /api/admin/fortune-types/:code/prompt\n5. Test sends to POST /api/admin/fortune-types/:code/chat\n\nReference: [docs/five-fortunes-system.md](../docs/five-fortunes-system.md)",
+        "dependencies": [
+          "TASK-050"
+        ],
+        "verification": "Admin can see list, edit prompts, test each fortune",
+        "acceptance": "Admin UI shows all fortunes, can edit prompts and test chat",
+        "skills": [
+          "Vue3",
+          "CSS",
+          "Admin UI"
+        ]
+      }
+    },
+    {
+      "id": "TASK-056",
+      "description": "Add fortune types API to public route",
+      "status": "pending",
+      "priority": 56,
+      "details": {
+        "description": "Make fortune-types API accessible without auth for fortune selection page\n\nChanges:\n1. Add route: GET /api/fortune-types (public, no auth required)\n2. Keep admin routes protected with authenticateAdmin middleware\n\nFiles to modify:\n- src/backend/routes/fortune-types.js\n- Remove authenticate middleware from public GET endpoints\n\nReference: [docs/five-fortunes-system.md](../docs/five-fortunes-system.md)",
+        "dependencies": [
+          "TASK-049"
+        ],
+        "verification": "curl http://localhost:3000/api/fortune-types works without token",
+        "acceptance": "Public endpoint returns fortune list, admin endpoints require auth",
+        "skills": [
+          "Express.js",
+          "Authentication"
+        ]
+      }
+    },
+    {
+      "id": "TASK-057",
+      "description": "Add fortune select API for users",
+      "status": "pending",
+      "priority": 57,
+      "details": {
+        "description": "Create API for users to select their fortune type\n\nAPI Endpoint:\nPOST /api/fortune/select\n\nRequest:\n```json\n{\n  \"fortuneTypeId\": 1\n}\n```\n\nResponse:\n```json\n{\n  \"success\": true,\n  \"message\": \"财神选择成功\",\n  \"fortune\": {\n    \"id\": 1,\n    \"fortuneName\": \"赵公明\",\n    \"fortuneCode\": \"zhaogongming\",\n    \"fortuneTypeId\": 1,\n    \"avatarEmoji\": \"🧧\"\n  }\n}\n```\n\nBackend Logic:\n1. Validate fortuneTypeId exists in fortune_types\n2. Update fortunes table set fortune_type_id = ?, fortune_code = ? where user_id = ?\n3. Return updated fortune info\n\nFiles:\n- src/backend/routes/fortune.js (add new route)\n\nReference: [docs/five-fortunes-system.md](../docs/five-fortunes-system.md)",
+        "dependencies": [
+          "TASK-048",
+          "TASK-056"
+        ],
+        "verification": "User can select fortune, database updates",
+        "acceptance": "POST /fortune/select updates user's fortune type",
+        "skills": [
+          "Express.js",
+          "REST API",
+          "MySQL"
+        ]
+      }
+    },
+    {
+      "id": "TASK-058",
+      "description": "E2E testing for five-fortunes system",
+      "status": "pending",
+      "priority": 58,
+      "details": {
+        "description": "Comprehensive E2E tests for five-fortunes system\n\n\n\nDevelopment Doc: [docs/five-fortunes-system.md](../docs/five-fortunes-system.md)\n\nTest Cases:\n\n1. Fortune Selection Flow\n   - New user registers -> redirected to fortune select\n   - User selects a fortune\n   - Home page shows selected fortune\n\n2. Fortune-specific Chat\n   - User with 赵公明 chats -> gets 财神 style response\n   - User with 比干 chats -> gets 文财神 style response\n   - Each fortune uses their own prompt\n\n3. Admin Fortune Management\n   - Admin logs in\n   - Sees 5 fortune types listed\n   - Edits prompt for one fortune\n   - Tests chat with that fortune\n   - Prompt changes reflected in responses\n\n4. Data Integrity\n   - Fortune selection persists after logout/login\n   - Each user can only see their own fortune\n\nTest Commands:\n```bash\nnpx playwright test tests/five-fortunes.spec.ts --trace on\n```\n\nExpected: 20+ test cases covering all flows",
+        "dependencies": [
+          "TASK-055",
+          "TASK-057"
+        ],
+        "verification": "All E2E tests pass",
+        "acceptance": "All five-fortunes features work end-to-end",
+        "skills": [
+          "Playwright",
+          "E2E Testing"
+        ]
+      }
+    }
+  ],
+  "metadata": {
+    "project": "财神AI玩偶 WeChat小程序",
+    "version": "1.0",
+    "tech_stack": "Vue3 + Vite | Node.js | MySQL",
+    "total": 58,
+    "pending": 4,
+    "completed": 36,
+    "blocked": 0
   }
 }
