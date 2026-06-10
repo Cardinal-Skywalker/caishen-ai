@@ -932,7 +932,7 @@
     {
       "id": "TASK-053",
       "description": "Update home page to display selected fortune",
-      "status": "pending",
+      "status": "completed",
       "priority": 53,
       "details": {
         "description": "Update home page to display user's selected fortune type\n\nChanges Required:\n1. Backend /api/fortune/status - include fortune_type_id, fortune_code, avatar_emoji\n2. Frontend index.vue - display fortune avatar and name from API\n\nBackend Response Update:\n```json\n{\n  \"fortune\": {\n    \"id\": 1,\n    \"fortuneName\": \"赵公明\",\n    \"fortuneCode\": \"zhaogongming\",\n    \"fortuneTypeId\": 1,\n    \"avatarEmoji\": \"🧧\",\n    ...\n  }\n}\n```\n\nFrontend Display:\n- Replace static 🧧 emoji with dynamic {{ fortune.avatarEmoji }}\n- Replace static 财神名 with {{ fortune.fortuneName }}\n- Add fortune title below name: {{ fortune.fortuneTitle }}\n\nFiles to Modify:\n- src/backend/routes/fortune.js\n- src/frontend/pages/index/index.vue\n\nReference: [docs/five-fortunes-system.md](../docs/five-fortunes-system.md)",

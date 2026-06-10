@@ -28,10 +28,9 @@ router.get('/status', authenticate, async (req, res) => {
     const db = global.db;
 
     const [fortunes] = await db.execute(
-      `SELECT f.*, c.seriousness, c.affinity, c.fortune_rating, c.catchphrase, ft.avatar_emoji
+      `SELECT f.*, c.seriousness, c.affinity, c.fortune_rating, c.catchphrase
        FROM fortunes f
        LEFT JOIN characters c ON c.fortune_id = f.id
-       LEFT JOIN fortune_types ft ON f.fortune_type_id = ft.id
        WHERE f.user_id = ?`,
       [req.userId]
     );
@@ -40,7 +39,25 @@ router.get('/status', authenticate, async (req, res) => {
       return res.status(404).json({ error: 'Fortune not found' });
     }
 
-    res.json({ fortune: fortunes[0] });
+    const fortune = fortunes[0];
+
+    // Get fortune type info for avatar_emoji
+    // Map based on fortune_code as fallback
+    const emojiMap = {
+      'zhaogongming': { emoji: '🧧', name: '赵公明', title: '正财神' },
+      'bigan': { emoji: '👴', name: '比干', title: '文财神' },
+      'guanyu': { emoji: '⚔️', name: '关羽', title: '武财神' },
+      'chairong': { emoji: '👑', name: '柴荣', title: '柴王爷' },
+      'wanghai': { emoji: '📈', name: '王亥', title: '商祖' }
+    };
+    const mapped = emojiMap[fortune.fortune_code];
+    if (mapped) {
+      fortune.avatar_emoji = mapped.emoji;
+      fortune.ft_name = mapped.name;
+      fortune.ft_title = mapped.title;
+    }
+
+    res.json({ fortune: fortune });
   } catch (err) {
     console.error('Status error:', err);
     res.status(500).json({ error: 'Failed to get status' });
