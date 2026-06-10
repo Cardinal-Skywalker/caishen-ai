@@ -25,6 +25,8 @@ const optionalAuth = async (req, res, next) => {
 // GET /api/fortune-types - List all fortune types
 // Use query param ?active=true to filter only active types
 router.get('/', optionalAuth, async (req, res) => {
+  console.log('=== fortune-types API called ===')
+  console.log('  query:', req.query)
   try {
     const db = global.db;
 

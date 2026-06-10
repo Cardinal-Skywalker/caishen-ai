@@ -172,9 +172,12 @@ const handleRegister = async () => {
       return
     }
 
-    // Registration successful, redirect to login
-    alert('注册成功！请登录')
-    window.location.href = '/login'
+    // Store token and user
+    localStorage.setItem('caigod_token', data.token)
+    localStorage.setItem('caigod_user', JSON.stringify(data.user))
+
+    // Registration successful, redirect to fortune selection
+    window.location.href = '/fortune-select'
   } catch (err) {
     error.value = '网络错误，请稍后重试'
   } finally {

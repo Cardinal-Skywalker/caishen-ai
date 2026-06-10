@@ -87,7 +87,7 @@ const routes = [
     path: '/fortune-select',
     name: 'fortune-select',
     component: () => import('../../pages/fortune-select/fortune-select.vue'),
-    meta: { requiresAuth: false }
+    meta: { requiresAuth: false, public: true }
   }
 ]
 

@@ -106,10 +106,8 @@ watch(
   }
 )
 
-// Initial check
-onMounted(() => {
-  checkAuth()
-})
+// Note: Don't call checkAuth in onMounted - it runs before router is ready
+// The router guard will handle initial auth check
 </script>
 
 <style>

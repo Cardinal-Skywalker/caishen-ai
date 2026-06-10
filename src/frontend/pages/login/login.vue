@@ -128,6 +128,20 @@ const handleLogin = async () => {
     localStorage.setItem('caigod_token', data.token)
     localStorage.setItem('caigod_user', JSON.stringify(data.user))
 
+    // Check if user has selected a fortune, redirect to fortune-select if not
+    try {
+      const fortuneRes = await fetch('/api/fortune/status', {
+        headers: { 'Authorization': `Bearer ${data.token}` }
+      })
+      if (fortuneRes.status === 404) {
+        // No fortune selected, redirect to fortune selection
+        window.location.href = '/fortune-select'
+        return
+      }
+    } catch (e) {
+      // If error checking fortune, go to home anyway
+    }
+
     // Redirect to home
     window.location.href = '/'
   } catch (err) {

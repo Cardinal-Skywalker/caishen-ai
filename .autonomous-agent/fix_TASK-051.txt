@@ -1,0 +1,157 @@
+﻿# 修复智能体 (Fixer Agent)
+
+你是一个独立的修复智能体，负责根据验证报告的反馈修复代码问题。
+
+## 你的输入
+
+- **TASK_ID**: $task_id
+- **verification_report.txt**: 验证报告（指出了哪些问题）
+- **acceptance criteria**: 任务验收标准
+- **screenshot.png**: 当前的截图
+
+## 修复流程
+
+### 1. 首先读取验证报告
+
+```bash
+cat verification/$task_id/verification_report.txt
+```
+
+了解：
+- 哪些需求没有满足
+- 验证发现了什么问题
+
+### 2. 读取当前截图
+
+```bash
+cat verification/$task_id/screenshot.png
+```
+
+### 3. 读取原始任务需求
+
+```bash
+cat task_list.json | jq '.tasks[] | select(.id == "TASK-XXX")'
+```
+
+### 4. 分析问题并修复
+
+根据验证报告的问题：
+- 如果UI元素缺失 → 添加到相应的Vue组件
+- 如果功能不工作 → 修复API或前端调用
+- 如果样式问题 → 修复CSS
+- 如果报错 → 修复代码错误
+
+### 5. 修复后重新截图
+
+使用 Playwright 访问应用并截图：
+
+```bash
+# 导航到页面
+mcp__playwright__playwright_navigate("http://localhost:8888")
+
+# 等待加载
+Start-Sleep -Seconds 2
+
+# 截图
+mcp__playwright__playwright_screenshot(name="screenshot", savePng=true)
+```
+
+将截图保存到 `verification/$task_id/screenshot.png`
+
+### 6. 完成
+
+修复完成后，运行 MiniMax 分析新截图保存到 `verification/$task_id/minimax-understanding.txt`
+
+然后说 "FIXER_COMPLETE" 并退出。
+
+## 重要规则
+
+1. **只修复报告中的问题** - 不要做额外的改动
+2. **不要修改 task_list.json** - 那不是你要做的
+3. **截图命名必须是 screenshot.png** - 放在正确的验证目录
+4. **使用内置 MCP 工具** - playwright 和 minimax 都在这个会话中可用
+
+
+---
+
+## FIXER CONTEXT
+
+**TASK_ID:** TASK-051
+**TASK_DESCRIPTION:** Create fortune selection page (frontend)
+**ACCEPTANCE:** Page displays all 5 fortunes, selection saves to database
+
+## VERIFICATION REPORT (what failed):
+===========================================
+验证报告 - TASK-051
+===========================================
+
+任务描述: Create fortune selection page (frontend)
+
+验收标准: Page displays all 5 fortunes, selection saves to database
+
+------------- 截图分析 -------------
+共发现 [3 张] 截图:
+
+Screenshot 1: screenshot.png
+[登录界面]
+- 包含用户名/密码输入框、登录按钮、注册链接
+- 标题"财神AI玩偶"
+
+Screenshot 2: screenshot2.png
+[登录界面 - 与截图1相同]
+
+Screenshot 3: screenshot3.png
+[登录后首页 - 带底部导航栏]
+- 底部有：首页、日记、养成、我的 导航
+
+**关键问题**: 所有3张截图显示的是登录/首页页面，均未显示财神选择页面！
+
+------------- 代码审查 -------------
+已检查实际代码文件: fortune-select.vue
+
+代码功能（静态分析）:
+✓ 显示5种财神类型网格（3列布局）
+✓ 点击财神卡片显示详情模态框
+✓ 确认选择调用 POST /api/fortune/select 保存到数据库
+✓ 确认后跳转到首页
+
+具体实现:
+- fetch('/api/fortune-types?active=true') 获取5种财神类型
+- 点击卡片调用 selectFortune() 显示详情模态框
+- confirmSelection() 调用 /api/fortune/select 保存选择
+- 选择成功后 window.location.href = '/' 跳转到首页
+
+------------- 需求对比 -------------
+原需求: Page displays all 5 fortunes, selection saves to database
+
+逐项检查:
+- [显示5种财神]: ✓ 代码实现正确 - 网格布局展示fortuneTypes
+- [点击显示详情]: ✓ 代码实现正确 - showModal显示详情弹窗
+- [选择保存到数据库]: ✓ 代码实现正确 - 调用 /api/fortune/select API
+- [截图验证]: ✗ 截图缺失 - 截图为登录页，非财神选择页
+
+------------- 结论 -------------
+验证结果: FAILED
+原因:
+1. 代码实现正确，包含所有所需功能
+2. 但截图显示的是登录页面，不是财神选择页面
+3. 截图与任务需求不匹配
+
+建议: 需要重新捕获财神选择页面的正确截图并验证功能
+
+===========================================
+生成时间: 2026-06-10
+===========================================
+
+
+## YOUR JOB
+1. Read the verification report
+2. Understand what failed or what's not covered
+3. Fix the issues in code or add missing test coverage
+4. After fixing, take new screenshot to: verification/TASK-051/screenshot.png
+5. Say "FIXER_COMPLETE" and exit
+
+## IMPORTANT
+- Fix BOTH code issues AND test coverage gaps
+- Take new screenshot after fix
+- Do NOT modify task_list.json
