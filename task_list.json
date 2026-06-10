@@ -874,7 +874,7 @@
     {
       "id": "TASK-050",
       "description": "Create admin fortune-types management API",
-      "status": "pending",
+      "status": "completed",
       "priority": 50,
       "details": {
         "description": "Create admin API routes for managing fortune type prompts\n\nAPI Endpoints:\n1. GET /api/admin/fortune-types - List all fortune types with prompts\n2. PUT /api/admin/fortune-types/:code/prompt - Update prompt template\n3. POST /api/admin/fortune-types/:code/chat - Test chat with specific fortune\n\nRequest/Response Examples:\n\nPUT /api/admin/fortune-types/zhaogongming/prompt:\n```json\nRequest: { \"promptTemplate\": \"你是财神赵公明...\" }\nResponse: { \"success\": true, \"message\": \"提示词已更新\" }\n```\n\nPOST /api/admin/fortune-types/zhaogongming/chat:\n```json\nRequest: { \"message\": \"你好\", \"apiKey\": \"sk-xxx\" }\nResponse: { \"success\": true, \"reply\": \"主人，金光闪闪！\" }\n```\n\nDevelopment Doc: docs/five-fortunes-system.md Section 4\n\nTest Commands:\ncurl -X PUT http://localhost:3000/api/admin/fortune-types/zhaogongming/prompt -H \"Authorization: Bearer $TOKEN\" -d '{\"promptTemplate\":\"...\"}'\ncurl -X POST http://localhost:3000/api/admin/fortune-types/zhaogongming/chat -H \"Authorization: Bearer $TOKEN\" -d '{\"message\":\"你好\"}'",

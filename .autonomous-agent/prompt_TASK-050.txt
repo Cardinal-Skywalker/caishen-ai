@@ -790,6 +790,15 @@ Begin now with Step 1.
 - Git commit: (below)
 [2026-06-10 15:49:29] TASK-049: Create fortune-types API routes - COMPLETED - Verified: Developer+Verifier+Fixer loop
 
+[TASK-050] Create admin fortune-types management API
+- Status: COMPLETED
+- Verified: API tests - all 3 endpoints work correctly
+- Endpoints: GET /api/admin/fortune-types (list), PUT /api/admin/fortune-types/:code/prompt (update), POST /api/admin/fortune-types/:code/chat (test)
+- Response: All 5 fortune types returned with prompts
+- Git commit: (below)
+[2026-06-10 XX:XX:XX] TASK-050: Create admin fortune-types management API - COMPLETED - Verified: API tests
+[2026-06-10 16:09:24] TASK-050: Create admin fortune-types management API - COMPLETED - Verified: Developer+Verifier+Fixer loop
+
 
 ## REMINDER
 - Complete exactly ONE task
