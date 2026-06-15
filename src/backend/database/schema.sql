@@ -124,7 +124,7 @@ CREATE TABLE IF NOT EXISTS shop_items (
     id INT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(100) NOT NULL,
     description TEXT,
-    category ENUM('food', 'item', 'costume', 'background', 'fortune') NOT NULL,
+    category ENUM('food', 'item', 'costume', 'background', 'fortune', 'accessory') NOT NULL,
     price INT DEFAULT 0,
     effect_mood INT DEFAULT 0,
     effect_energy INT DEFAULT 0,
@@ -344,6 +344,71 @@ ALTER TABLE fortunes ADD FOREIGN KEY (fortune_type_id) REFERENCES fortune_types(
 
 -- Update existing fortunes to have fortune_type_id = 1 (Zhao Gongming)
 UPDATE fortunes SET fortune_type_id = 1, fortune_code = 'zhaogongming' WHERE fortune_type_id IS NULL;
+
+-- ----------------------------
+-- 21. ALTER fortunes - add image/evolution/equipment columns
+-- ----------------------------
+ALTER TABLE fortunes
+ADD COLUMN evolution_stage INT DEFAULT 1 COMMENT '当前进化阶段(1-5)',
+ADD COLUMN intimacy_threshold INT DEFAULT 0 COMMENT '当前阶段的亲密度阈值',
+ADD COLUMN equipped_background_id INT DEFAULT NULL COMMENT '装备的背景物品ID',
+ADD COLUMN equipped_costume_id INT DEFAULT NULL COMMENT '装备的服装物品ID',
+ADD COLUMN equipped_accessory_id INT DEFAULT NULL COMMENT '装备的配饰/武器物品ID',
+ADD COLUMN last_evolved_at DATETIME DEFAULT NULL COMMENT '上次进化时间';
+
+-- ----------------------------
+-- 22. fortune_assets Table - 财神形象资源表
+-- 资产类型说明：
+--   character              - 财神基础图（含默认背景）
+--   bg_<bgCode>            - 财神 + 背景 (无装扮)
+--   costume_<costumeCode>  - 财神 + 服装 (默认背景)
+--   acc_<accCode>          - 财神 + 配饰 (默认背景)
+--   bg_<bgCode>_costume_<c>- 财神 + 背景 + 服装
+--   bg_<bgCode>_acc_<a>    - 财神 + 背景 + 配饰
+--   bg_<bgCode>_cos_<c>_acc_<a> - 财神 + 背景 + 服装 + 配饰 (完整组合)
+--   实际查询时优先选择最匹配的资产类型
+-- ----------------------------
+CREATE TABLE IF NOT EXISTS fortune_assets (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    fortune_code VARCHAR(50) NOT NULL COMMENT '财神代码',
+    stage INT NOT NULL COMMENT '进化阶段(1-5)',
+    asset_type VARCHAR(100) NOT NULL COMMENT '资源类型(见说明)',
+    image_url TEXT DEFAULT NULL COMMENT '图片URL',
+    prompt_text TEXT COMMENT '生成该图所用的prompt',
+    is_default TINYINT DEFAULT 0 COMMENT '是否默认图(0否/1是)',
+    generated_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '生成时间',
+    UNIQUE KEY uk_fortune_stage_type (fortune_code, stage, asset_type),
+    FOREIGN KEY (fortune_code) REFERENCES fortune_types(code) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ----------------------------
+-- 23. fortune_evolution_history Table - 进化历史表
+-- ----------------------------
+CREATE TABLE IF NOT EXISTS fortune_evolution_history (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    fortune_id INT NOT NULL,
+    from_stage INT NOT NULL COMMENT '原阶段',
+    to_stage INT NOT NULL COMMENT '新阶段',
+    intimacy_at_evolution INT DEFAULT 0 COMMENT '进化时的亲密度',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (fortune_id) REFERENCES fortunes(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ----------------------------
+-- 24. shop_items - extend to support background images
+-- ----------------------------
+ALTER TABLE shop_items
+ADD COLUMN background_image_url TEXT DEFAULT NULL COMMENT '背景图片URL(仅background类型使用)',
+ADD COLUMN preview_image_url TEXT DEFAULT NULL COMMENT '预览图(服装/背景)',
+ADD COLUMN evolution_required_stage INT DEFAULT 0 COMMENT '该道具需要的最低进化阶段(0无要求)';
+
+-- ----------------------------
+-- Create indexes for new tables
+-- ----------------------------
+CREATE INDEX idx_fortune_assets_code ON fortune_assets(fortune_code);
+CREATE INDEX idx_fortune_assets_stage ON fortune_assets(stage);
+CREATE INDEX idx_fortune_assets_type ON fortune_assets(asset_type);
+CREATE INDEX idx_evolution_history_fortune ON fortune_evolution_history(fortune_id);
 
 -- ----------------------------
 -- Create indexes for fortune_types

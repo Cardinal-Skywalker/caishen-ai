@@ -1,53 +1,87 @@
 <!-- 财神AI玩偶 - 首页 -->
 <template>
-  <div class="page-container">
+  <div class="page-container" :style="pageBackgroundStyle">
     <!-- 连接状态 Badge -->
     <div class="connection-badge" :class="{ online: isConnected, offline: !isConnected }">
       <span class="connection-dot"></span>
       <span class="connection-text">{{ isConnected ? '在线' : '离线' }}</span>
     </div>
 
-    <!-- 财神形象区 - 带点击分区 -->
+    <!-- 财神形象区 - 精致展示窗口 -->
     <div class="fortune-avatar" @click="handleAvatarTap">
-      <!-- 表单进化效果包裹层 -->
-      <div class="form-evolution" :class="'form-level-' + formLevel">
-        <!-- Ultimate 光芒效果 -->
-        <div v-if="formLevel >= 4" class="aura-effect" :class="auraClass"></div>
-        <!-- Lord/Master 披风 -->
-        <div v-if="formLevel >= 3" class="cape-effect"></div>
-        <!-- Master/Ultimate 武器 -->
-        <div v-if="formLevel >= 3" class="weapon-effect">⚔️</div>
+      <!-- 装饰光晕层 -->
+      <div class="halo-ring halo-outer"></div>
+      <div class="halo-ring halo-inner"></div>
+
+      <!-- 顶部装饰条 -->
+      <div class="frame-ornament top-ornament">
+        <span class="ornament-icon">☯</span>
+        <span class="ornament-line"></span>
+        <span class="ornament-icon">福</span>
+        <span class="ornament-line"></span>
+        <span class="ornament-icon">☯</span>
       </div>
 
-      <div class="avatar-wrapper" :class="avatarAnimation">
-        <div class="avatar-circle" :style="avatarStyle">
-          <!-- 点击分区覆盖层 -->
-          <div class="tap-zones">
-            <div class="zone zone-head" @click.stop="tapZone('head')" @longpress.stop="longPressZone('head')">
-              <span class="zone-label">头</span>
-            </div>
-            <div class="zone zone-face" @click.stop="tapZone('face')" @longpress.stop="longPressZone('face')">
-              <span class="zone-label">脸</span>
-            </div>
-            <div class="zone zone-belly" @click.stop="tapZone('belly')">
-              <span class="zone-label">肚子</span>
-            </div>
-            <div class="zone zone-hands" @click.stop="tapZone('hands')">
-              <span class="zone-label">手</span>
-            </div>
-            <div class="zone zone-feet" @click.stop="tapZone('feet')">
-              <span class="zone-label">脚</span>
-            </div>
+      <!-- 主展示窗 - 牌位式 -->
+      <div class="avatar-frame" :class="'frame-stage-' + formLevel">
+        <!-- 内层装饰边框 -->
+        <div class="frame-border-inner"></div>
+
+        <!-- 角落装饰 -->
+        <div class="frame-corner corner-tl"></div>
+        <div class="frame-corner corner-tr"></div>
+        <div class="frame-corner corner-bl"></div>
+        <div class="frame-corner corner-br"></div>
+
+        <!-- 漂浮粒子 -->
+        <div class="floating-particles">
+          <span class="particle" v-for="i in 6" :key="i" :style="particleStyle(i)">✦</span>
+        </div>
+
+        <!-- 财神 + 装备的组合图 -->
+        <div class="avatar-image-wrap" :class="avatarAnimation">
+          <img
+            v-if="visualConfig.character_image"
+            :src="visualConfig.character_image"
+            :alt="fortuneName"
+            class="avatar-image"
+            @error="onCharacterImageError"
+          />
+          <span v-else class="avatar-emoji" :style="formEmojiStyle">{{ fortuneEmoji || formEmoji }}</span>
+        </div>
+
+        <!-- 阶段光效层 -->
+        <div v-if="formLevel >= 2" class="stage-aura" :class="'aura-lv' + formLevel"></div>
+
+        <!-- 装备徽章 -->
+        <div v-if="hasAnyEquipment" class="equipment-badges">
+          <span v-if="visualConfig.equipped_background" class="eq-badge eq-bg" :title="visualConfig.equipped_background.name">🏯</span>
+          <span v-if="visualConfig.equipped_costume" class="eq-badge eq-cos" :title="visualConfig.equipped_costume.name">👘</span>
+          <span v-if="visualConfig.equipped_accessory" class="eq-badge eq-acc" :title="visualConfig.equipped_accessory.name">⚔️</span>
+        </div>
+
+        <!-- 底部铭牌 -->
+        <div class="name-plate">
+          <div class="plate-content">
+            <div class="plate-name">{{ fortuneName }}</div>
+            <div class="plate-title">{{ fortuneTitle }}</div>
           </div>
-          <span class="avatar-emoji" :style="formEmojiStyle">{{ fortuneEmoji || formEmoji }}</span>
+          <div class="plate-stage">{{ stageName }}</div>
+        </div>
+
+        <!-- 形态等级徽章 (可点击进化) -->
+        <div class="form-level-badge" @click.stop="goToEvolution">
+          <span class="form-badge-icon">✨</span>
+          <span class="form-badge-text">{{ formName }}</span>
+          <span v-if="visualConfig.can_evolve" class="evolve-hint">↑</span>
         </div>
       </div>
-      <div class="fortune-name">{{ fortuneName }}{{ fortuneTitle ? '·' + fortuneTitle : '' }}</div>
 
-      <!-- 形态等级显示 -->
-      <div class="form-level-badge">
-        <span class="form-badge-icon">✨</span>
-        <span class="form-badge-text">{{ formName }}</span>
+      <!-- 底部装饰条 -->
+      <div class="frame-ornament bottom-ornament">
+        <span class="ornament-line"></span>
+        <span class="ornament-icon">☯</span>
+        <span class="ornament-line"></span>
       </div>
 
       <!-- 触摸反馈 -->
@@ -80,15 +114,16 @@
       <div class="status-item">
         <span class="status-label">亲密度</span>
         <div class="progress-bar">
-          <div class="progress-fill intimacy" :style="{ width: Math.min(intimacy, 100) + '%' }"></div>
+          <div class="progress-fill intimacy" :style="{ width: intimacyProgress + '%' }"></div>
         </div>
-        <span class="status-value">{{ intimacy }}</span>
+        <span class="status-value">{{ intimacy }}/{{ nextIntimacyGoal }}</span>
       </div>
     </div>
 
     <!-- 快捷操作 -->
     <div class="quick-actions">
       <button class="action-btn primary" @click="openChat">对话</button>
+      <button class="action-btn" @click="goToInventory">仓库</button>
       <button class="action-btn" @click="showMore">更多</button>
     </div>
 
@@ -150,7 +185,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import api from '../../src/api'
 
@@ -169,14 +204,55 @@ const hardwareStatus = ref({
 let heartbeatTimer = null
 const HEARTBEAT_INTERVAL = 30000 // 30秒轮询一次
 
+// 漂浮粒子位置生成器
+const particleStyle = (i) => {
+  const positions = [
+    { top: '10%', left: '15%', delay: '0s' },
+    { top: '20%', right: '20%', delay: '0.8s' },
+    { top: '50%', left: '8%', delay: '1.6s' },
+    { top: '60%', right: '10%', delay: '0.4s' },
+    { top: '30%', left: '50%', delay: '2.0s' },
+    { top: '75%', right: '40%', delay: '1.2s' }
+  ]
+  const p = positions[(i - 1) % positions.length]
+  return {
+    top: p.top,
+    left: p.left,
+    right: p.right,
+    animationDelay: p.delay
+  }
+}
+
 // 基本状态
 const fortuneName = ref('')
 const fortuneTitle = ref('')
-const fortuneEmoji = ref('🧧') // 默认头像
+const fortuneEmoji = ref('🧧') // 默认头像 (emoji降级)
 const mood = ref(75)
 const energy = ref(85)
 const intimacy = ref(320)
 const coins = ref(150)
+
+// 亲密度阶段阈值 (与后端 EVOLUTION_THRESHOLDS 一致)
+const INTIMACY_STAGES = [0, 100, 300, 600, 1000]
+const intimacyProgress = computed(() => {
+  const cur = intimacy.value
+  for (let i = 0; i < INTIMACY_STAGES.length; i++) {
+    if (cur < INTIMACY_STAGES[i + 1] || i === INTIMACY_STAGES.length - 1) {
+      const min = INTIMACY_STAGES[i]
+      const max = INTIMACY_STAGES[i + 1] || INTIMACY_STAGES[i] * 2
+      if (cur >= max) return 100
+      return Math.max(0, Math.min(100, ((cur - min) / (max - min)) * 100))
+    }
+  }
+  return 0
+})
+const nextIntimacyGoal = computed(() => {
+  const cur = intimacy.value
+  for (const threshold of INTIMACY_STAGES) {
+    if (cur < threshold) return threshold
+  }
+  return INTIMACY_STAGES[INTIMACY_STAGES.length - 1] // 已达最高
+})
 const todaysLuck = ref('大吉')
 const todaysLuckColor = ref('#FFD700')
 const showMoreMenu = ref(false)
@@ -185,6 +261,7 @@ const isRecording = ref(false)
 // 形态进化状态
 const formLevel = ref(1)
 const formName = ref('学徒')
+const stageName = ref('初现') // 五阶段名: 初现/小成/大成/圆满/极道
 const formDetails = ref({
   skin_color: '#FFD700',
   has_cape: false,
@@ -192,6 +269,34 @@ const formDetails = ref({
   has_aura: false,
   customizable_colors: false
 })
+
+// === 财神形象视觉配置 (新系统 - 单一组合图) ===
+const visualConfig = ref({
+  fortune_id: null,
+  fortune_code: 'zhaogongming',
+  fortune_name: '',
+  fortune_title: '',
+  evolution_stage: 1,
+  stage_name: '初现',
+  character_image: null,
+  character_asset_type: 'character',
+  equipped_background: null,
+  equipped_costume: null,
+  equipped_accessory: null,
+  can_evolve: false,
+  next_stage_threshold: null
+})
+
+// 是否装备了任何东西
+const hasAnyEquipment = computed(() => {
+  return visualConfig.value.equipped_background || visualConfig.value.equipped_costume || visualConfig.value.equipped_accessory
+})
+
+// 图片加载错误降级
+const onCharacterImageError = (e) => {
+  console.warn('[Avatar] Character image failed to load, falling back to emoji')
+  visualConfig.value.character_image = null
+}
 
 // 基于形态等级的颜色和样式
 const avatarStyle = computed(() => {
@@ -361,7 +466,7 @@ const updateMood = (delta) => {
 }
 
 onMounted(async () => {
-  console.log('Home page mounted')
+  console.log('[Home] Page mounted')
 
   // 初始化获取硬件状态
   await fetchHardwareStatus()
@@ -369,7 +474,10 @@ onMounted(async () => {
   // 获取动作状态
   await loadActionStatus()
 
-  // 获取财神状态
+  // 获取财神视觉配置 (新系统 - 形象+背景+服装+进化)
+  await loadVisualConfig()
+
+  // 获取财神状态(兜底)
   await loadFortuneStatus()
 
   // 获取形态进化信息
@@ -377,6 +485,33 @@ onMounted(async () => {
 
   // 启动心跳轮询
   startHeartbeatPolling()
+})
+
+// 当从其他页面返回首页时,重新加载视觉配置(装备的背景/服装)
+import { useRoute } from 'vue-router'
+const route = useRoute()
+watch(() => route.path, async (newPath, oldPath) => {
+  // 仅在从其他页面返回首页时重新加载
+  if (newPath === '/' && oldPath && oldPath !== '/') {
+    console.log('[Home] Re-loading visual config after navigation')
+    await loadVisualConfig()
+    await loadFortuneStatus()
+  }
+})
+
+// 监听来自其他组件的"装备变更"事件，立即重新加载视觉
+const handleInventoryChanged = async () => {
+  console.log('[Home] Inventory changed event received, reloading visual')
+  await loadVisualConfig()
+  await loadFortuneStatus()
+}
+
+onMounted(() => {
+  window.addEventListener('caishen:inventory-changed', handleInventoryChanged)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('caishen:inventory-changed', handleInventoryChanged)
 })
 
 // 获取硬件状态
@@ -487,6 +622,37 @@ const loadFortuneStatus = async () => {
   }
 }
 
+// 加载财神视觉配置 (新系统)
+const loadVisualConfig = async () => {
+  try {
+    const token = localStorage.getItem('caigod_token')
+    const res = await fetch(`${API_BASE}/fortune-assets/visual`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    })
+    const data = await res.json()
+    if (data.success && data.visual) {
+      visualConfig.value = data.visual
+      // 同步到顶部状态
+      fortuneName.value = data.visual.fortune_name || ''
+      fortuneTitle.value = data.visual.fortune_title || ''
+      mood.value = data.visual.mood
+      energy.value = data.visual.energy
+      intimacy.value = data.visual.intimacy
+      coins.value = data.visual.coins
+      formLevel.value = data.visual.evolution_stage || 1
+      stageName.value = data.visual.stage_name || '初现'
+      console.log('[Visual] Loaded:', data.visual.fortune_name, 'stage', data.visual.evolution_stage, 'image?', !!data.visual.character_image)
+    }
+  } catch (err) {
+    console.error('[Visual] Load visual config error:', err)
+  }
+}
+
+// 跳转到进化页
+const goToEvolution = () => {
+  router.push('/fortune-evolution')
+}
+
 // 喂食
 const feed = async () => {
   try {
@@ -590,6 +756,10 @@ const openChat = () => {
   router.push('/chat')
 }
 
+const goToInventory = () => {
+  router.push('/inventory')
+}
+
 const showMore = () => {
   showMoreMenu.value = !showMoreMenu.value
   console.log('Show more menu:', showMoreMenu.value)
@@ -645,13 +815,14 @@ const stopRecording = () => {
 
 .fortune-avatar {
   text-align: center;
-  padding: 30px 0;
+  padding: 60px 0 30px;
   position: relative;
 }
 
 .avatar-wrapper {
   display: inline-block;
   transition: transform 0.2s ease;
+  position: relative;
 }
 
 .avatar-wrapper.bounce {
@@ -683,21 +854,40 @@ const stopRecording = () => {
   100% { transform: scale(1); }
 }
 
-.avatar-circle {
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto;
-  box-shadow: 0 4px 12px rgba(255, 165, 0, 0.4);
-  position: relative;
+.costume-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  z-index: 3;
+  pointer-events: none;
+  mix-blend-mode: multiply;
 }
 
 .avatar-emoji {
   font-size: 60px;
+  position: relative;
+  z-index: 2;
+}
+
+/* 装备徽章 */
+.equipment-badges {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  display: flex;
+  gap: 2px;
+  z-index: 4;
+}
+
+.eq-badge {
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 4px;
+  padding: 1px 4px;
+  font-size: 10px;
+  color: #fff;
 }
 
 /* 点击分区覆盖层 */
@@ -1194,6 +1384,23 @@ const stopRecording = () => {
   font-weight: bold;
 }
 
+.evolve-hint {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  background: #FF4500;
+  color: white;
+  font-size: 10px;
+  border-radius: 8px;
+  font-weight: bold;
+  animation: pulse-hint 1.5s infinite;
+}
+
+@keyframes pulse-hint {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
 /* 各等级的额外样式 */
 .form-level-3 .avatar-circle {
   border: 3px solid #8B0000;
@@ -1207,5 +1414,454 @@ const stopRecording = () => {
 .form-level-5 .avatar-circle {
   border: 3px solid #FF4500;
   box-shadow: 0 0 30px rgba(255, 69, 0, 0.8);
+}
+
+/* ===========================================
+   新版精致展示窗口 - 牌位式财神展示
+   =========================================== */
+
+/* 外层光晕环 */
+.halo-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.halo-outer {
+  width: 360px;
+  height: 360px;
+  background: radial-gradient(circle, transparent 38%, rgba(255, 215, 0, 0.15) 40%, transparent 50%, rgba(255, 165, 0, 0.1) 60%, transparent 70%);
+  animation: halo-rotate 20s linear infinite;
+}
+
+.halo-inner {
+  width: 280px;
+  height: 280px;
+  background: radial-gradient(circle, rgba(255, 215, 0, 0.2) 0%, transparent 60%);
+  animation: halo-pulse 3s ease-in-out infinite;
+}
+
+@keyframes halo-rotate {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes halo-pulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
+  50% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+}
+
+/* 装饰条 (顶部/底部) */
+.frame-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 240px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 3;
+}
+
+.top-ornament {
+  margin-bottom: 8px;
+}
+
+.bottom-ornament {
+  margin-top: 10px;
+}
+
+.ornament-icon {
+  font-size: 16px;
+  color: #B8860B;
+  text-shadow: 0 1px 2px rgba(255, 215, 0, 0.5);
+}
+
+.ornament-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, #DAA520 30%, #FFD700 50%, #DAA520 70%, transparent 100%);
+  position: relative;
+}
+
+.ornament-line::before,
+.ornament-line::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 4px;
+  background: #FFD700;
+  border-radius: 50%;
+  box-shadow: 0 0 4px #FFD700;
+}
+
+.ornament-line::before { left: -2px; }
+.ornament-line::after { right: -2px; }
+
+/* 主展示框 - 牌位 */
+.avatar-frame {
+  position: relative;
+  width: 240px;
+  height: 320px;
+  margin: 0 auto;
+  border-radius: 50% 50% 12px 12px / 20% 20% 12px 12px;
+  background: linear-gradient(180deg,
+    #8B0000 0%,
+    #B8860B 8%,
+    #FFD700 16%,
+    #5D4037 22%,
+    #3E2723 100%);
+  padding: 8px;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.3),
+    0 0 0 2px #8B0000,
+    inset 0 0 0 2px #FFD700;
+  animation: frame-shine 3s ease-in-out infinite;
+}
+
+@keyframes frame-shine {
+  0%, 100% { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), 0 0 0 2px #8B0000, inset 0 0 0 2px #FFD700; }
+  50% { box-shadow: 0 15px 40px rgba(255, 215, 0, 0.4), 0 0 0 2px #8B0000, inset 0 0 0 2px #FFD700, 0 0 20px rgba(255, 215, 0, 0.5); }
+}
+
+/* 内层图片区 */
+.avatar-frame::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  border-radius: 50% 50% 6px 6px / 16% 16% 6px 6px;
+  background: linear-gradient(180deg,
+    #FFF8DC 0%,
+    #FFE4B5 100%);
+  z-index: 0;
+}
+
+/* 阶段特殊框 */
+.frame-stage-1 .avatar-frame { padding: 6px; }
+.frame-stage-2 .avatar-frame { background: linear-gradient(180deg, #1B5E20 0%, #2E7D32 8%, #4CAF50 16%, #3E2723 22%, #1B5E20 100%); }
+.frame-stage-3 .avatar-frame { background: linear-gradient(180deg, #4A148C 0%, #6A1B9A 8%, #9C27B0 16%, #3E2723 22%, #4A148C 100%); }
+.frame-stage-4 .avatar-frame { background: linear-gradient(180deg, #B71C1C 0%, #D32F2F 8%, #FF5252 16%, #3E2723 22%, #B71C1C 100%); box-shadow: 0 10px 30px rgba(0,0,0,0.3), 0 0 0 2px #B71C1C, inset 0 0 0 2px #FFD700, 0 0 30px rgba(255, 215, 0, 0.5); }
+.frame-stage-5 .avatar-frame { background: linear-gradient(180deg, #1A237E 0%, #283593 8%, #3F51B5 16%, #1A1A1A 22%, #000 100%); animation: frame-rainbow 5s linear infinite; }
+
+@keyframes frame-rainbow {
+  0% { filter: hue-rotate(0deg); }
+  100% { filter: hue-rotate(360deg); }
+}
+
+/* 内部边框装饰 */
+.frame-border-inner {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  border: 1px dashed rgba(139, 0, 0, 0.3);
+  border-radius: 50% 50% 4px 4px / 12% 12% 4px 4px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 角落装饰 (中国结) */
+.frame-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  background: #B8860B;
+  border: 2px solid #FFD700;
+  border-radius: 50%;
+  z-index: 4;
+  box-shadow: 0 0 4px rgba(255, 215, 0, 0.8);
+}
+
+.frame-corner::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  background: #8B0000;
+  border-radius: 50%;
+}
+
+.frame-corner::after {
+  content: '福';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #FFD700;
+  font-size: 10px;
+  font-weight: bold;
+  font-family: serif;
+}
+
+.corner-tl { top: 4px; left: 4px; }
+.corner-tr { top: 4px; right: 4px; }
+.corner-bl { bottom: 50px; left: 4px; }
+.corner-br { bottom: 50px; right: 4px; }
+
+/* 漂浮粒子 */
+.floating-particles {
+  position: absolute;
+  inset: 8px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.particle {
+  position: absolute;
+  font-size: 14px;
+  color: #FFD700;
+  text-shadow: 0 0 6px #FFD700;
+  animation: particle-float 3s ease-in-out infinite;
+}
+
+@keyframes particle-float {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    opacity: 0.4;
+  }
+  50% {
+    transform: translateY(-15px) scale(1.3);
+    opacity: 1;
+  }
+}
+
+/* 财神图主体 */
+.avatar-image-wrap {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  bottom: 50px;
+  z-index: 2;
+  border-radius: 50% 50% 4px 4px / 14% 14% 4px 4px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #FFF8E7 0%, #FFEBC2 100%);
+}
+
+.avatar-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  transition: transform 0.3s ease;
+}
+
+.avatar-image:hover {
+  transform: scale(1.02);
+}
+
+.avatar-emoji {
+  font-size: 80px;
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 阶段光效 */
+.stage-aura {
+  position: absolute;
+  inset: 14px;
+  bottom: 50px;
+  border-radius: 50% 50% 4px 4px / 14% 14% 4px 4px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.aura-lv2 {
+  background: radial-gradient(circle at 50% 40%, rgba(76, 175, 80, 0.3) 0%, transparent 60%);
+  animation: aura-breathe 2s ease-in-out infinite;
+}
+
+.aura-lv3 {
+  background: radial-gradient(circle at 50% 40%, rgba(156, 39, 176, 0.4) 0%, transparent 60%);
+  animation: aura-breathe 1.5s ease-in-out infinite;
+}
+
+.aura-lv4 {
+  background: radial-gradient(circle at 50% 40%, rgba(255, 82, 82, 0.5) 0%, transparent 60%);
+  animation: aura-breathe 1.2s ease-in-out infinite;
+}
+
+.aura-lv5 {
+  background: radial-gradient(circle at 50% 40%, rgba(63, 81, 181, 0.6) 0%, transparent 60%);
+  animation: aura-breathe 0.8s ease-in-out infinite;
+}
+
+@keyframes aura-breathe {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.9; }
+}
+
+/* 装备徽章 (改为彩色徽章风格) */
+.equipment-badges {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 5;
+}
+
+.eq-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FFD700, #FFA500);
+  border: 2px solid white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.eq-bg {
+  background: linear-gradient(135deg, #8B4513, #A0522D);
+}
+
+.eq-cos {
+  background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+}
+
+.eq-acc {
+  background: linear-gradient(135deg, #4A148C, #7B1FA2);
+}
+
+/* 底部铭牌 */
+.name-plate {
+  position: absolute;
+  bottom: 6px;
+  left: 14px;
+  right: 14px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  background: linear-gradient(180deg, #8B0000 0%, #5D0000 100%);
+  border-radius: 4px;
+  box-shadow: inset 0 1px 0 rgba(255, 215, 0, 0.5), 0 2px 4px rgba(0,0,0,0.3);
+  z-index: 3;
+}
+
+.plate-content {
+  text-align: left;
+}
+
+.plate-name {
+  font-size: 14px;
+  font-weight: bold;
+  color: #FFD700;
+  font-family: serif;
+  line-height: 1.2;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.plate-title {
+  font-size: 9px;
+  color: #FFE082;
+  font-family: serif;
+  margin-top: 1px;
+}
+
+.plate-stage {
+  font-size: 11px;
+  color: #FFD700;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-family: serif;
+  border: 1px solid #FFD700;
+}
+
+/* 形态等级徽章 - 重做 */
+.form-level-badge {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 8px;
+  background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+  border-radius: 12px;
+  font-size: 10px;
+  color: white;
+  font-weight: bold;
+  box-shadow: 0 2px 8px rgba(255, 107, 107, 0.5);
+  z-index: 5;
+  cursor: pointer;
+}
+
+.form-badge-icon {
+  font-size: 11px;
+}
+
+.form-badge-text {
+  font-weight: bold;
+}
+
+.evolve-hint {
+  display: inline-block;
+  margin-left: 2px;
+  padding: 0 4px;
+  background: #FFD700;
+  color: #8B0000;
+  font-size: 9px;
+  border-radius: 6px;
+  font-weight: bold;
+  animation: pulse-hint 1.5s infinite;
+}
+
+@keyframes pulse-hint {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+/* 头像动画 - 微微浮动 */
+.avatar-wrapper {
+  position: relative;
+}
+
+.avatar-wrapper.bounce {
+  animation: bounce 0.5s ease infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-10px) scale(1.05); }
+}
+
+.avatar-wrapper.shake {
+  animation: shake 0.5s ease;
+}
+
+@keyframes shake {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-5deg); }
+  75% { transform: rotate(5deg); }
+}
+
+.avatar-wrapper.shrink {
+  animation: shrink 0.3s ease;
+}
+
+@keyframes shrink {
+  0% { transform: scale(1); }
+  50% { transform: scale(0.9); }
+  100% { transform: scale(1); }
 }
 </style>

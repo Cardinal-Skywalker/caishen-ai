@@ -48,6 +48,23 @@
         </div>
       </div>
     </div>
+
+    <div class="section">
+      <h3>财神形象生成 (MiniMax image-01)</h3>
+      <p class="section-desc">为五路财神 × 五个进化阶段生成 AI 形象。需先在下方填入 MiniMax API Key。</p>
+      <div class="batch-actions">
+        <button class="batch-btn" :disabled="generatingBatch" @click="generateAllCharacters">
+          {{ generatingBatch ? '批量生成中...' : '批量生成 5 财神 × 5 阶段' }}
+        </button>
+        <button class="batch-btn secondary" :disabled="generatingBatch" @click="generateAllBackgrounds">
+          {{ generatingBatch ? '生成中...' : '生成所有背景' }}
+        </button>
+        <button class="batch-btn secondary" :disabled="generatingBatch" @click="generateAllCostumes">
+          {{ generatingBatch ? '生成中...' : '生成所有服装' }}
+        </button>
+      </div>
+      <div v-if="batchProgress" class="batch-progress">{{ batchProgress }}</div>
+    </div>
     <!-- Edit Fortune Type Modal -->
     <div class="modal-overlay" v-if="showEditModal" @click="showEditModal = false">
       <div class="modal-content" @click.stop>
@@ -150,6 +167,170 @@ const editingFortune = ref(null)
 const editPromptTemplate = ref('')
 const editPersonality = ref('')
 const savingFt = ref(false)
+
+// Batch image generation state
+const generatingBatch = ref(false)
+const batchProgress = ref('')
+const FORTUNE_CODES = ['zhaogongming', 'bigan', 'guanyu', 'chairong', 'wanghai']
+const STAGES = [1, 2, 3, 4, 5]
+
+const generateAllCharacters = async () => {
+  if (generatingBatch.value) return
+  if (!apiKey.value.trim()) {
+    alert('请先填写 MiniMax API Key')
+    return
+  }
+  if (!confirm(`将生成 ${FORTUNE_CODES.length} × ${STAGES.length} = 25 张财神形象图。是否继续？`)) return
+
+  generatingBatch.value = true
+  let success = 0, skipped = 0, failed = 0
+  try {
+    for (const code of FORTUNE_CODES) {
+      for (const stage of STAGES) {
+        batchProgress.value = `生成中: ${code} 第 ${stage} 阶... (${success + skipped + failed + 1}/25)`
+        try {
+          const res = await fetch('/api/fortune-assets/generate-character', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${localStorage.getItem('admin_token')}`
+            },
+            body: JSON.stringify({
+              fortune_code: code,
+              stage,
+              force: true,
+              apiKey: apiKey.value.trim(),
+              apiEndpoint: apiEndpoint.value.trim() || undefined,
+              model: apiModel.value.trim() || undefined
+            })
+          })
+          const data = await res.json()
+          if (data.success && !data.placeholder) {
+            success++
+          } else if (data.skipped) {
+            skipped++
+          } else {
+            failed++
+          }
+        } catch (err) {
+          console.error('Generate error:', err)
+          failed++
+        }
+        // Small delay to avoid rate limiting
+        await new Promise(r => setTimeout(r, 500))
+      }
+    }
+    batchProgress.value = `完成！成功 ${success}，跳过 ${skipped}，失败 ${failed}`
+  } finally {
+    generatingBatch.value = false
+  }
+}
+
+const BACKGROUND_THEMES = {
+  '紫禁金殿': 'palace',
+  '蓬莱仙岛': 'mountain',
+  '财神庙': 'cave',
+  '天宫': 'palace',
+  '水晶宫殿': 'cave',
+  '九重天阙': 'palace',
+  '混沌金殿': 'mountain'
+}
+
+const generateAllBackgrounds = async () => {
+  if (generatingBatch.value) return
+  if (!apiKey.value.trim()) {
+    alert('请先填写 MiniMax API Key')
+    return
+  }
+  if (!confirm('将调用 MiniMax 为背景类道具生成图像。是否继续？')) return
+
+  generatingBatch.value = true
+  try {
+    // Fetch shop items in background category
+    const token = localStorage.getItem('admin_token')
+    const res = await fetch('/api/admin/fortune-types', {
+      headers: { 'Authorization': `Bearer ${token}` }
+    })
+    // Use a simpler approach: directly call image generation by name
+    // We need a list of background items - fetch from shop endpoint
+    let count = 0
+    for (const [name, theme] of Object.entries(BACKGROUND_THEMES)) {
+      batchProgress.value = `生成背景: ${name} (${++count}/${Object.keys(BACKGROUND_THEMES).length})`
+      try {
+        await fetch('/api/fortune-assets/generate-background', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            theme,
+            apiKey: apiKey.value.trim(),
+            apiEndpoint: apiEndpoint.value.trim() || undefined,
+            model: apiModel.value.trim() || undefined
+          })
+        })
+      } catch (err) {
+        console.error('BG generate error:', err)
+      }
+      await new Promise(r => setTimeout(r, 500))
+    }
+    batchProgress.value = '背景生成完成！请在数据库中为各背景道具关联对应主题。'
+  } finally {
+    generatingBatch.value = false
+  }
+}
+
+const COSTUME_STYLES = {
+  '黄金官服': 'dragon_robe',
+  '儒雅长袍': 'scholar_robe',
+  '武圣战袍': 'jade_armor',
+  '帝王龙袍': 'dragon_robe',
+  '商祖锦袍': 'merchant_robe',
+  '凤羽霓裳': 'phoenix_robe',
+  '天将战甲': 'jade_armor',
+  '紫金圣袍': 'celestial_robe',
+  '混沌道袍': 'celestial_robe'
+}
+
+const generateAllCostumes = async () => {
+  if (generatingBatch.value) return
+  if (!apiKey.value.trim()) {
+    alert('请先填写 MiniMax API Key')
+    return
+  }
+  if (!confirm('将调用 MiniMax 为服装类道具生成图像。是否继续？')) return
+
+  generatingBatch.value = true
+  try {
+    const token = localStorage.getItem('admin_token')
+    let count = 0
+    for (const [name, style] of Object.entries(COSTUME_STYLES)) {
+      batchProgress.value = `生成服装: ${name} (${++count}/${Object.keys(COSTUME_STYLES).length})`
+      try {
+        await fetch('/api/fortune-assets/generate-costume', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            style,
+            apiKey: apiKey.value.trim(),
+            apiEndpoint: apiEndpoint.value.trim() || undefined,
+            model: apiModel.value.trim() || undefined
+          })
+        })
+      } catch (err) {
+        console.error('Costume generate error:', err)
+      }
+      await new Promise(r => setTimeout(r, 500))
+    }
+    batchProgress.value = '服装生成完成！请在数据库中为各服装道具关联对应风格。'
+  } finally {
+    generatingBatch.value = false
+  }
+}
 
 const editFortuneType = (ft) => {
   editingFortune.value = ft
@@ -704,5 +885,55 @@ const loadFortuneTypes = async () => {
 
 .api-config-row {
   margin-bottom: 8px;
+}
+
+/* Batch actions */
+.section-desc {
+  font-size: 12px;
+  color: #666;
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+
+.batch-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.batch-btn {
+  padding: 12px 16px;
+  background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.batch-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+}
+
+.batch-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.batch-btn.secondary {
+  background: linear-gradient(135deg, #4ECDC4, #556270);
+}
+
+.batch-progress {
+  margin-top: 12px;
+  padding: 10px;
+  background: #F0F8FF;
+  border-left: 3px solid #4ECDC4;
+  border-radius: 4px;
+  font-size: 13px;
+  color: #333;
 }
 </style>

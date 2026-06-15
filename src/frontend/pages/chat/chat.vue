@@ -7,7 +7,10 @@
         <span class="back-icon">←</span>
       </div>
       <div class="header-center">
-        <span class="fortune-name">{{ fortuneName }}</span>
+        <div class="fortune-info">
+          <span class="fortune-name">{{ fortuneName }}</span>
+          <span v-if="fortuneTitle" class="fortune-title">·{{ fortuneTitle }}</span>
+        </div>
         <span class="fortune-level">Lv.{{ fortuneLevel }}</span>
       </div>
       <div class="header-right" @click="openSettings">
@@ -98,47 +101,88 @@
 </template>
 
 <script setup>
-import { ref, onMounted, nextTick, computed } from 'vue'
+import { ref, onMounted, nextTick, computed, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import api from '../../src/api.js'
 
-// 财神信息
-const fortuneName = ref('赵公明')
+// 财神信息 (从后端 API 加载实际选择的财神)
+const fortuneName = ref('赵公神')
+const fortuneTitle = ref('')
 const fortuneLevel = ref(5)
+const loadingFortune = ref(false)
 
 // 消息列表 - 合并为单一列表，按时间戳排序
 const messages = ref([])
 
-// Load from localStorage or API
-const loadHistory = async () => {
-  // First try localStorage (for persistence)
-  const saved = localStorage.getItem('chat_messages')
-  if (saved) {
-    try {
-      messages.value = JSON.parse(saved)
-      return
-    } catch (e) {}
-  }
-
-  // Then try API
+// Load the user's selected fortune info from the backend
+const loadFortuneInfo = async () => {
+  loadingFortune.value = true
   try {
-    const data = await api.getHistory()
-    if (data.messages && data.messages.length > 0) {
-      data.messages.forEach(msg => {
-        messages.value.push({
-          id: msg.id || Date.now() + Math.random(),
-          sender: msg.sender_type,
-          text: msg.content,
-          timestamp: msg.created_at || new Date().toISOString()
-        })
-      })
+    const data = await api.getStatus()
+    if (data.fortune) {
+      fortuneName.value = data.fortune.fortune_name || '财神'
+      fortuneTitle.value = data.fortune.fortune_title || ''
+      // Derive level from intimacy
+      const intimacy = data.fortune.intimacy_value || 0
+      if (intimacy < 100) fortuneLevel.value = 1
+      else if (intimacy < 300) fortuneLevel.value = 2
+      else if (intimacy < 600) fortuneLevel.value = 3
+      else if (intimacy < 1000) fortuneLevel.value = 4
+      else fortuneLevel.value = 5
+      console.log('[Chat] Loaded fortune:', fortuneName.value, fortuneTitle.value, 'Lv.', fortuneLevel.value)
     }
   } catch (err) {
-    // Fallback to default welcome message
-    messages.value = [
-      { id: 1, sender: 'fortune', text: '你好！我是财神赵公明，今天需要我帮你招财吗？', timestamp: new Date().toISOString() }
-    ]
+    console.error('[Chat] loadFortuneInfo error:', err)
+  } finally {
+    loadingFortune.value = false
   }
-  saveToLocalStorage()
+}
+
+// Load history from API (the source of truth). localStorage is a cache
+// for fast initial render between page mounts, but API is always authoritative.
+const loading = ref(false)
+const loadHistory = async () => {
+  loading.value = true
+  try {
+    // Always hit the API first - it has the actual saved messages
+    const data = await api.getHistory(50, 0)
+    const apiMessages = (data.messages || []).map(msg => ({
+      id: msg.id || (Date.now() + Math.random()),
+      sender: msg.sender_type,
+      text: msg.content,
+      timestamp: msg.created_at || new Date().toISOString(),
+      _db: true   // mark as loaded from DB
+    }))
+
+    if (apiMessages.length > 0) {
+      messages.value = apiMessages
+    } else {
+      // No history yet - show welcome message with the actual fortune name
+      messages.value = [
+        { id: 1, sender: 'fortune', text: `你好！我是财神${fortuneName.value}，今天需要我帮你招财吗？`, timestamp: new Date().toISOString(), _db: false }
+      ]
+    }
+    saveToLocalStorage()
+  } catch (err) {
+    console.error('[Chat] loadHistory error:', err)
+    // Network error: fall back to localStorage cache
+    const saved = localStorage.getItem('chat_messages')
+    if (saved) {
+      try {
+        messages.value = JSON.parse(saved)
+      } catch (e) {
+        messages.value = [
+          { id: 1, sender: 'fortune', text: '你好！我是财神，今天需要我帮你招财吗？', timestamp: new Date().toISOString() }
+        ]
+      }
+    } else {
+      messages.value = [
+        { id: 1, sender: 'fortune', text: '你好！我是财神，今天需要我帮你招财吗？', timestamp: new Date().toISOString() }
+      ]
+    }
+  } finally {
+    loading.value = false
+  }
 }
 
 // Save to localStorage
@@ -347,10 +391,22 @@ const scrollToBottom = () => {
 
 onMounted(async () => {
   console.log('Chat page mounted')
+  await loadFortuneInfo()
   await loadHistory()
   nextTick(() => {
     scrollToBottom()
   })
+})
+
+// Re-load history when user navigates to chat (in case component was kept alive)
+const route = useRoute()
+watch(() => route.path, async (newPath) => {
+  if (newPath === '/chat') {
+    console.log('[Chat] Route re-entered, reloading history')
+    await loadFortuneInfo()
+    await loadHistory()
+    nextTick(() => scrollToBottom())
+  }
 })
 </script>
 
@@ -395,6 +451,20 @@ onMounted(async () => {
   font-size: 16px;
   font-weight: bold;
   color: #8B4513;
+}
+
+.fortune-title {
+  font-size: 12px;
+  color: #FFF;
+  font-weight: normal;
+  margin-left: 4px;
+  opacity: 0.85;
+}
+
+.fortune-info {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
 }
 
 .fortune-level {

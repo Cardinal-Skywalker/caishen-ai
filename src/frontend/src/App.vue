@@ -73,14 +73,6 @@ const checkAuth = async () => {
     return
   }
 
-  // Check if admin token exists
-  const adminToken = localStorage.getItem('admin_token')
-  if (adminToken) {
-    // Admin is logged in, go to admin page
-    router.replace('/admin')
-    return
-  }
-
   // Check if not logged in
   if (!isLoggedIn()) {
     router.replace('/login')
@@ -94,8 +86,7 @@ const checkAuth = async () => {
     return
   }
 
-  // Token valid, redirect to home
-  router.replace('/')
+  // Token valid - do not force redirect, allow current navigation
 }
 
 // Use watch to check auth on route changes

@@ -264,7 +264,8 @@ router.post('/send', authenticate, async (req, res) => {
 // Get message history
 router.get('/history', authenticate, async (req, res) => {
   try {
-    const { limit = 20, offset = 0 } = req.query;
+    const limit = Math.max(1, Math.min(200, parseInt(req.query.limit) || 20));
+    const offset = Math.max(0, parseInt(req.query.offset) || 0);
     const db = global.db;
 
     const [fortunes] = await db.execute(
@@ -276,11 +277,13 @@ router.get('/history', authenticate, async (req, res) => {
       return res.status(404).json({ error: 'Fortune not found' });
     }
 
-    const [messages] = await db.execute(
+    // Use query (not execute) for LIMIT/OFFSET because mysql2 execute()
+    // has issues with prepared LIMIT placeholders.
+    const [messages] = await db.query(
       `SELECT id, sender_type, content, message_type, is_read, created_at
        FROM messages WHERE fortune_id = ?
-       ORDER BY created_at DESC LIMIT ? OFFSET ?`,
-      [fortunes[0].id, parseInt(limit), parseInt(offset)]
+       ORDER BY created_at DESC LIMIT ${limit} OFFSET ${offset}`,
+      [fortunes[0].id]
     );
 
     // Mark messages as read

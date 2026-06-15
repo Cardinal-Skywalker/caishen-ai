@@ -35,7 +35,7 @@
         v-for="item in filteredProducts"
         :key="item.id"
         class="product-card"
-        :class="{ owned: item.owned, previewing: previewItem?.id === item.id }"
+        :class="{ owned: item.owned, previewing: previewItem?.id === item.id, equipped: item.equipped }"
         @click="handlePreview(item)"
       >
         <div class="product-image">{{ item.image }}</div>
@@ -44,7 +44,18 @@
           <span class="price-icon">🪙</span>
           <span class="price-value">{{ item.price }}</span>
         </div>
-        <div v-if="item.owned" class="owned-badge">已拥有</div>
+        <div v-if="item.equipped" class="equipped-badge">✨ 装备中</div>
+        <div v-else-if="item.owned" class="owned-actions">
+          <span class="owned-badge">已拥有</span>
+          <button
+            v-if="isEquippableCategory(item.category)"
+            class="use-btn"
+            :disabled="equippingItemId === item.id"
+            @click.stop="equipItem(item)"
+          >
+            {{ equippingItemId === item.id ? '装备中...' : '使用' }}
+          </button>
+        </div>
         <button
           v-else
           class="buy-btn"
@@ -103,6 +114,7 @@ const categories = ref([
   { id: 'item', name: '道具' },
   { id: 'costume', name: '服装' },
   { id: 'background', name: '背景' },
+  { id: 'accessory', name: '配饰' },
   { id: 'fortune', name: '福袋' }
 ])
 
@@ -111,6 +123,17 @@ const currentCategory = ref('food')
 // Selected preview item
 const previewItem = ref(null)
 const showSuccessToast = ref(false)
+const equippingItemId = ref(null)
+
+// 判断道具类别是否可装备
+const isEquippableCategory = (category) => {
+  return category === 'background' || category === 'costume' || category === 'accessory'
+}
+
+// 类别名
+const categoryName = (category) => {
+  return { background: '背景', costume: '服装', accessory: '配饰' }[category] || category
+}
 
 // Products data
 const products = ref([
@@ -184,6 +207,9 @@ const buyItem = async (item) => {
       coinBalance.value = data.coinBalance
       item.owned = true
       showSuccess()
+      window.dispatchEvent(new CustomEvent('caishen:inventory-changed', {
+        detail: { type: 'buy', itemId: item.id }
+      }))
     } else {
       alert(data.message || '购买失败')
     }
@@ -213,12 +239,82 @@ const buyAndWear = async (item) => {
       item.owned = true
       closePreview()
       showSuccess()
+      window.dispatchEvent(new CustomEvent('caishen:inventory-changed', {
+        detail: { type: 'buy-and-wear', itemId: item.id }
+      }))
     } else {
       alert(data.message || '购买失败')
     }
   } catch (err) {
     console.error('Buy error:', err)
     alert('购买失败')
+  }
+}
+
+// Equip a background or costume item
+const equipItem = async (item) => {
+  if (!item.owned || equippingItemId.value) return
+  equippingItemId.value = item.id
+  try {
+    const res = await fetch('/api/fortune-assets/equip', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token.value}`
+      },
+      body: JSON.stringify({ item_id: item.id, slot: item.category })
+    })
+    const data = await res.json()
+    if (data.success) {
+      // Mark all items in same category as unequipped, this one as equipped
+      products.value.forEach(p => {
+        if (p.category === item.category) p.equipped = false
+      })
+      item.equipped = true
+      showSuccess()
+
+      // Notify other components (home page) to refresh visual
+      window.dispatchEvent(new CustomEvent('caishen:inventory-changed', {
+        detail: { type: 'equip', itemId: item.id, slot: item.category }
+      }))
+
+      // If backend says we need a combination image, show hint
+      if (data.needs_combination_generation) {
+        // Background generation will happen on next /visual call
+        console.log('[Shop] Combination image will be generated on next view')
+      }
+    } else {
+      alert(data.message || '装备失败')
+    }
+  } catch (err) {
+    console.error('Equip error:', err)
+    alert('装备失败')
+  } finally {
+    equippingItemId.value = null
+  }
+}
+
+// Unequip an item
+const unequipItem = async (item) => {
+  if (!item.equipped) return
+  try {
+    const res = await fetch('/api/fortune-assets/unequip', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token.value}`
+      },
+      body: JSON.stringify({ slot: item.category })
+    })
+    const data = await res.json()
+    if (data.success) {
+      item.equipped = false
+      window.dispatchEvent(new CustomEvent('caishen:inventory-changed', {
+        detail: { type: 'unequip', slot: item.category }
+      }))
+    }
+  } catch (err) {
+    console.error('Unequip error:', err)
   }
 }
 
@@ -241,13 +337,36 @@ onMounted(async () => {
         name: item.name,
         price: item.price,
         image: item.icon_url || '🎁',
-        owned: item.owned > 0
+        owned: item.owned > 0,
+        equipped: false
       }))
     }
   } catch (err) {
     console.error('Fetch items error:', err)
   }
+  // Also load equipped state from visual config
+  await loadEquippedState()
 })
+
+// Load user's currently equipped background/costume IDs
+const loadEquippedState = async () => {
+  try {
+    const res = await fetch('/api/fortune-assets/visual', {
+      headers: { 'Authorization': `Bearer ${token.value}` }
+    })
+    const data = await res.json()
+    if (data.success && data.visual) {
+      const bgId = data.visual.equipped_background_id
+      const costumeId = data.visual.equipped_costume_id
+      products.value.forEach(p => {
+        if (p.category === 'background' && p.id === bgId) p.equipped = true
+        if (p.category === 'costume' && p.id === costumeId) p.equipped = true
+      })
+    }
+  } catch (err) {
+    console.error('Load equipped state error:', err)
+  }
+}
 
 // Show success toast
 const showSuccess = () => {
@@ -421,6 +540,53 @@ const goBack = () => {
   padding: 4px 12px;
   border-radius: 12px;
   display: inline-block;
+}
+
+.equipped-badge {
+  font-size: 12px;
+  color: #fff;
+  background: linear-gradient(135deg, #FFD700, #FFA500);
+  padding: 4px 12px;
+  border-radius: 12px;
+  display: inline-block;
+  font-weight: bold;
+  box-shadow: 0 2px 6px rgba(255, 165, 0, 0.4);
+}
+
+.owned-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+
+.use-btn {
+  width: 100%;
+  padding: 6px 0;
+  background: #fff;
+  border: 1px solid #FFD700;
+  color: #FF8C00;
+  font-size: 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: all 0.2s;
+}
+
+.use-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #FFD700, #FFA500);
+  color: #fff;
+}
+
+.use-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.product-card.equipped {
+  background: linear-gradient(135deg, #FFF8DC, #FFE4B5);
+  border: 2px solid #FFD700;
+  box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
 }
 
 .buy-btn {

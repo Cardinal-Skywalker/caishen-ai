@@ -240,11 +240,21 @@ router.post('/select', authenticate, async (req, res) => {
         }
       });
     } else {
+      // Per-fortune initial mood/energy based on personality
+      const initialValues = {
+        zhaogongming: { mood: 80, energy: 100 }, // 正财神 - 威严尊贵
+        bigan:        { mood: 60, energy: 70 },  // 文财神 - 沉稳内敛
+        guanyu:       { mood: 50, energy: 90 },  // 武财神 - 严肃刚毅
+        chairong:     { mood: 70, energy: 85 },  // 柴王爷 - 帝王稳重
+        wanghai:      { mood: 75, energy: 95 }   // 商祖 - 精明活力
+      };
+      const init = initialValues[fortuneType.code] || { mood: 60, energy: 100 };
+
       // Create new fortune
       const [result] = await db.execute(
-        `INSERT INTO fortunes (user_id, fortune_name, fortune_title, fortune_type_id, fortune_code, mood_value, energy_value, intimacy_value, coin_balance)
-         VALUES (?, ?, ?, ?, ?, 60, 100, 0, 200)`,
-        [req.userId, fortuneType.name, fortuneType.title, fortuneTypeId, fortuneType.code]
+        `INSERT INTO fortunes (user_id, fortune_name, fortune_title, fortune_type_id, fortune_code, mood_value, energy_value, intimacy_value, coin_balance, evolution_stage)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 0, 200, 1)`,
+        [req.userId, fortuneType.name, fortuneType.title, fortuneTypeId, fortuneType.code, init.mood, init.energy]
       );
 
       // Create character record
@@ -261,7 +271,9 @@ router.post('/select', authenticate, async (req, res) => {
           id: result.insertId,
           name: fortuneType.name,
           title: fortuneType.title,
-          code: fortuneType.code
+          code: fortuneType.code,
+          initial_mood: init.mood,
+          initial_energy: init.energy
         }
       });
     }

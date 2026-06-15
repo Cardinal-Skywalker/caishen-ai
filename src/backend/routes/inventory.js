@@ -30,6 +30,8 @@ const getFortuneByUserId = async (db, userId) => {
 };
 
 // GET /api/inventory - List user's inventory with items
+// Merges items from BOTH user_inventory (user-owned) and inventory (fortune-bound).
+// The same item from both sources is summed so quantity reflects total owned.
 router.get('/', authenticate, async (req, res) => {
   try {
     const db = global.db;
@@ -40,11 +42,10 @@ router.get('/', authenticate, async (req, res) => {
       return res.status(404).json({ success: false, error: 'NOT_FOUND', message: '财神不存在' });
     }
 
-    const [inventory] = await db.execute(
+    // Aggregate quantities from both sources
+    const [rows] = await db.execute(
       `SELECT
-        i.id as inventoryId,
-        i.item_id as itemId,
-        i.quantity,
+        s.id as itemId,
         s.name as itemName,
         s.icon_url as itemImage,
         s.category,
@@ -52,23 +53,36 @@ router.get('/', authenticate, async (req, res) => {
         s.effect_energy,
         s.giftable,
         s.gift_message,
-        s.description
-       FROM inventory i
-       JOIN shop_items s ON i.item_id = s.id
-       WHERE i.fortune_id = ?
-       ORDER BY i.acquired_at DESC
+        s.description,
+        s.evolution_required_stage,
+        s.background_image_url,
+        s.preview_image_url,
+        COALESCE(SUM(qty), 0) as quantity
+       FROM (
+         SELECT item_id, quantity as qty FROM user_inventory WHERE user_id = ?
+         UNION ALL
+         SELECT item_id, quantity as qty FROM inventory WHERE fortune_id = ?
+       ) combined
+       JOIN shop_items s ON s.id = combined.item_id
+       GROUP BY s.id
+       HAVING quantity > 0
+       ORDER BY s.category, s.id
        LIMIT ${parseInt(limit)} OFFSET ${parseInt(offset)}`,
-      [fortune.id]
+      [req.userId, fortune.id]
     );
 
     res.json({
       success: true,
-      inventory: inventory.map(item => ({
+      inventory: rows.map(item => ({
         itemId: item.itemId,
         itemName: item.itemName,
         itemImage: item.itemImage,
-        quantity: item.quantity,
-        isGiftable: !!item.giftable
+        category: item.category,
+        effect_mood: item.effect_mood,
+        effect_energy: item.effect_energy,
+        isGiftable: !!item.giftable,
+        evolution_required_stage: item.evolution_required_stage,
+        quantity: item.quantity
       }))
     });
   } catch (err) {
@@ -242,18 +256,34 @@ router.post('/gift', authenticate, async (req, res) => {
       return res.status(404).json({ success: false, error: 'NOT_FOUND', message: '财神不存在' });
     }
 
-    // Check if user has the item
-    const [userItems] = await connection.execute(
+    // Check if user has the item (try BOTH inventory tables)
+    let userItem = null;
+    let inventorySource = null;  // 'fortune' or 'user'
+
+    // First try fortune-bound inventory
+    const [fortuneItems] = await connection.execute(
       'SELECT * FROM inventory WHERE fortune_id = ? AND item_id = ? FOR UPDATE',
       [fortune.id, itemId]
     );
+    if (fortuneItems.length > 0) {
+      userItem = fortuneItems[0];
+      inventorySource = 'fortune';
+    } else {
+      // Then try user_inventory
+      const [userInv] = await connection.execute(
+        'SELECT * FROM user_inventory WHERE user_id = ? AND item_id = ? FOR UPDATE',
+        [req.userId, itemId]
+      );
+      if (userInv.length > 0) {
+        userItem = userInv[0];
+        inventorySource = 'user';
+      }
+    }
 
-    if (userItems.length === 0) {
+    if (!userItem) {
       await connection.rollback();
       return res.status(400).json({ success: false, error: 'ITEM_NOT_OWNED', message: '您没有此物品' });
     }
-
-    const userItem = userItems[0];
 
     if (userItem.quantity < quantity) {
       await connection.rollback();
@@ -281,18 +311,32 @@ router.post('/gift', authenticate, async (req, res) => {
 
     const shopItem = shopItems[0];
 
-    // Reduce user inventory quantity
+    // Reduce user inventory quantity (from the correct source)
     const newQuantity = userItem.quantity - quantity;
     if (newQuantity === 0) {
-      await connection.execute(
-        'DELETE FROM inventory WHERE fortune_id = ? AND item_id = ?',
-        [fortune.id, itemId]
-      );
+      if (inventorySource === 'fortune') {
+        await connection.execute(
+          'DELETE FROM inventory WHERE fortune_id = ? AND item_id = ?',
+          [fortune.id, itemId]
+        );
+      } else {
+        await connection.execute(
+          'DELETE FROM user_inventory WHERE user_id = ? AND item_id = ?',
+          [req.userId, itemId]
+        );
+      }
     } else {
-      await connection.execute(
-        'UPDATE inventory SET quantity = ? WHERE fortune_id = ? AND item_id = ?',
-        [newQuantity, fortune.id, itemId]
-      );
+      if (inventorySource === 'fortune') {
+        await connection.execute(
+          'UPDATE inventory SET quantity = ? WHERE fortune_id = ? AND item_id = ?',
+          [newQuantity, fortune.id, itemId]
+        );
+      } else {
+        await connection.execute(
+          'UPDATE user_inventory SET quantity = ? WHERE user_id = ? AND item_id = ?',
+          [newQuantity, req.userId, itemId]
+        );
+      }
     }
 
     // Record gift
@@ -334,6 +378,128 @@ router.post('/gift', authenticate, async (req, res) => {
     await connection.rollback();
     console.error('Gift error:', err);
     res.status(500).json({ success: false, error: 'SERVER_ERROR', message: '赠送失败' });
+  } finally {
+    connection.release();
+  }
+});
+
+/**
+ * POST /api/inventory/feed
+ * Body: { item_id, quantity }
+ * Feed an item from inventory to the fortune (consume item, gain mood/energy).
+ * Only food-category items can be fed.
+ */
+router.post('/feed', authenticate, async (req, res) => {
+  const connection = await global.db.getConnection();
+  try {
+    const { item_id, quantity = 1 } = req.body;
+    if (!item_id) {
+      return res.status(400).json({ success: false, error: 'ITEM_REQUIRED', message: '请选择物品' });
+    }
+
+    await connection.beginTransaction();
+
+    // Check item exists and is food
+    const [items] = await connection.execute(
+      'SELECT * FROM shop_items WHERE id = ?',
+      [item_id]
+    );
+    if (items.length === 0) {
+      await connection.rollback();
+      return res.status(404).json({ success: false, error: 'NOT_FOUND', message: '物品不存在' });
+    }
+    const item = items[0];
+    if (item.category !== 'food') {
+      await connection.rollback();
+      return res.status(400).json({ success: false, error: 'NOT_FOOD', message: '只能投喂食物类物品' });
+    }
+
+    // Get fortune
+    const [fortunes] = await connection.execute(
+      'SELECT id, mood_value, energy_value FROM fortunes WHERE user_id = ?',
+      [req.userId]
+    );
+    if (fortunes.length === 0) {
+      await connection.rollback();
+      return res.status(404).json({ success: false, error: 'NO_FORTUNE', message: '请先选择财神' });
+    }
+    const fortune = fortunes[0];
+
+    // Check both user_inventory and fortune-bound inventory
+    let inventorySource = null; // 'user' or 'fortune'
+    let invRow = null;
+
+    const [userInv] = await connection.execute(
+      'SELECT id, quantity FROM user_inventory WHERE user_id = ? AND item_id = ?',
+      [req.userId, item_id]
+    );
+    if (userInv.length > 0 && userInv[0].quantity >= quantity) {
+      inventorySource = 'user';
+      invRow = userInv[0];
+    } else {
+      const [fortuneInv] = await connection.execute(
+        'SELECT id, quantity FROM inventory WHERE fortune_id = ? AND item_id = ?',
+        [fortune.id, item_id]
+      );
+      if (fortuneInv.length > 0 && fortuneInv[0].quantity >= quantity) {
+        inventorySource = 'fortune';
+        invRow = fortuneInv[0];
+      }
+    }
+
+    if (!invRow) {
+      await connection.rollback();
+      return res.status(400).json({ success: false, error: 'NOT_OWNED', message: '物品数量不足' });
+    }
+
+    // Deduct from inventory
+    if (inventorySource === 'user') {
+      await connection.execute(
+        'UPDATE user_inventory SET quantity = quantity - ? WHERE id = ?',
+        [quantity, invRow.id]
+      );
+    } else {
+      await connection.execute(
+        'UPDATE inventory SET quantity = quantity - ? WHERE id = ?',
+        [quantity, invRow.id]
+      );
+    }
+
+    // Apply effects to fortune: mood + energy + intimidad
+    const moodGained = (item.effect_mood || 0) * quantity;
+    const energyGained = (item.effect_energy || 0) * quantity;
+    // Feeding also boosts intimacy: +5 per food item (regardless of category type)
+    const intimacyGained = 5 * quantity;
+    await connection.execute(
+      `UPDATE fortunes SET
+       mood_value = LEAST(100, GREATEST(0, mood_value + ?)),
+       energy_value = LEAST(100, GREATEST(0, energy_value + ?)),
+       intimacy_value = LEAST(1000, GREATEST(0, intimacy_value + ?))
+       WHERE id = ?`,
+      [moodGained, energyGained, intimacyGained, fortune.id]
+    );
+
+    // Record interaction (with all 3 effects)
+    await connection.execute(
+      `INSERT INTO interactions (fortune_id, interaction_type, mood_change, energy_change, intimacy_change)
+       VALUES (?, 'feed', ?, ?, ?)`,
+      [fortune.id, moodGained, energyGained, intimacyGained]
+    );
+
+    await connection.commit();
+
+    res.json({
+      success: true,
+      message: '投喂成功',
+      mood_gained: moodGained,
+      energy_gained: energyGained,
+      intimacy_gained: intimacyGained,
+      item_name: item.name
+    });
+  } catch (err) {
+    await connection.rollback();
+    console.error('Feed error:', err);
+    res.status(500).json({ success: false, error: 'SERVER_ERROR', message: '投喂失败' });
   } finally {
     connection.release();
   }

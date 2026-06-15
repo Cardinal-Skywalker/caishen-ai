@@ -88,6 +88,12 @@ const routes = [
     name: 'fortune-select',
     component: () => import('../../pages/fortune-select/fortune-select.vue'),
     meta: { requiresAuth: false, public: true }
+  },
+  {
+    path: '/fortune-evolution',
+    name: 'fortune-evolution',
+    component: () => import('../../pages/fortune-evolution/fortune-evolution.vue'),
+    meta: { requiresAuth: true }
   }
 ]
 

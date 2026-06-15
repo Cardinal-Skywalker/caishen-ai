@@ -16,6 +16,9 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Serve static files from /public (uploads, health-check, etc.)
+app.use(express.static(require('path').join(__dirname, 'public')));
+
 // Database Connection Pool
 const pool = mysql.createPool({
   host: process.env.DB_HOST,
@@ -55,6 +58,7 @@ const llmRoutes = require('./routes/llm');
 const adminRoutes = require('./routes/admin');
 const inventoryRoutes = require('./routes/inventory');
 const fortuneTypesRoutes = require('./routes/fortune_types');
+const fortuneAssetsRoutes = require('./routes/fortune_assets');
 
 // Use Routes
 app.use('/api/auth', authRoutes);
@@ -74,6 +78,7 @@ app.use('/api/llm', llmRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/inventory', inventoryRoutes);
 app.use('/api/fortune-types', fortuneTypesRoutes);
+app.use('/api/fortune-assets', fortuneAssetsRoutes);
 
 // Error Handling
 app.use((err, req, res, next) => {
