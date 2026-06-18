@@ -2,7 +2,19 @@
  * API Service - communicates with backend
  */
 
-const API_BASE = 'http://localhost:3000/api'
+// 自动检测 API base：优先用 localStorage 中的覆盖值，否则用同源
+const getApiBase = () => {
+  const stored = localStorage.getItem('caigod_api_base')
+  if (stored) return stored
+  // 移动端：默认用当前页面的同源地址（部署到同域时无需配置）
+  if (typeof window !== 'undefined' && window.location && window.location.host) {
+    const { protocol, host } = window.location
+    return `${protocol}//${host}/api`
+  }
+  return 'http://localhost:3000/api'
+}
+
+const API_BASE = getApiBase()
 
 // Get token from localStorage (must be logged in)
 // Returns null if no valid token

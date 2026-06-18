@@ -1,28 +1,9 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { resolve } from 'path'
-import fs from 'fs'
-
-// Custom plugin to handle SPA routing fallback
-function spaFallback() {
-  return {
-    name: 'spa-fallback',
-    configureServer(server) {
-      server.middlewares.use(async (req, res, next) => {
-        // Let Vite handle the request first
-        next()
-      })
-    },
-    configurePreview(server) {
-      server.middlewares.use(async (req, res, next) => {
-        // Let Vite handle the request first
-        next()
-      })
-    }
-  }
-}
 
 export default defineConfig({
+  base: './',  // 相对路径，部署到子目录也能跑
   plugins: [vue()],
   resolve: {
     alias: {
@@ -35,6 +16,22 @@ export default defineConfig({
   },
   optimizeDeps: {
     include: ['vue', 'vue-router']
+  },
+  // 移动端兼容性：覆盖范围广、压缩后体积小
+  build: {
+    target: 'es2018',  // 覆盖 iOS Safari 11+ / Android Chrome 65+
+    cssTarget: 'chrome60',
+    minify: 'esbuild',
+    cssCodeSplit: true,
+    assetsInlineLimit: 4096,
+    rollupOptions: {
+      output: {
+        // 拆包，减少首屏加载
+        manualChunks: {
+          vue: ['vue', 'vue-router']
+        }
+      }
+    }
   },
   server: {
     port: 5173,
@@ -49,5 +46,9 @@ export default defineConfig({
         changeOrigin: true
       }
     }
+  },
+  preview: {
+    port: 4173,
+    host: '0.0.0.0'
   }
 })

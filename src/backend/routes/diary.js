@@ -44,12 +44,15 @@ router.get('/list', authenticate, async (req, res) => {
     }
     
     const offset = (parseInt(page) - 1) * parseInt(limit);
-    
+
+    // mysql2 prepared statements don't support ? for LIMIT/OFFSET - inline as numbers
+    const lim = parseInt(limit);
+    const off = offset;
     const [diaries] = await db.execute(
       `SELECT id, title, content, diary_type, like_count, comment_count, is_collected, created_at
        FROM diaries ${whereClause}
-       ORDER BY created_at DESC LIMIT ? OFFSET ?`,
-      [...params, parseInt(limit), offset]
+       ORDER BY created_at DESC LIMIT ${lim} OFFSET ${off}`,
+      params
     );
     
     // Get total count

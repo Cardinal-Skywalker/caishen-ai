@@ -384,7 +384,7 @@ const goBack = () => {
 
 <style scoped>
 .page-container {
-  min-height: 500px;
+  min-height: 100%;
   padding-bottom: 20px;
 }
 

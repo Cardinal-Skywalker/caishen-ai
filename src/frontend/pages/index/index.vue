@@ -809,14 +809,27 @@ const stopRecording = () => {
 
 <style scoped>
 .page-container {
-  min-height: 500px;
+  min-height: 100%;
   padding: 20px;
+  padding-bottom: calc(env(safe-area-inset-bottom, 0) + 20px);
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+/* 移动端按钮触摸优化 */
+button, .action-btn, .phrase-btn, .menu-item, .form-level-badge, .fortune-avatar, .avatar-wrapper {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .fortune-avatar {
   text-align: center;
   padding: 60px 0 30px;
   position: relative;
+  overflow: hidden;
+  max-width: 100%;
 }
 
 .avatar-wrapper {
@@ -1431,15 +1444,17 @@ const stopRecording = () => {
 }
 
 .halo-outer {
-  width: 360px;
-  height: 360px;
+  width: min(360px, 100%);
+  height: min(360px, 100%);
+  aspect-ratio: 1 / 1;
   background: radial-gradient(circle, transparent 38%, rgba(255, 215, 0, 0.15) 40%, transparent 50%, rgba(255, 165, 0, 0.1) 60%, transparent 70%);
   animation: halo-rotate 20s linear infinite;
 }
 
 .halo-inner {
-  width: 280px;
-  height: 280px;
+  width: min(280px, 100%);
+  height: min(280px, 100%);
+  aspect-ratio: 1 / 1;
   background: radial-gradient(circle, rgba(255, 215, 0, 0.2) 0%, transparent 60%);
   animation: halo-pulse 3s ease-in-out infinite;
 }
@@ -1460,7 +1475,8 @@ const stopRecording = () => {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  width: 240px;
+  width: min(240px, 100%);
+  max-width: 100%;
   margin: 0 auto;
   position: relative;
   z-index: 3;
@@ -1506,7 +1522,8 @@ const stopRecording = () => {
 /* 主展示框 - 牌位 */
 .avatar-frame {
   position: relative;
-  width: 240px;
+  width: min(240px, 100%);
+  max-width: 100%;
   height: 320px;
   margin: 0 auto;
   border-radius: 50% 50% 12px 12px / 20% 20% 12px 12px;

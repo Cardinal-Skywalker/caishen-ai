@@ -50,7 +50,26 @@
       "Bash(node -e \"const d=require\\('./task_list.json'\\); console.log\\('Valid! Total:',d.metadata.total\\)\")",
       "mcp__playwright__playwright_click",
       "mcp__playwright__playwright_evaluate",
-      "mcp__playwright__playwright_get_visible_text"
+      "mcp__playwright__playwright_get_visible_text",
+      "Bash(tasklist)",
+      "Bash(mysql --version)",
+      "Bash(netstat -ano)",
+      "Read(//c/Program Files/MySQL/**)",
+      "Read(//c//**)",
+      "Bash(sc query *)",
+      "Bash(\"C:/Program Files/MySQL/MySQL Server 8.2/bin/mysqld.exe\" --version)",
+      "Bash(\"C:/Program Files/MySQL/MySQL Server 8.2/bin/mysql.exe\" --version)",
+      "Bash(\"C:/Program Files/MySQL/MySQL Server 8.2/bin/mysqld.exe\" --initialize-insecure --datadir=\"C:/ProgramData/MySQL/MySQL Server 8.2/Data\" --basedir=\"C:/Program Files/MySQL/MySQL Server 8.2\")",
+      "Bash(\"C:/Program Files/MySQL/MySQL Server 8.2/bin/mysqld.exe\" --initialize-insecure --datadir=\"C:/AI_Project/caigod/.mysql-data\" --basedir=\"C:/Program Files/MySQL/MySQL Server 8.2\")",
+      "Bash(\"C:/Program Files/MySQL/MySQL Server 8.2/bin/mysqld.exe\" --datadir=\"C:/AI_Project/caigod/.mysql-data\" --basedir=\"C:/Program Files/MySQL/MySQL Server 8.2\" --port=3306 --bind-address=127.0.0.1 --console)",
+      "Bash(echo \"MySQL PID: $!\")",
+      "Bash(sleep 5 && netstat -ano 2>&1 | grep \":3306\" | head -3 && echo \"---\" && tail -20 /tmp/mysqld.log 2>&1)",
+      "Read(//tmp/**)",
+      "Bash(\"C:/Program Files/MySQL/MySQL Server 8.2/bin/mysqld.exe\" --initialize-insecure --datadir=\"C:/AI_Project/caigod/.mysql-data\" --basedir=\"C:/Program Files/MySQL/MySQL Server 8.2\" --innodb_undo_tablespaces=0)",
+      "Bash(\"C:/Program Files/MySQL/MySQL Server 8.2/bin/mysqld.exe\" --datadir=\"C:/AI_Project/caigod/.mysql-data\" --basedir=\"C:/Program Files/MySQL/MySQL Server 8.2\" --port=3306 --bind-address=127.0.0.1 --innodb_undo_tablespaces=0 --console)",
+      "Bash('C:/Program Files/MySQL/MySQL Server 8.2/bin/mysqld.exe' --initialize-insecure --datadir=C:/AI_Project/caigod/.mysql-data '--basedir=C:/Program Files/MySQL/MySQL Server 8.2' --user=root)",
+      "Bash('C:/Program Files/MySQL/MySQL Server 8.2/bin/mysqld.exe' --initialize-insecure --datadir=C:/AI_Project/caigod/.mysql-data '--basedir=C:/Program Files/MySQL/MySQL Server 8.2' --innodb_undo_directory=C:/AI_Project/caigod/.mysql-undo)",
+      "Bash('C:/Program Files/MySQL/MySQL Server 8.2/bin/mysqld.exe' --datadir=C:/AI_Project/caigod/.mysql-data '--basedir=C:/Program Files/MySQL/MySQL Server 8.2' --innodb_undo_directory=C:/AI_Project/caigod/.mysql-undo --port=3306 --bind-address=127.0.0.1 --console)"
     ]
   }
 }

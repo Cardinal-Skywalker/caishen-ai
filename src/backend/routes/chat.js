@@ -59,18 +59,14 @@ const authenticate = async (req, res, next) => {
   try {
     const token = req.headers.authorization?.replace('Bearer ', '');
     if (!token) {
-      // For demo/testing: allow test user
-      req.userId = 1;
-      return next();
+      return res.status(401).json({ error: 'Authentication required' });
     }
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     req.userId = decoded.userId;
     next();
   } catch (err) {
-    // For demo: allow test user
-    req.userId = 1;
-    next();
+    return res.status(401).json({ error: 'Invalid or expired token' });
   }
 };
 
@@ -193,6 +189,8 @@ router.post('/send', authenticate, async (req, res) => {
 
     // Try to call LLM API first
     let aiResponse = null;
+    let llmSource = 'mock';   // tracks where the reply came from
+    let llmError = null;
     if (llmSettings.apiEndpoint && llmSettings.apiKey) {
       try {
         aiResponse = await callLLM(llmSettings, content, {
@@ -202,10 +200,18 @@ router.post('/send', authenticate, async (req, res) => {
           name: fortune.fortune_name,
           prompt_template: fortune.prompt_template
         });
-        console.log('[Chat] LLM response:', aiResponse);
+        if (aiResponse) {
+          llmSource = 'llm';
+          console.log('[Chat] LLM response:', aiResponse);
+        } else {
+          llmError = 'LLM returned empty response';
+        }
       } catch (err) {
+        llmError = err.message;
         console.error('[Chat] LLM call failed:', err);
       }
+    } else {
+      llmError = 'No LLM API configured for this user (use 设置 page to add an API key)';
     }
 
     // Fallback to mock if LLM failed
@@ -252,6 +258,8 @@ router.post('/send', authenticate, async (req, res) => {
 
     res.json({
       message: aiResponse,
+      source: llmSource,         // 'llm' = real AI, 'mock' = fallback canned response
+      llmError: llmError,        // present when LLM call did not succeed
       sentiment: responseMood >= 60 ? 'positive' : responseMood >= 40 ? 'neutral' : 'negative',
       reply_type: fortune.is_online ? 'realtime' : 'cloud'
     });

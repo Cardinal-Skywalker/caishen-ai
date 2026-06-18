@@ -111,9 +111,20 @@ const goBack = () => {
   window.history.back()
 }
 
+// BUG FIX: get auth token from localStorage, build headers with Authorization.
+// Previously, fetch() was called without the auth header, so the backend fell back
+// to a shared "test user" (id=1), which caused settings to be saved to the wrong
+// account and the chat to never see them.
+const getAuthHeaders = () => {
+  const token = localStorage.getItem('caigod_token')
+  const headers = { 'Content-Type': 'application/json' }
+  if (token) headers['Authorization'] = 'Bearer ' + token
+  return headers
+}
+
 const loadSettings = async () => {
   try {
-    const res = await fetch('http://localhost:3000/api/llm')
+    const res = await fetch('/api/llm', { headers: getAuthHeaders() })
     const data = await res.json()
 
     if (data.hasCustomConfig) {
@@ -138,9 +149,9 @@ const saveSettings = async () => {
   error.value = ''
 
   try {
-    const res = await fetch('http://localhost:3000/api/llm', {
+    const res = await fetch('/api/llm', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getAuthHeaders(),
       body: JSON.stringify({
         provider: settings.value.provider,
         apiEndpoint: settings.value.apiEndpoint,
@@ -174,8 +185,9 @@ const resetSettings = async () => {
   error.value = ''
 
   try {
-    const res = await fetch('http://localhost:3000/api/llm', {
-      method: 'DELETE'
+    const res = await fetch('/api/llm', {
+      method: 'DELETE',
+      headers: getAuthHeaders()
     })
 
     if (res.ok) {
@@ -205,9 +217,9 @@ const testApi = async () => {
   error.value = ''
 
   try {
-    const res = await fetch('http://localhost:3000/api/llm/test', {
+    const res = await fetch('/api/llm/test', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getAuthHeaders(),
       body: JSON.stringify({
         provider: settings.value.provider,
         apiEndpoint: settings.value.apiEndpoint,

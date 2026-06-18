@@ -414,8 +414,15 @@ watch(() => route.path, async (newPath) => {
 .chat-page {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  /* 关键: 用 100% 占满父容器 (.content)，不要用 100vh — 否则在桌面预览或
+     父容器比视口矮时，header 和 input 会跑出可视区 */
+  height: 100%;
+  min-height: 0;
   background: #FFF8DC;
+  position: relative;
+  /* 移动端: 当父容器刚好是视口大小时，100vh 也作为回退 */
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 /* 顶部导航 */
@@ -425,8 +432,15 @@ watch(() => route.path, async (newPath) => {
   justify-content: space-between;
   height: 50px;
   padding: 0 15px;
+  padding-top: env(safe-area-inset-top, 0);
+  /* 安全区: 用 calc 防止 env 在不支持的浏览器下让高度变 0 */
+  min-height: calc(50px + env(safe-area-inset-top, 0));
   background: linear-gradient(135deg, #FFD700, #FFA500);
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 10;
 }
 
 .header-left, .header-right {
@@ -475,11 +489,15 @@ watch(() => route.path, async (newPath) => {
   border-radius: 10px;
 }
 
-/* 消息区域 */
+/* 消息区域 - 唯一可滚动区域，必须 min-height: 0 才能在 flex 中正确收缩 */
 .messages-area {
-  flex: 1;
+  flex: 1 1 0;
+  min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
   padding: 15px;
+  overscroll-behavior: contain;
 }
 
 .messages-list {
@@ -555,11 +573,17 @@ watch(() => route.path, async (newPath) => {
   border-bottom-right-radius: 3px;
 }
 
-/* 输入区域 */
+/* 输入区域 - 固定在底部 */
 .input-area {
   background: #FFF;
   border-top: 1px solid #EEE;
   padding: 10px;
+  /* iPhone X+ 底部安全区 */
+  padding-bottom: calc(env(safe-area-inset-bottom, 0) + 10px);
+  flex-shrink: 0;
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
 }
 
 .quick-menu {

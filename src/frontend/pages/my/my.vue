@@ -53,7 +53,7 @@ const handleLogout = async () => {
 
 <style scoped>
 .page-container {
-  min-height: 500px;
+  min-height: 100%;
   padding: 20px;
 }
 
