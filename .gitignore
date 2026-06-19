@@ -98,9 +98,6 @@ scripts/
 # ---------- 杂项 ----------
 .autonomous-agent/
 .backup-before-reset/
-progress.txt
-task_list.json
-caigod.md
 testuser.md
 api.md
 *.tar.gz
