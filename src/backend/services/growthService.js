@@ -85,19 +85,34 @@ const clamp = (v, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, v));
 // ============================================================
 // 任务模板
 // ============================================================
+// 每日任务模板 - 7 种
+// ============================================================
 const DAILY_TASK_TEMPLATES = [
-  { code: 'chat_count',   title: '与财神对话',       description: '与财神交流消息', target: 5,  reward: 50, action_key: 'chat' },
-  { code: 'feed_count',   title: '投喂财神',         description: '完成一次喂食',   target: 1,  reward: 30, action_key: 'feed' },
-  { code: 'diary_read',   title: '阅读今日日记',     description: '打开一封日记',   target: 1,  reward: 20, action_key: 'diary' }
+  { code: 'chat_count',    title: '与财神对话',       description: '与财神交流消息',       target: 5,   reward: 50,  action_key: 'chat' },
+  { code: 'feed_count',    title: '投喂财神',         description: '完成一次喂食',         target: 1,   reward: 30,  action_key: 'feed' },
+  { code: 'diary_read',    title: '阅读今日日记',     description: '打开一封日记',         target: 1,   reward: 20,  action_key: 'diary' },
+  { code: 'checkin_daily', title: '每日签到',         description: '完成一次每日签到',     target: 1,   reward: 25,  action_key: 'checkin' },
+  { code: 'feed_3',        title: '投喂3次',          description: '今日累计投喂3次',     target: 3,   reward: 40,  action_key: 'feed' },
+  { code: 'chat_long',     title: '深度对话1次',      description: '发送超过20字的消息',   target: 1,   reward: 30,  action_key: 'chat_long' },
+  { code: 'interact_10',   title: '互动10次',         description: '今日累计互动10次',     target: 10,  reward: 60,  action_key: 'any' }
 ];
 
+// ============================================================
+// 每周任务模板 - 7 种
+// ============================================================
 const WEEKLY_TASK_TEMPLATES = [
-  { code: 'chat_weekly',     title: '累计对话30条',    description: '本周共发送30条消息',    target: 30,  reward: 200, action_key: 'chat' },
-  { code: 'interaction_weekly', title: '互动15次',     description: '任意互动（对话/喂食/送礼）', target: 15,  reward: 150, action_key: 'any' },
-  { code: 'mood_high',       title: '财神心情保持80+', description: '保持3天心情高于80',    target: 3,   reward: 300, action_key: 'mood' },
-  { code: 'coins_save',      title: '积攒500金币',     description: '累计获得500金币',       target: 500, reward: 100, action_key: 'coin' }
+  { code: 'chat_weekly',        title: '累计对话30条',     description: '本周共发送30条消息',     target: 30,  reward: 200, action_key: 'chat' },
+  { code: 'interaction_weekly', title: '互动15次',         description: '任意互动（对话/喂食/送礼）', target: 15, reward: 150, action_key: 'any' },
+  { code: 'mood_high',          title: '心情保持80+',      description: '累计心情保持80+共3天',  target: 3,   reward: 300, action_key: 'mood' },
+  { code: 'coins_save',         title: '积攒500金币',      description: '累计获得500金币',       target: 500, reward: 100, action_key: 'coin' },
+  { code: 'feed_weekly',        title: '累计喂食10次',     description: '本周累计喂食10次',     target: 10,  reward: 150, action_key: 'feed' },
+  { code: 'chat_100',          title: '累计对话100条',    description: '本周累计对话100条',     target: 100, reward: 400, action_key: 'chat' },
+  { code: 'diaries_weekly',    title: '阅读日记5篇',      description: '本周阅读日记5篇',       target: 5,   reward: 100, action_key: 'diary' }
 ];
 
+// ============================================================
+// 成就模板 - 6 种
+// ============================================================
 const ACHIEVEMENT_TEMPLATES = [
   { code: 'first_chat',    name: '初次相遇',  description: '完成首次对话',       icon: '🌟', target: 1,    metric: 'chat_count' },
   { code: 'streak_7',      name: '话匣子',    description: '连续对话7天',        icon: '💬', target: 7,    metric: 'chat_streak' },
@@ -347,6 +362,10 @@ const recordEvent = async (userId, event) => {
   const fortune = await getFortune(userId);
   if (!fortune) return null;
 
+  // 确保今日/本周任务存在（即使没访问过 dashboard）
+  await ensureDailyTasks(fortune.id);
+  await ensureWeeklyTasks(fortune.id);
+
   // 默认奖励
   const REWARDS = {
     chat:       { coins: 5,   intimacy: 10, mood: 5  },
@@ -383,6 +402,11 @@ const recordEvent = async (userId, event) => {
                     event.type === 'checkin' ? 'any' :
                     event.type === 'gift' ? 'any' : 'chat';
   const progressedTasks = await incrementTaskProgress(fortune.id, actionKey, 1);
+
+  // 长消息特殊处理（> 20 字）
+  if (event.type === 'chat' && event.text && event.text.length > 20) {
+    await incrementTaskProgress(fortune.id, 'chat_long', 1);
+  }
 
   // 性格漂移 - 仅对 chat
   let drift = null;

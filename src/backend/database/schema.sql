@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS fortunes (
     is_online TINYINT DEFAULT 0,
     online_device_id VARCHAR(100),
     last_interaction_at DATETIME,
+    last_checkin_at DATETIME DEFAULT NULL COMMENT '最后签到时间',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
@@ -131,6 +132,8 @@ CREATE TABLE IF NOT EXISTS shop_items (
     is_limited TINYINT DEFAULT 0,
     inventory_count INT DEFAULT -1,
     icon_url VARCHAR(255),
+    is_inventoriable TINYINT DEFAULT 1,
+    giftable TINYINT DEFAULT 1,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

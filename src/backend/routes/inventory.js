@@ -52,7 +52,6 @@ router.get('/', authenticate, async (req, res) => {
         s.effect_mood,
         s.effect_energy,
         s.giftable,
-        s.gift_message,
         s.description,
         s.evolution_required_stage,
         s.background_image_url,
@@ -197,7 +196,6 @@ router.get('/:itemId', authenticate, async (req, res) => {
         s.icon_url as itemImage,
         s.description,
         s.giftable,
-        s.gift_message,
         s.effect_mood,
         s.effect_energy,
         s.category
@@ -219,7 +217,6 @@ router.get('/:itemId', authenticate, async (req, res) => {
         itemName: item.itemName,
         itemImage: item.itemImage,
         quantity: item.quantity,
-        giftMessage: item.gift_message,
         isGiftable: !!item.giftable,
         effectMood: item.effect_mood,
         effectEnergy: item.effect_energy,

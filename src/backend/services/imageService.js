@@ -92,22 +92,47 @@ const ACCESSORY_PROMPTS = {
 };
 
 // Map shop item id to theme/style
+// 映射实际 shop_items ID → asset_type code
+// 背景 (category='background')
 const BG_ITEM_MAP = {
-  21: 'palace',
-  22: 'mountain',
-  23: 'cave'
+  9: 'palace',       // 天宫背景
+  10: 'mountain',    // 龙宫背景
+  11: 'palace',      // 紫禁金殿
+  12: 'mountain',    // 蓬莱仙岛
+  13: 'cave',        // 财神庙
+  14: 'palace',      // 天宫
+  15: 'cave',        // 水晶宫殿
+  16: 'palace',      // 九重天阙
+  17: 'palace'       // 混沌金殿
 };
 
+// 服装 (category='costume')
 const COSTUME_ITEM_MAP = {
-  28: 'dragon_robe',
-  30: 'jade_armor',
-  31: 'imperial_robe'   // 帝王龙袍 (imperial dragon robe, 9 dragons on yellow)
+  6: 'imperial_robe',    // 金元宝
+  7: 'scholar_robe',     // 玉如意
+  8: 'dragon_robe',      // 招财进宝
+  18: 'imperial_robe',   // 黄金官服
+  19: 'scholar_robe',    // 儒雅长袍
+  20: 'jade_armor',       // 武圣战袍
+  21: 'imperial_robe',   // 帝王龙袍
+  22: 'dragon_robe',     // 商祖锦袍
+  23: 'phoenix_robe',    // 凤羽霓裳
+  24: 'jade_armor',       // 天将战甲
+  25: 'dragon_robe',     // 紫金圣袍
+  26: 'dragon_robe'      // 混沌道袍
 };
 
+// 配饰 (category='accessory')
 const ACCESSORY_ITEM_MAP = {
-  37: 'golden_whip',   // 金鞭
-  39: 'jade_seal',     // 玉玺
-  40: 'abacus'         // 青铜算盘
+  27: 'golden_whip',   // 金鞭
+  28: 'jade_ruyi',     // 玉如意
+  29: 'guandao',       // 青龙偃月刀
+  30: 'jade_seal',     // 玉玺
+  31: 'abacus',        // 青铜算盘
+  32: 'treasure_bowl', // 聚宝盆
+  33: 'golden_gourd',  // 金葫芦
+  34: 'tian_di_sword', // 天帝剑
+  35: 'chaos_pearl'    // 混沌珠
 };
 
 const ACCESSORY_NAMES = {
