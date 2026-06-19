@@ -1,1 +1,107 @@
-node_modules
+# ============================================================
+# 财神AI玩偶 - Git Ignore Rules
+# ============================================================
+
+# ---------- 依赖 ----------
+node_modules/
+**/node_modules/
+
+# ---------- 环境变量 / 密钥 ----------
+# 任何 .env 文件都不要入库（除 .env.example）
+.env
+.env.*
+!.env.example
+# 任何 pem/key/cert 私钥
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+# 凭证相关
+**/credentials.json
+**/service-account*.json
+**/gcp-key.json
+**/aws-credentials
+
+# ---------- 数据库 ----------
+# MySQL data dir（包含真实的库文件 + 私钥）
+.mysql-data/
+.mysql-undo/
+# 任何数据库 dump
+*.sql
+!**/schema.sql
+!**/seed-*.sql
+!src/backend/database/schema.sql
+!src/backend/database/seed-shop-items.sql
+
+# ---------- 部署产物 ----------
+deploy-bundle/
+# 上传文件（600 张财神图 154MB，不入库）
+src/backend/public/uploads/
+public/uploads/
+# 任何 uploads 目录
+**/uploads/
+
+# ---------- 前端构建产物 ----------
+src/frontend/dist/
+**/dist/
+**/build/
+.next/
+.nuxt/
+
+# ---------- 缓存 / 临时 ----------
+.cache/
+.parcel-cache/
+.vite/
+.tmp/
+.temp/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+
+# ---------- 工具配置 / 用户状态 ----------
+.claude/
+.claude/**
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.history/
+
+# ---------- 测试产物 ----------
+playwright-report/
+test-results/
+verification/
+e2e-screenshots/
+# 根目录散落的测试/调试/验证脚本
+e2e-*.js
+test-*.js
+test_*.js
+verify-*.js
+verify-*.ps1
+verify_*.js
+repro-*.js
+shot-*.js
+debug-*.js
+live-*.js
+run-agent.bat
+run-agent.ps1
+run-verification.ps1
+scripts/
+
+# ---------- 杂项 ----------
+.autonomous-agent/
+.backup-before-reset/
+progress.txt
+task_list.json
+caigod.md
+testuser.md
+api.md
+*.tar.gz
+*.zip

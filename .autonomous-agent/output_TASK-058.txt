@@ -1,3 +1,0 @@
-﻿
-
-All done. **TASK-058 complete** - git commit 29fe7d8.

@@ -1,1 +1,0 @@
-﻿That notification is from the earlier background task attempt. TASK-056 is already complete - no further action needed.
