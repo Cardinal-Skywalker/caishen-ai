@@ -1,5 +1,8 @@
 <template>
   <div class="page-container">
+    <div v-if="loading" class="loading">加载中...</div>
+    <div v-else-if="error" class="error-banner">{{ error }}</div>
+    <template v-else>
     <div class="page-header">
       <div class="header-left"></div>
       <h2>养成</h2>
@@ -44,12 +47,17 @@
 
       <!-- Persona Card -->
       <div class="persona-card">
-        <div class="persona-title">{{ persona.title }}</div>
+        <div class="persona-title">{{ persona.title_name }}</div>
         <div class="persona-catchphrase">"{{ persona.catchphrase }}"</div>
-        <div class="persona-desc">{{ persona.description }}</div>
+        <div class="persona-desc">{{ persona.title_desc }} · {{ persona.description }}</div>
         <div class="fortune-style">
           <span class="style-label">财运风格:</span>
-          <span class="style-value">{{ persona.fortuneStyle }}</span>
+          <span class="style-value">{{ persona.fortune_style }}</span>
+        </div>
+        <div class="fortune-stats">
+          <span>💰 {{ fortune.coins }} 金币</span>
+          <span>❤️ {{ fortune.intimacy }} 亲密度</span>
+          <span>😊 {{ fortune.mood }}/100 心情</span>
         </div>
       </div>
     </div>
@@ -62,7 +70,8 @@
           v-for="(day, index) in driftTimeline"
           :key="index"
           class="timeline-item"
-          :class="{ active: day.active }"
+          :class="{ active: day.has_activity }"
+          :title="day.has_activity ? day.interactions + ' 次互动' : '无互动'"
         >
           <div class="day-dot"></div>
           <div class="day-info">
@@ -139,107 +148,142 @@
         </div>
       </div>
     </div>
+    </template>
   </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
+const API_BASE = (typeof window !== 'undefined' && window.location)
+  ? `${window.location.protocol}//${window.location.host}/api`
+  : 'http://localhost:3000/api'
 
-// Navigate to shop
-const goToShop = () => {
-  router.push('/shop')
+const getAuthHeaders = () => {
+  const token = localStorage.getItem('caigod_token')
+  return token ? { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json' }
 }
 
-// Radar chart data - 6 dimensions
-const radarData = ref([85, 70, 90, 65, 75, 80])
+// Dashboard data
+const loading = ref(true)
+const error = ref('')
+const fortune = ref({})
+const persona = ref({})
+const radarData = ref([])
+const dailyTasks = ref([])
+const weeklyTasks = ref([])
+const achievements = ref([])
+const driftTimeline = ref([])
+const driftRecent = ref([])
+const taskHistory = ref([])
 
-// Calculate polygon points for radar chart
+// Radar polygon points
 const radarPoints = computed(() => {
   const center = 100
   const radius = 80
   const sides = 6
   const angleStep = (Math.PI * 2) / sides
-
-  return radarData.value.map((value, i) => {
-    const angle = angleStep * i - Math.PI / 2 // Start from top
-    const r = (value / 100) * radius
+  if (radarData.value.length !== 6) return ''
+  return radarData.value.map((item, i) => {
+    const angle = angleStep * i - Math.PI / 2
+    const r = (item.value / 100) * radius
     const x = center + r * Math.cos(angle)
     const y = center + r * Math.sin(angle)
     return `${x},${y}`
   }).join(' ')
 })
 
-// Persona data
-const persona = ref({
-  title: '严谨理财师',
-  catchphrase: '稳扎稳打，积少成多',
-  description: '你是一位踏实可靠的财运守护者，善于积累财富，对金钱有敏锐的触觉。每次互动都经过深思熟虑，喜欢稳定的理财方式。',
-  fortuneStyle: '稳健型'
+// Load dashboard
+const loadDashboard = async () => {
+  loading.value = true
+  error.value = ''
+  try {
+    const res = await fetch(`${API_BASE}/growth/dashboard`, { headers: getAuthHeaders() })
+    if (!res.ok) {
+      error.value = `加载失败 (${res.status})`
+      return
+    }
+    const data = await res.json()
+    fortune.value = data.fortune
+    persona.value = data.persona
+    radarData.value = data.radar
+    dailyTasks.value = data.daily_tasks.map(t => ({
+      ...t,
+      name: t.title,
+      reward: '+' + t.reward + ' 金币',
+      progress: t.target > 0 ? Math.round((t.progress / t.target) * 100) : 0,
+      display: t.progress + '/' + t.target
+    }))
+    weeklyTasks.value = data.weekly_tasks.map(t => {
+      const icons = { 'chat_weekly': '💬', 'interaction_weekly': '❤️', 'mood_high': '😊', 'coins_save': '💰' }
+      return {
+        ...t,
+        icon: icons[t.title] || '⭐',
+        name: t.title,
+        reward: '+' + t.reward + ' 金币',
+        progress: t.target > 0 ? Math.round((t.progress / t.target) * 100) : 0,
+        current: t.progress,
+        target: t.target
+      }
+    })
+    achievements.value = data.achievements
+    driftTimeline.value = data.timeline
+    driftRecent.value = data.drift_recent
+    taskHistory.value = data.task_history.map(h => {
+      const d = new Date(h.completed_at)
+      return {
+        date: (d.getMonth() + 1) + '/' + d.getDate(),
+        task: h.title,
+        action: '完成',
+        reward: '+' + h.reward + ' 金币'
+      }
+    })
+  } catch (e) {
+    error.value = '网络错误: ' + e.message
+  } finally {
+    loading.value = false
+  }
+}
+
+const goToShop = () => router.push('/shop')
+
+onMounted(() => {
+  loadDashboard()
 })
-
-// Generate 30-day drift timeline
-const driftTimeline = ref(
-  Array.from({ length: 30 }, (_, i) => {
-    const date = new Date()
-    date.setDate(date.getDate() - (29 - i))
-    const month = date.getMonth() + 1
-    const day = date.getDate()
-    return {
-      date: `${month}/${day}`,
-      active: Math.random() > 0.5 // Random activity for demo
-    }
-  })
-)
-
-// Daily tasks
-const dailyTasks = ref([
-  { id: 1, name: '对话 5 分钟', progress: 60, reward: '+50 金币' },
-  { id: 2, name: '喂食', progress: 100, reward: '+30 金币' },
-  { id: 3, name: '查看日记', progress: 0, reward: '+20 金币' }
-])
-
-// Weekly challenges
-const weeklyTasks = ref([
-  { id: 1, icon: '💬', name: '累计对话 30 分钟', progress: 70, current: 21, target: 30, reward: '+200 金币' },
-  { id: 2, icon: '❤️', name: '互动 10 次', progress: 50, current: 5, target: 10, reward: '+150 金币' }
-])
-
-// Achievements
-const achievements = ref([
-  { id: 1, icon: '🌟', name: '初次相遇', description: '完成首次对话', unlocked: true },
-  { id: 2, icon: '💬', name: '话匣子', description: '连续对话7天', unlocked: true },
-  { id: 3, icon: '🥰', name: '亲密无间', description: '亲密度达到50', unlocked: true },
-  { id: 4, icon: '💰', name: '小富翁', description: '获得1000金币', unlocked: true },
-  { id: 5, icon: '📔', name: '记录者', description: '写满10篇日记', unlocked: false },
-  { id: 6, icon: '🏆', name: '风云人物', description: '解锁全部成就', unlocked: false }
-])
-
-// Task history (last 30 days)
-const taskHistory = ref(
-  Array.from({ length: 15 }, (_, i) => {
-    const date = new Date()
-    date.setDate(date.getDate() - i)
-    const month = date.getMonth() + 1
-    const day = date.getDate()
-    const tasks = ['对话', '喂食', '查看日记', '送礼物']
-    const task = tasks[i % tasks.length]
-    return {
-      date: `${month}/${day}`,
-      task: task,
-      action: task === '对话' ? '对话 5 分钟' : task === '喂食' ? '投喂食物' : task === '查看日记' ? '浏览日记' : '送出礼物',
-      reward: '+' + (task === '对话' ? 50 : task === '喂食' ? 30 : 20) + '金币'
-    }
-  })
-)
 </script>
 
 <style scoped>
 .page-container {
   min-height: 100%;
   padding: 20px;
+}
+
+.loading {
+  text-align: center;
+  padding: 40px 0;
+  color: #999;
+}
+
+.error-banner {
+  background: #FFF2F0;
+  border: 1px solid #FFCCC7;
+  color: #FF6B6B;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.fortune-stats {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed #DEB887;
+  font-size: 12px;
+  color: #8B4513;
 }
 
 .page-header {

@@ -59,6 +59,7 @@ const adminRoutes = require('./routes/admin');
 const inventoryRoutes = require('./routes/inventory');
 const fortuneTypesRoutes = require('./routes/fortune_types');
 const fortuneAssetsRoutes = require('./routes/fortune_assets');
+const growthRoutes = require('./routes/growth');
 
 // Use Routes
 app.use('/api/auth', authRoutes);
@@ -79,6 +80,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/inventory', inventoryRoutes);
 app.use('/api/fortune-types', fortuneTypesRoutes);
 app.use('/api/fortune-assets', fortuneAssetsRoutes);
+app.use('/api/growth', growthRoutes);
 
 // Error Handling
 app.use((err, req, res, next) => {

@@ -656,10 +656,13 @@ const goToEvolution = () => {
 // 喂食
 const feed = async () => {
   try {
+    const token = localStorage.getItem('caigod_token')
     const res = await fetch(`${API_BASE}/actions/feed`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ user_id: 1 })
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      }
     })
     const data = await res.json()
 
@@ -687,10 +690,13 @@ const feed = async () => {
 // 睡觉
 const sleep = async () => {
   try {
+    const token = localStorage.getItem('caigod_token')
     const res = await fetch(`${API_BASE}/actions/sleep`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ user_id: 1 })
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      }
     })
     const data = await res.json()
 

@@ -6,6 +6,7 @@ const express = require('express');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
 const { getLLMSettings } = require('../lib/llm-helper');
+const growth = require('../services/growthService');
 
 // Call LLM API
 async function callLLM(settings, userMessage, fortuneContext, fortuneInfo = {}) {
@@ -243,25 +244,28 @@ router.post('/send', authenticate, async (req, res) => {
       [fortune.id, aiResponse]
     );
 
-    // Record chat interaction
-    await db.execute(
-      `INSERT INTO interactions (fortune_id, interaction_type, mood_change, energy_change, intimacy_change)
-       VALUES (?, 'chat', 10, -5, 5)`,
-      [fortune.id]
-    );
-
-    // Update fortune last interaction
-    await db.execute(
-      `UPDATE fortunes SET mood_value = LEAST(100, mood_value + 10), last_interaction_at = NOW() WHERE id = ?`,
-      [fortune.id]
-    );
+    // Trigger growth system: chat rewards (coins/intimacy/mood),
+    // auto-task-progress, character-drift based on message content,
+    // achievement check
+    const growthResult = await growth.recordEvent(req.userId, {
+      type: 'chat',
+      text: content
+    });
 
     res.json({
       message: aiResponse,
       source: llmSource,         // 'llm' = real AI, 'mock' = fallback canned response
       llmError: llmError,        // present when LLM call did not succeed
       sentiment: responseMood >= 60 ? 'positive' : responseMood >= 40 ? 'neutral' : 'negative',
-      reply_type: fortune.is_online ? 'realtime' : 'cloud'
+      reply_type: fortune.is_online ? 'realtime' : 'cloud',
+      growth: growthResult ? {
+        coins_gained: growthResult.reward.coins,
+        intimacy_gained: growthResult.reward.intimacy,
+        mood_gained: growthResult.reward.mood,
+        new_balance: growthResult.new_balance,
+        new_achievements: growthResult.new_achievements,
+        drift: growthResult.drift
+      } : null
     });
   } catch (err) {
     console.error('Chat error:', err);

@@ -5,6 +5,21 @@
 
 const express = require('express');
 const router = express.Router();
+const jwt = require('jsonwebtoken');
+const growth = require('../services/growthService');
+
+// Auth middleware (consistent with chat/llm routes)
+const authenticate = async (req, res, next) => {
+  try {
+    const token = req.headers.authorization?.replace('Bearer ', '');
+    if (!token) return res.status(401).json({ error: 'No token' });
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    req.userId = decoded.userId;
+    next();
+  } catch (err) {
+    res.status(401).json({ error: 'Invalid token' });
+  }
+};
 
 // ===== 常量定义 =====
 const FEED_ENERGY_GAIN = 20;
@@ -74,9 +89,8 @@ async function initUserActions(userId) {
 }
 
 // ===== 获取当前用户动作状态 =====
-router.get('/status', async (req, res) => {
-  // 模拟用户ID - 生产环境应从session/auth获取
-  const userId = req.query.user_id || 1;
+router.get('/status', authenticate, async (req, res) => {
+  const userId = req.userId;
 
   try {
     const db = global.db;
@@ -142,8 +156,8 @@ router.get('/status', async (req, res) => {
 });
 
 // ===== 执行喂食动作 =====
-router.post('/feed', async (req, res) => {
-  const userId = req.body.user_id || 1;
+router.post('/feed', authenticate, async (req, res) => {
+  const userId = req.userId;
 
   try {
     const db = global.db;
@@ -190,15 +204,21 @@ router.post('/feed', async (req, res) => {
     let coinCost = 0;
     let isPaidFeed = false;
     if (!isFree) {
-      coinCost = 50; // 付费喂食费用
+      coinCost = 50;
       isPaidFeed = true;
-      // TODO: 扣除金币逻辑
-
-      // 检查金币
-      // const [coinRows] = await db.execute(`SELECT coins FROM users WHERE id = ?`, [userId]);
-      // if (coinRows[0].coins < coinCost) {
-      //   return res.status(400).json({ error: '金币不足' });
-      // }
+      // 扣除金币
+      const [fortuneRows] = await db.execute(
+        'SELECT id, coin_balance FROM fortunes WHERE user_id = ?',
+        [userId]
+      );
+      if (fortuneRows.length === 0) return res.status(404).json({ error: 'Fortune not found' });
+      if (fortuneRows[0].coin_balance < coinCost) {
+        return res.status(400).json({ error: '金币不足' });
+      }
+      await db.execute(
+        'UPDATE fortunes SET coin_balance = coin_balance - ? WHERE id = ?',
+        [coinCost, fortuneRows[0].id]
+      );
     }
 
     // 更新数据库
@@ -212,9 +232,8 @@ router.post('/feed', async (req, res) => {
       [newFeedCount, userId]
     );
 
-    // 更新心情和精力
-    // TODO: 调用情绪系统API增加心情
-    // TODO: 调用精力系统API增加精力
+    // 触发养成系统：喂食奖励（心情+15，亲密度+3）+ 任务自动推进 + 成就检查
+    const growthResult = await growth.recordEvent(userId, { type: 'feed' });
 
     res.json({
       success: true,
@@ -225,7 +244,14 @@ router.post('/feed', async (req, res) => {
       is_paid: isPaidFeed,
       coin_cost: coinCost,
       feed_count_remaining: MAX_FREE_FEEDS - newFeedCount,
-      message: isFree ? '喂食成功！财神饱饱的~' : '付费喂食成功！'
+      message: isFree ? '喂食成功！财神饱饱的~' : '付费喂食成功！',
+      growth: growthResult ? {
+        coins_gained: growthResult.reward.coins,
+        intimacy_gained: growthResult.reward.intimacy,
+        mood_gained: growthResult.reward.mood,
+        new_balance: growthResult.new_balance,
+        new_achievements: growthResult.new_achievements
+      } : null
     });
   } catch (err) {
     console.error('Feed action error:', err);
@@ -234,8 +260,8 @@ router.post('/feed', async (req, res) => {
 });
 
 // ===== 进入睡眠模式 =====
-router.post('/sleep', async (req, res) => {
-  const userId = req.body.user_id || 1;
+router.post('/sleep', authenticate, async (req, res) => {
+  const userId = req.userId;
 
   try {
     const db = global.db;
@@ -306,8 +332,8 @@ router.post('/sleep', async (req, res) => {
 });
 
 // ===== 提前唤醒 =====
-router.post('/wake', async (req, res) => {
-  const userId = req.body.user_id || 1;
+router.post('/wake', authenticate, async (req, res) => {
+  const userId = req.userId;
 
   try {
     const db = global.db;
@@ -352,14 +378,19 @@ router.post('/wake', async (req, res) => {
       [userId]
     );
 
-    // TODO: 计算早退惩罚（如有）
+    // 触发成长事件：唤醒（心情微调）
+    const growthResult = await growth.recordEvent(userId, { type: 'wake' });
 
     res.json({
       success: true,
       action: 'wake',
       energy_gained: energyPercent,
       full_hours_waited: Math.round(hoursSinceSleepStart * 10) / 10,
-      message: `提前唤醒了！获得 ${energyPercent}% 的精力，下次别这么早叫我~`
+      message: `提前唤醒了！获得 ${energyPercent}% 的精力，下次别这么早叫我~`,
+      growth: growthResult ? {
+        new_balance: growthResult.new_balance,
+        new_achievements: growthResult.new_achievements
+      } : null
     });
   } catch (err) {
     console.error('Wake action error:', err);
@@ -398,8 +429,8 @@ router.get('/gift/items', async (req, res) => {
 });
 
 // ===== 送礼动作 =====
-router.post('/gift', async (req, res) => {
-  const userId = req.body.user_id || 1;
+router.post('/gift', authenticate, async (req, res) => {
+  const userId = req.userId;
   const itemId = req.body.item_id;
 
   if (!itemId) {

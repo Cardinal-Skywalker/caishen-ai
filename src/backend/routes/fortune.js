@@ -4,6 +4,7 @@
 
 const express = require('express');
 const router = express.Router();
+const growth = require('../services/growthService');
 
 // Middleware to verify token
 const authenticate = async (req, res, next) => {
@@ -313,30 +314,21 @@ router.post('/checkin', authenticate, async (req, res) => {
       }
     }
 
-    // Award coins for check-in
-    const checkinReward = 20;
-    await db.execute(
-      'UPDATE fortunes SET coin_balance = coin_balance + ?, last_checkin_at = NOW() WHERE id = ?',
-      [checkinReward, fortune.id]
-    );
+    // Use growth service to record event (handles coins/intimacy/mood + tasks + achievements)
+    const result = await growth.recordEvent(req.userId, { type: 'checkin' });
 
-    // Record interaction
+    // Update last_checkin_at
     await db.execute(
-      `INSERT INTO interactions (fortune_id, interaction_type, mood_change, energy_change, intimacy_change, coin_change)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-      [fortune.id, 'daily_checkin', 5, 5, 2, checkinReward]
+      'UPDATE fortunes SET last_checkin_at = NOW() WHERE id = ?',
+      [fortune.id]
     );
 
     res.json({
       success: true,
       message: '签到成功！',
-      reward: {
-        coins: checkinReward,
-        mood: 5,
-        energy: 5,
-        intimacy: 2
-      },
-      coinBalance: fortune.coin_balance + checkinReward
+      reward: result ? result.reward : { coins: 20, intimacy: 2, mood: 5 },
+      coinBalance: result ? result.new_balance.coins : fortune.coin_balance + 20,
+      new_achievements: result ? result.new_achievements : []
     });
   } catch (err) {
     console.error('Checkin error:', err);
